@@ -1,4 +1,4 @@
-Copyright (c) 2026 [Your Name]
+Copyright (c) 2026 jilleb
 All Rights Reserved.
 
 SOURCE-AVAILABLE NON-COMMERCIAL LICENSE
