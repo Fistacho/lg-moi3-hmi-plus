@@ -187,8 +187,6 @@ A companion native screen showing compass, altitude and steering angle, also acc
 | Runtime controls | Restart the cluster map, restore defaults, configure stall timeout and native-map restoration, and select diagnostic logging/frame dumps. |
 | Native guidance bridge | Translates newer phone guidance into the factory turn/distance presentation. Google Maps and Waze instructions were confirmed updating, clearing and resuming; specialized maneuver mapping and Waze ETA behavior remain incomplete. |
 
-The gallery shows the HMI controls for this integration. **A fresh live map/tile screenshot is not included:** the offline simulator has no connected phone stream, and recorded physical acceptance did not produce a usable screenshot. The historical map capture contains a home marker and is not republished here.
-
 ## Ambient lighting
 
 ### Individual - Custom colour
