@@ -128,6 +128,14 @@ Individual page checkboxes appear below the appearance controls:
 
 All backgrounds are currently using factory standard backgrounds, except for Full Black, Carbon fibre and Cupra which are custom made.
 
+### Pointer type
+
+**System settings - Desktop tiles - Custom tile appearance - Pointer type** offers **Pointer** (the default) and **Fill arc**. Fill arc fills the dial up to the current reading using the selected pointer colour. Its width matches the major ticks, which remain visible above the fill. Steering-style gauges fill outward from zero; compass and G-meter indicators retain their existing presentation. The selection is saved across restarts.
+
+![Pointer type selector with Pointer and Fill arc options](images/pointer-type-settings.png)
+
+![Pointer and Fill arc at the same illustrative battery-voltage reading](images/pointer-types.png)
+
 ### Pointer colours
 
 Choose **Orange, Red, White, Blue or Cupra**. The same accent also applies to the compass marker and north indication. Red is the default.
