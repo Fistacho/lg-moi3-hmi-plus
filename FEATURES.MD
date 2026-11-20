@@ -136,11 +136,33 @@ All backgrounds are currently using factory standard backgrounds, except for Ful
 
 ![Pointer and Fill arc at the same illustrative battery-voltage reading](images/pointer-types.png)
 
+### Selectable dial faces
+
+**System settings → Desktop tiles → Custom tile appearance → Dial face** changes the artwork behind the gauge, independently of the surrounding tile background. The choice is saved across restarts; **Blank** is the default.
+
+The current selector contains **19 choices**: **Audi**, **Audi chrome**, **Audi dual ring**, **Black tint**, **Blank**, **Classic**, **Cupra**, **Dark glossy**, **Graphite**, **Minimal**, **Minimal dual ring**, **Monitor gray**, **Seat**, **Skoda**, **Skoda matte**, **Smoked glass**, **VW**, **VW dual ring** and **VW steel**.
+
+**Black tint** adds a translucent dark fill, allowing the tile background to show through. **Monitor gray** uses a solid dark-gray fill. **Blank** leaves the dial without additional face artwork. The other choices offer metallic rims, gloss, texture or dual-ring designs. Skoda matte and VW steel were previously labelled Skoda without gloss and VW 2.
+
+The edge update smooths the circular outlines of 13 bitmap faces using higher-resolution artwork. The comparison below shows all 19 choices after that update, with the **regular pointer**, identical readings and the same tile background so the faces remain visible.
+
+![All 19 dial-face options with regular pointers, labeled with their selector names](images/dial-faces.png)
+
+![Current Dial face selector in Desktop tiles settings](images/dial-face-settings.png)
+
+*Captured on 20 November 2026 from the smoothed-dial simulator build. Scroll the selector to reach all options. The original dial-face feature was added in 20261119g; this comparison shows the later expanded catalogue and edge update.*
+
 ### Pointer colours
 
-Choose **Orange, Red, White, Blue or Cupra**. The same accent also applies to the compass marker and north indication. Red is the default.
+**System settings → Desktop tiles → Custom tile appearance → Pointer colour** offers **Orange, Red, White, Blue, Cupra and Ambient**. Red is the default. The accent also applies to the compass marker and north indication.
 
-![All five pointer colours, labeled with their option names](images/pointer-colours.png)
+**Ambient** follows the selected **contour-lighting colour** for both the regular **Pointer** and **Fill arc**, including factory presets and custom RGB colours. It follows the contour colour rather than the base-lighting colour. If contour readback is unavailable, the indicator uses the default red. The Ambient choice is saved across restarts; the five fixed colours remain independent of lighting changes.
+
+![All six pointer-colour choices, with Ambient examples for a factory preset, custom RGB and Fill arc](images/pointer-colours.png)
+
+![Pointer colour dropdown and Ambient selected](images/pointer-colour-settings.png)
+
+The Ambient examples were verified in the H42.325.153 simulator using a 1.5 bar sample boost reading.
 
 ### Tick density
 
