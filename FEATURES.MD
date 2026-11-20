@@ -69,7 +69,7 @@ Note2: Tyre temperatures are currently still a work in progress.
 
 ### Electrical
 
-![Battery voltage tile](images/electrical-0.png)
+![Battery voltage tile](images/electrical.png)
 
 **Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value.
 
