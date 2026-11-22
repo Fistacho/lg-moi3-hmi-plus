@@ -75,6 +75,7 @@ Note2: Tyre temperatures are currently still a work in progress.
 
 ### Electrical
 
+
 The teal Electrical group combines **Battery voltage**, **HV battery** and **Electric energy**, in that order.
 
 ![Battery voltage tile](images/electrical.png)
