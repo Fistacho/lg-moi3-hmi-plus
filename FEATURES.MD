@@ -11,12 +11,18 @@ These are real HMI screenshots, not mockups.
 - [Full-screen vehicle instruments](#full-screen-vehicle-instruments)
 - [Android Auto and navigation](#android-auto-and-navigation)
 - [Ambient lighting](#ambient-lighting)
+- [Automatic stop/start](#automatic-stopstart)
+- [Remember driving profile](#remember-driving-profile)
 - [Welcome and goodbye sounds](#welcome-and-goodbye-sounds)
 - [TODO](#TODO)
 
 ## Custom desktop tiles
 
-Seven custom tile groups provide **22 shipped pages**. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
+![The six custom tile picker groups: Performance, Tyres, Offroad, Electrical, Temperatures and Car](images/tile-groups.png)
+
+The picker shows **Electrical** with its battery badge and **Car** with its car badge. Electrical includes Battery voltage, HV battery and Electric energy.
+
+Six custom tile groups provide the pages described below. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
 
 ### Temperatures
 
@@ -69,25 +75,27 @@ Note2: Tyre temperatures are currently still a work in progress.
 
 ### Electrical
 
-![Battery voltage tile](images/electrical-0.png)
+The teal Electrical group combines **Battery voltage**, **HV battery** and **Electric energy**, in that order.
+
+![Battery voltage tile](images/electrical.png)
 
 **Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value.
 
 
 
 
-### Energy
-
-![Energy tile pages: HV battery and Electric energy](images/energy.png)
+![Electrical tile pages: HV battery and Electric energy](images/energy.png)
 
 | Page | What it adds |
 | --- | --- |
 | HV battery | High-voltage battery state of charge as a percentage. |
 | Electric energy | The reported electrical power or consumption, retaining its actual unit: kW or kWh/100 km. |
 
-### Vehicle
+### Car
 
-![Vehicle tile pages: Vehicle status, Gear, Fuel level and Recuperation level](images/vehicle.png)
+The **Car** group uses a navy badge and provides the vehicle information pages below.
+
+![Car tile pages: Vehicle status, Gear, Fuel level and Recuperation level](images/vehicle.png)
 
 | Page | What it adds |
 | --- | --- |
@@ -142,15 +150,15 @@ All backgrounds are currently using factory standard backgrounds, except for Ful
 
 The current selector contains **19 choices**: **Audi**, **Audi chrome**, **Audi dual ring**, **Black tint**, **Blank**, **Classic**, **Cupra**, **Dark glossy**, **Graphite**, **Minimal**, **Minimal dual ring**, **Monitor gray**, **Seat**, **Skoda**, **Skoda matte**, **Smoked glass**, **VW**, **VW dual ring** and **VW steel**.
 
-**Black tint** adds a translucent dark fill, allowing the tile background to show through. **Monitor gray** uses a solid dark-gray fill. **Blank** leaves the dial without additional face artwork. The other choices offer metallic rims, gloss, texture or dual-ring designs. Skoda matte and VW steel were previously labelled Skoda without gloss and VW 2.
+**Black tint** adds a translucent dark fill, allowing the tile background to show through. **Monitor gray** uses a solid dark-gray fill. **Blank** leaves the dial without additional face artwork. The other choices offer metallic rims, gloss, texture or dual-ring designs.
 
-The edge update smooths the circular outlines of 13 bitmap faces using higher-resolution artwork. The comparison below shows all 19 choices after that update, with the **regular pointer**, identical readings and the same tile background so the faces remain visible.
+The comparison below shows all 19 choices with the **regular pointer**, identical readings and the same tile background so the faces remain visible.
 
 ![All 19 dial-face options with regular pointers, labeled with their selector names](images/dial-faces.png)
 
 ![Current Dial face selector in Desktop tiles settings](images/dial-face-settings.png)
 
-*Captured on 20 November 2026 from the smoothed-dial simulator build. Scroll the selector to reach all options. The original dial-face feature was added in 20261119g; this comparison shows the later expanded catalogue and edge update.*
+Scroll the selector to reach all options.
 
 ### Pointer colours
 
@@ -162,7 +170,7 @@ The edge update smooths the circular outlines of 13 bitmap faces using higher-re
 
 ![Pointer colour dropdown and Ambient selected](images/pointer-colour-settings.png)
 
-The Ambient examples were verified in the H42.325.153 simulator using a 1.5 bar sample boost reading.
+The Ambient examples use a simulated 1.5 bar boost reading.
 
 ### Tick density
 
@@ -219,6 +227,40 @@ The palette supports Custom plus up to 30 colours advertised by the vehicle. It 
 
 ![Custom ambient colour swatch and spectrum slider](images/ambient-custom.png)
 
+
+## Automatic stop/start
+
+**Car settings → Interior settings → Advanced settings** opens a separate page with an **Automatic stop/start** switch. The cog entry sits alongside the separate Infotainment controls.
+
+![Interior settings with the Advanced settings cog entry](images/start-stop-interior.png)
+
+Selecting **On** enables the automatic stop/start system and saves that preference. HMI+ reapplies saved On after a reboot or a later vehicle reset, even while the page is closed, once valid vehicle feedback confirms that the function is available and unrestricted. This remembers and reapplies an HMI preference; it does not change ECU coding or immediately start or stop the engine.
+
+**On**
+
+![Automatic stop/start enabled, with Remember driving profile also visible](images/start-stop-on.png)
+
+Selecting **Off** requests deactivation once and cancels saved-On restoration. It does not continuously enforce Off against later vehicle changes. Leaving the preference untouched sends no request. The switch is confirmed by matching vehicle feedback.
+
+**Off**
+
+![Automatic stop/start disabled, with Remember driving profile also visible](images/start-stop-off.png)
+
+Restoration after reset and reboot with the page closed has been verified using simulated vehicle feedback. Physical ECU behavior and real ignition-cycle restoration remain unverified.
+
+## Remember driving profile
+
+**Car settings → Interior settings → Advanced settings → Remember driving profile** remembers the main driving profile alongside the separate Automatic stop/start preference. It defaults to **Off**.
+
+Activate the desired profile—such as **Comfort**, **Sport**, **CUPRA** or **Individual**—then enable **Remember driving profile**. Later confirmed profile changes update the saved choice even while settings are closed. Turning the option Off saves cancellation of automatic restoration.
+
+![Advanced settings with Remember driving profile and Automatic stop/start enabled](images/remember-driving-profile.png)
+
+On the next ignition session or a stationary HMI restart, HMI+ requests the saved profile once when valid vehicle feedback confirms that it is supported, available and unrestricted. Movement during startup skips restoration for that session. Later driver choices take precedence; the feature does not continuously enforce a profile or repeatedly retry during a drive. The saved preference survives a full HMI reboot.
+
+This remembers the **main profile**. It does not copy Individual component settings or independently change Electric, Hybrid or Battery hold mode. The vehicle controls application of the requested profile.
+
+Ignition restoration, full HMI reboot restoration, changes with settings closed and Off cancellation have been verified using simulated vehicle feedback. Physical ECU acceptance and complete component reapplication remain unverified.
 
 ## Welcome and goodbye sounds
 
