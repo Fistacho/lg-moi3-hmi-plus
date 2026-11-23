@@ -63,7 +63,7 @@ Compatible extra modules, imported ESD files and saved HMI+ settings are retaine
 
 Open **System settings → HMI+ → Updates & information** and select **Roll back HMI+** to return to the previous installed HMI+ release. Confirm when prompted, wait for completion and perform a normal full head-unit reboot.
 
-Rollback requires a previous installation. If none is available, use **Restore stock startup** as described under Uninstalling below.
+Rollback requires a previous installation. If none is available, choose **Restore stock startup** from the same menu, confirm and wait for completion, then perform a full head-unit reboot. This recovery option retains HMI+ files and backups.
 
 For troubleshooting, insert a USB drive and choose **Export diagnostics to USB** from the same menu. Keep the exported logs and the USB package's `HMI+/result.txt` when reporting a problem.
 
@@ -88,13 +88,18 @@ This recovery route requires the unit's software-update menu to remain accessibl
 
 ## Uninstalling
 
-1. Open **System settings → HMI+ → Updates & information → Restore stock startup**.
-2. Confirm when prompted and wait for completion.
-3. Perform a normal full head-unit reboot with the phone disconnected.
+**Full uninstall requires a package containing the new `uninstall` action. Rebuilt packages and hardware validation are still pending.**
 
-This disables HMI+ startup and restores the original launcher and audio-table state. It retains HMI+ files, saved preferences and backups; it is not a full deletion of every installed file.
+Full removal takes two runs, separated by a full head-unit reboot. Save any custom modules, imported ESDs, settings or diagnostic logs you want to keep before starting.
 
-If HMI+ settings are unavailable, use the USB recovery procedure above with `restore-stock` in `HMI+/action.txt`.
+1. Keep the complete installation USB available. While parked, open **System settings → HMI+ → Updates & information → Uninstall HMI+** and confirm. Alternatively, set `HMI+/action.txt` on the USB to exactly `uninstall` and run the package through **Software update** mode.
+2. Wait for the first run to finish. This restores stock startup and the original audio-table state.
+3. **Perform a full head-unit reboot with the phone disconnected.** The second run must take place after this reboot.
+4. On your computer, ensure `HMI+/action.txt` on the USB contains exactly `uninstall`. Insert the USB, hold **MENU**, enter **Software update** mode and run the package again.
+5. This second run removes HMI+ releases, imported module and ESD copies, saved preferences, persistent logs and recovery backups from the head unit. Check `HMI+/result.txt` on the USB for completion.
+6. Change `HMI+/action.txt` back to `install` before reusing the USB for installation or updates.
+
+**Restore stock startup** is a separate recovery option. It restores the original launcher and audio-table state while retaining HMI+ files, preferences and backups; it does not perform full removal.
 
 ## TODO
 
