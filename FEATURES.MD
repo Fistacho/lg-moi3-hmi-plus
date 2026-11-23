@@ -6,6 +6,7 @@ These are real HMI screenshots, not mockups.
 
 ## Contents
 
+- [HMI+ settings](#hmi-settings)
 - [Custom desktop tiles](#custom-desktop-tiles)
 - [Tile appearance and personalization](#tile-appearance-and-personalization)
 - [Full-screen vehicle instruments](#full-screen-vehicle-instruments)
@@ -15,6 +16,23 @@ These are real HMI screenshots, not mockups.
 - [Remember driving profile](#remember-driving-profile)
 - [Welcome and goodbye sounds](#welcome-and-goodbye-sounds)
 - [TODO](#TODO)
+
+## HMI+ settings
+
+Open **System settings → HMI+** to access the custom settings.
+
+![System settings with one HMI+ entry](images/system-settings.png)
+
+![HMI+ settings categories](images/hmi-home.png)
+
+| Category | Settings |
+| --- | --- |
+| Display & tiles | Tile backgrounds, dial faces, pointers, scale options and page visibility. |
+| Navigation & maps | Cluster map source and Navigation tile source together at the top, followed by cluster-map controls. |
+| Vehicle preferences | Automatic stop/start, Remember driving profile, Welcome sound and Goodbye sound. |
+| Updates & information | USB update checks and actions, installation status, diagnostics export, rollback and stock-startup restoration. |
+
+The factory ambient-light editor and native factory controls retain their existing locations. Hidden Expert access remains the blank row at the bottom of System settings.
 
 ## Custom desktop tiles
 
@@ -83,8 +101,6 @@ The teal Electrical group combines **Battery voltage**, **HV battery** and **Ele
 **Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value.
 
 
-
-
 ![Electrical tile pages: HV battery and Electric energy](images/energy.png)
 
 | Page | What it adds |
@@ -109,7 +125,7 @@ The **Car** group uses a navy badge and provides the vehicle information pages b
 
 | Feature | Description |
 | --- | --- |
-| Selectable pages | Individual checkboxes in Desktop tiles settings include or exclude pages from the vertical swipe sequence. A group with every page hidden disappears from the picker. |
+| Selectable pages | Individual checkboxes in Display & tiles settings include or exclude pages from the vertical swipe sequence. A group with every page hidden disappears from the picker. |
 | Remembered selection | Tile placement and selected pages survive normal navigation and saved-selection restoration. |
 | Native gestures | Vertical page swipes coexist with horizontal Home navigation and long-press replacement. |
 | Gauge entrance animation | Instruments sweep on entry and reveal their readings after the entrance completes. |
@@ -118,18 +134,13 @@ The **Car** group uses a navy badge and provides the vehicle information pages b
 | Demand-based data | Vehicle subscriptions follow the displayed measurements, avoiding separate subscriptions for each 
 
 
-
 ## Tile appearance and personalization
 
-Custom tile appearance lives in **System settings - Desktop tiles**. Appearance changes apply to the custom tiles without replacing their selected measurement or desktop position.
+Custom tile appearance lives in **System settings → HMI+ → Display & tiles**. Appearance changes apply to the custom tiles without replacing their selected measurement or desktop position.
 
-![Desktop tiles settings](images/desktop-settings.png)
+![Display & tiles settings](images/desktop-settings.png)
 
-![Custom tile appearance controls](images/desktop-settings-appearance.png)
-
-Individual page checkboxes appear below the appearance controls:
-
-![Custom tile page selection](images/desktop-settings-pages.png)
+Individual page checkboxes appear below the appearance controls.
 
 ### Backgrounds
 
@@ -139,15 +150,13 @@ All backgrounds are currently using factory standard backgrounds, except for Ful
 
 ### Pointer type
 
-**System settings - Desktop tiles - Custom tile appearance - Pointer type** offers **Pointer** (the default) and **Fill arc**. Fill arc fills the dial up to the current reading using the selected pointer colour. Its width matches the major ticks, which remain visible above the fill. Steering-style gauges fill outward from zero; compass and G-meter indicators retain their existing presentation. The selection is saved across restarts.
-
-![Pointer type selector with Pointer and Fill arc options](images/pointer-type-settings.png)
+**System settings → HMI+ → Display & tiles → Custom tile appearance → Pointer type** offers **Pointer** (the default) and **Fill arc**. Fill arc fills the dial up to the current reading using the selected pointer colour. Its width matches the major ticks, which remain visible above the fill. Steering-style gauges fill outward from zero; compass and G-meter indicators retain their existing presentation. The selection is saved across restarts.
 
 ![Pointer and Fill arc at the same illustrative battery-voltage reading](images/pointer-types.png)
 
 ### Selectable dial faces
 
-**System settings → Desktop tiles → Custom tile appearance → Dial face** changes the artwork behind the gauge, independently of the surrounding tile background. The choice is saved across restarts; **Blank** is the default.
+**System settings → HMI+ → Display & tiles → Custom tile appearance → Dial face** changes the artwork behind the gauge, independently of the surrounding tile background. The choice is saved across restarts; **Blank** is the default.
 
 The current selector contains **19 choices**: **Audi**, **Audi chrome**, **Audi dual ring**, **Black tint**, **Blank**, **Classic**, **Cupra**, **Dark glossy**, **Graphite**, **Minimal**, **Minimal dual ring**, **Monitor gray**, **Seat**, **Skoda**, **Skoda matte**, **Smoked glass**, **VW**, **VW dual ring** and **VW steel**.
 
@@ -157,19 +166,15 @@ The comparison below shows all 19 choices with the **regular pointer**, identica
 
 ![All 19 dial-face options with regular pointers, labeled with their selector names](images/dial-faces.png)
 
-![Current Dial face selector in Desktop tiles settings](images/dial-face-settings.png)
-
 Scroll the selector to reach all options.
 
 ### Pointer colours
 
-**System settings → Desktop tiles → Custom tile appearance → Pointer colour** offers **Orange, Red, White, Blue, Cupra and Ambient**. Red is the default. The accent also applies to the compass marker and north indication.
+**System settings → HMI+ → Display & tiles → Custom tile appearance → Pointer colour** offers **Orange, Red, White, Blue, Cupra and Ambient**. Red is the default. The accent also applies to the compass marker and north indication.
 
 **Ambient** follows the selected **contour-lighting colour** for both the regular **Pointer** and **Fill arc**, including factory presets and custom RGB colours. It follows the contour colour rather than the base-lighting colour. If contour readback is unavailable, the indicator uses the default red. The Ambient choice is saved across restarts; the five fixed colours remain independent of lighting changes.
 
 ![All six pointer-colour choices, with Ambient examples for a factory preset, custom RGB and Fill arc](images/pointer-colours.png)
-
-![Pointer colour dropdown and Ambient selected](images/pointer-colour-settings.png)
 
 The Ambient examples use a simulated 1.5 bar boost reading.
 
@@ -184,7 +189,6 @@ Choose **Standard**, **Fine** for a denser scale, or **Minimal** for major ticks
 **Show gauge values** controls the scale numbers around the dial; the central measurement remains visible. **Show min/max indicators** independently controls observed extrema markers without clearing their history. The single currently loaded gauge style is HMI+.
 
 ![Gauge scale values switched on and off](images/gauge-values.png)
-
 
 
 ## Full-screen vehicle instruments
@@ -203,9 +207,9 @@ A companion native screen showing compass, altitude and steering angle, also acc
 
 ## Android Auto and navigation
 
-![Cluster maps settings](images/cluster-settings.png)
+Open **System settings → HMI+ → Navigation & maps**. **Cluster map source** and **Navigation tile source** are adjacent at the top; cluster-map controls follow below.
 
-![Cluster map positioning controls](images/cluster-placement.png)
+![Navigation & maps with adjacent Cluster map source and Navigation tile source selectors](images/cluster-settings.png)
 
 | Feature | Description |
 | --- | --- |
@@ -231,9 +235,7 @@ The palette supports Custom plus up to 30 colours advertised by the vehicle. It 
 
 ## Automatic stop/start
 
-**Car settings → Interior settings → Advanced settings** opens a separate page with an **Automatic stop/start** switch. The cog entry sits alongside the separate Infotainment controls.
-
-![Interior settings with the Advanced settings cog entry](images/start-stop-interior.png)
+**System settings → HMI+ → Vehicle preferences** opens a separate page with an **Automatic stop/start** switch.
 
 Selecting **On** enables the automatic stop/start system and saves that preference. HMI+ reapplies saved On after a reboot or a later vehicle reset, even while the page is closed, once valid vehicle feedback confirms that the function is available and unrestricted. This remembers and reapplies an HMI preference; it does not change ECU coding or immediately start or stop the engine.
 
@@ -251,11 +253,11 @@ Restoration after reset and reboot with the page closed has been verified using 
 
 ## Remember driving profile
 
-**Car settings → Interior settings → Advanced settings → Remember driving profile** remembers the main driving profile alongside the separate Automatic stop/start preference. It defaults to **Off**.
+**System settings → HMI+ → Vehicle preferences → Remember driving profile** remembers the main driving profile alongside the separate Automatic stop/start preference. It defaults to **Off**.
 
 Activate the desired profile—such as **Comfort**, **Sport**, **CUPRA** or **Individual**—then enable **Remember driving profile**. Later confirmed profile changes update the saved choice even while settings are closed. Turning the option Off saves cancellation of automatic restoration.
 
-![Advanced settings with Remember driving profile and Automatic stop/start enabled](images/remember-driving-profile.png)
+![Vehicle preferences with Remember driving profile and Automatic stop/start enabled](images/remember-driving-profile.png)
 
 On the next ignition session or a stationary HMI restart, HMI+ requests the saved profile once when valid vehicle feedback confirms that it is supported, available and unrestricted. Movement during startup skips restoration for that session. Later driver choices take precedence; the feature does not continuously enforce a profile or repeatedly retry during a drive. The saved preference survives a full HMI reboot.
 
@@ -265,7 +267,9 @@ Ignition restoration, full HMI reboot restoration, changes with settings closed 
 
 ## Welcome and goodbye sounds
 
-Two independent checkboxes in native **Sound settings** control **Welcome sound** and **Goodbye sound**. They use OEM profile preferences and factory tones. Playback follows valid ignition transitions; starting the HMI or changing a checkbox does not preview or replay a tone. Duplicate automatic goodbye playback is suppressed.
+![Vehicle preferences with Welcome sound and Goodbye sound controls](images/vehicle-preferences.png)
+
+Two independent checkboxes in **System settings → HMI+ → Vehicle preferences** control **Welcome sound** and **Goodbye sound**. They use OEM profile preferences and factory tones. Playback follows valid ignition transitions; starting the HMI or changing a checkbox does not preview or replay a tone. Duplicate automatic goodbye playback is suppressed.
 
 ## TODO:
 - Outside temperature, Drive torque and Generator load are currently work in progress.
