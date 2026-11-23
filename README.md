@@ -1,6 +1,8 @@
+![HMI+ feature overview](images/hmi-plus-header.png)
+
 # HMI+
 
-HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. Our aim is to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home.
+HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. Our aim is to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home. In some cases, most of a specific feature was already built by the factory development team, and we just had to finish their work. In other places, we had to build things from the ground up to introduce functionality that improves the overall infotainment experience. 
 
 Custom tiles, instrument styling, Android Auto cluster maps and extra preferences for the MOI3 infotainment system in SEAT and CUPRA cars.
 
@@ -20,7 +22,7 @@ Tested configuration:
 
 Other SEAT/CUPRA distributions may work, but are currently untested. **Installation on Volkswagen, Škoda or Audi is not recommended:** these brands use a different HMI, and compatibility has not been established.
 
-**Use this software entirely at your own risk. Installing it will void your warranty.**
+**Use this software entirely at your own risk. Installing it will void your warranty. Don't blame me or this repository in case you installed this and it had an unwanted side effect. Read the readme before you continue to use this. It's not a lot of text and totally worth the time.**
 
 ## Main features
 
