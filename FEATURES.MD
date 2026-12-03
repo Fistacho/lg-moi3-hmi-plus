@@ -293,6 +293,5 @@ HMI+ follows the factory interface language. English, Dutch, German and Spanish 
 
 ## Work in progress
 
-- The current package has passed offline checks, including all 16 ARM modules, exact archive scope and installer fixtures. It has not yet been installed or tested on the car; the new dial presentation and live readings still need vehicle acceptance.
 - Live Torque availability remains dependent on fresh, valid input through the supported feed. Hide measurements your vehicle does not supply in **Display & tiles**.
 - Steering-wheel control of cluster-map zoom and custom welcome/goodbye audio remain planned.
