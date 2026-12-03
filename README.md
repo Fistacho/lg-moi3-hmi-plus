@@ -1,128 +1,145 @@
-![HMI+ feature overview](images/hmi-plus-header.png)
+![HMI+](images/hmi-plus-header.png)
 
-# HMI+
+# HMI+ v1.0 Beta
 
-HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. Our aim is to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home. In some cases, most of a specific feature was already built by the factory development team, and we just had to finish their work. In other places, we had to build things from the ground up to introduce functionality that improves the overall infotainment experience. 
+HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. We aim to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home.
 
-Custom tiles, instrument styling, Android Auto cluster maps and extra preferences for the MOI3 infotainment system in SEAT and CUPRA cars.
+This beta brings together custom desktop instruments, Android Auto maps in the digital cockpit and Home screen, instrument personalization, ambient RGB colours and additional vehicle preferences.
 
-![Custom performance tiles](images/performance.png)
+[Download HMI+ 1.0 Beta 1](releases/1.0-beta1-candidate/HMIPlus-1.0-Beta1-H42.325.153.zip) · [Explore the full feature gallery](FEATURES.MD)
+
+**Beta status:** the package has passed offline module, ARM compatibility and installer checks. This exact beta package still needs installation and acceptance testing on a car.
 
 ## Compatibility
 
-**Currently only suitable for LG MOI3 devices in SEAT/CUPRA vehicles.**
+**Only suitable for LG MOI3 devices in SEAT/CUPRA vehicles.**
 
-Tested configuration:
+The reference vehicle configuration is:
 
-| Component | Version |
+| Component | Configuration |
 | --- | --- |
 | Platform | `MQB37_SE_HIGH_EU` |
 | HMI | `H42.325.153` |
 | Firmware | `1989` (`MOI3_EU_SE_R9890L`) |
 
-Other SEAT/CUPRA distributions may work, but are currently untested. **Installation on Volkswagen, Škoda or Audi is not recommended:** these brands use a different HMI, and compatibility has not been established.
+The package requires the matching HMI and Android Auto components. Other SEAT/CUPRA distributions are untested. **Do not install this on Volkswagen, Škoda or Audi:** they use a different HMI, and compatibility has not been established.
 
-**Use this software entirely at your own risk. Installing it will void your warranty. Don't blame me or this repository in case you installed this and it had an unwanted side effect. Read the readme before you continue to use this. It's not a lot of text and totally worth the time.**
+**Use this software entirely at your own risk. Installing it will void your warranty.**
 
-## Main features
+## What is included
 
-- **Custom desktop tiles:** performance, temperatures, tyres, offroad, electrical and car information.
-- **Personalized instruments:** selectable backgrounds, dial faces, pointer colours, pointer styles and scale options.
-- **Android Auto maps:** map projection in the digital cockpit and the Navigation tile, with source and positioning controls.
-- **Vehicle preferences:** automatic stop/start memory, remembered driving profile, and welcome/goodbye sound controls.
-- **Ambient lighting:** custom colours and matching vehicle previews.
-- **One HMI+ settings menu:** display, maps, vehicle preferences and update tools together under **System settings → HMI+**.
+### Custom desktop tiles
 
-See [the full feature gallery](FEATURES.MD) for all features, descriptions and screenshots.
+Six custom tile groups provide **28 selectable pages** across a desktop with **nine tile slots**. Use the factory tile picker to choose a group, swipe vertically through its pages, and swipe horizontally between Home pages. Tile selections are remembered.
+
+| Group | Included pages |
+| --- | --- |
+| Performance | Boost pressure, G-meter, Power, Brake pressure, Accelerator position, Relative boost, Engine power, Absolute boost and Engine speed. The RPM dial has a 6,500 RPM redline. |
+| Temperatures | Gearbox oil, coolant and engine oil temperatures. |
+| Tyres | Measured pressures, grey target pressures and available wheel temperatures around the factory overhead car graphic. Amber pressure readings follow the factory per-wheel TPMS warning state. |
+| Electrical | Battery voltage, HV battery state of charge and Electric energy. Battery voltage retains its last valid reading when a later sample is unavailable. |
+| Offroad | Altitude, steering-wheel angle, compass, yaw rate and front-wheel angle. |
+| Car | Fuel level, real vehicle speed, Torque, and four short-term/long-term primary/secondary consumption dials. |
+
+**Data availability depends on the car.** In particular, boost, power and torque readings are not available on every vehicle. Torque, Power, Relative boost and Absolute boost are hidden on fresh installations; existing saved visibility choices are preserved. Enable or hide pages under **System settings → HMI+ → Display & tiles**.
+
+![Performance tiles, including Engine speed](images/performance.png)
+
+### Instrument personalization
+
+- Selectable tile backgrounds and **19 dial faces**.
+- Regular pointer or **Fill arc** presentation.
+- Orange, Red, White, Blue, Cupra or **Ambient** pointer colour. Ambient follows the selected contour-lighting colour.
+- Standard, Fine or Minimal tick density.
+- Independent scale-number and observed min/max indicator controls.
+
+### Android Auto and navigation
+
+- Android Auto map projection in the **digital cockpit** and the **Home Navigation tile**, alongside the main Android Auto screen.
+- Independent native/Android Auto source selection for the cluster and Navigation tile.
+- Map positioning, margins, presentation and recovery controls.
+- Factory turn guidance, arrival time and remaining distance. Simultaneous maps and factory ETA have been observed on the test car with Google Maps; app coverage and this beta package's reboot behavior still need validation.
+- Native full-screen **Performance Monitor** and **Offroad Information** screens in the Car menu, with independently selectable instruments.
+
+### Lighting and vehicle preferences
+
+- **Custom ambient RGB colour** in the factory Individual palette, with separate ambient/contour editing and matching vehicle previews.
+- **Automatic stop/start preference memory** and **Remember driving profile**. Application remains subject to vehicle feedback and availability.
+- **Enable all driving profiles** to expose additional HMI choices. This does not add unsupported vehicle capabilities.
+- Independent **Welcome sound** and **Goodbye sound** controls using factory tones.
+
+### Settings and language
+
+Everything starts at **System settings → HMI+**:
+
+| Menu | What it contains |
+| --- | --- |
+| Display & tiles | Instrument appearance and individual page visibility. |
+| Navigation & maps | Map sources, cluster-map placement and runtime controls. |
+| Vehicle preferences | Stop/start, driving-profile and factory sound preferences. |
+| Updates & information | USB update checks, installation status, diagnostics export, rollback and uninstall. |
+
+HMI+ follows the factory interface language, with **English, Dutch, German and Spanish** included and English fallback for unsupported languages.
 
 ![HMI+ settings menu](images/hmi-home.png)
 
+See [FEATURES.MD](FEATURES.MD) for the detailed descriptions and screenshot gallery.
+
 ## Installation
 
-1. Unzip all files from the HMI+ installation archive to the root of a USB drive, keeping the extracted folder structure intact.
-2. Plug the USB drive into the car's infotainment USB port.
-3. Press and hold the **MENU** button to open the service menu.
-4. Enter **Software update** mode.
-5. Select the update from the USB drive and follow the on-screen instructions to update the software.
-6. Wait for completion and check `HMI+/result.txt` on the USB for the HMI+ result.
-7. After a successful installation, perform a normal full head-unit reboot with the phone disconnected.
+**Do the entire installation while stationary, with the engine off. Keep the infotainment powered on and disconnect your phone.**
+
+1. Prepare a USB stick formatted as **FAT32**.
+2. Download and unzip the complete installation package. Copy **all extracted files and folders to the root of the USB stick**, not inside an extra folder. `Data`, `Meta`, `fix_hw_partnumber.sh` and `HMI+` must sit side by side at the root.
+3. Plug the USB stick into the car's infotainment USB port.
+4. **Hold the MENU button** to open the service menu.
+5. Open **Software installation** (labelled **Software update** on some units), select the USB package and run the update.
+6. Wait for the process to finish. Do not remove the USB stick or switch off the infotainment during installation. Check `HMI+/result.txt` on the USB for a successful HMI+ result; the factory update screen alone does not confirm it.
+7. **Reboot the infotainment unit after successful installation**, with the phone still disconnected.
+8. Open **System settings → HMI+** and check the new menus and tiles before reconnecting your phone.
+
+Keep the complete USB package for updates and recovery. Older development installations require a separate migration; they are not ordinary managed HMI+ updates.
 
 ## Updating
 
-1. Extract the newer complete HMI+ package to the root of a USB drive, keeping its folder structure intact.
-2. Park the car, keep the head unit powered and insert the USB drive.
-3. Open **System settings → HMI+ → Updates & information → Check USB update**.
-4. Review the detected update, then select **Install / update from USB**. Tap again when prompted to confirm.
-5. Wait for completion, then perform a normal full head-unit reboot with the phone disconnected.
+Stay stationary with the engine off, keep the infotainment powered and disconnect the phone.
 
-Compatible extra modules, imported ESD files and saved HMI+ settings are retained. Keep the complete USB package for recovery.
+For an existing managed HMI+ installation, extract the complete newer package onto a FAT32 USB stick, then open **System settings → HMI+ → Updates & information → Check USB update**. Review the detected package, select **Install / update from USB**, and confirm when prompted. Wait for success, check `HMI+/result.txt`, and reboot the infotainment.
+
+Saved HMI+ preferences and compatible imported modules and ESD files are retained.
 
 ## Recovery
 
-### If HMI+ settings still open
+If HMI+ settings open, insert the complete USB package and select **Updates & information → Roll back HMI+**. This requires a previous installed release. Confirm, wait for success and reboot.
 
-Open **System settings → HMI+ → Updates & information** and select **Roll back HMI+** to return to the previous installed HMI+ release. Confirm when prompted, wait for completion and perform a normal full head-unit reboot.
+If HMI+ settings do not open, edit `HMI+/action.txt` on the USB to contain `rollback` or `restore-stock`, then run the USB package through **hold MENU → Software installation**. Check `HMI+/result.txt` and reboot after success. `restore-stock` restores factory startup while retaining HMI+ files and backups. This route requires the factory software-installation menu to remain accessible.
 
-Rollback requires a previous installation. If none is available, choose **Restore stock startup** from the same menu, confirm and wait for completion, then perform a full head-unit reboot. This recovery option retains HMI+ files and backups.
-
-For troubleshooting, insert a USB drive and choose **Export diagnostics to USB** from the same menu. Keep the exported logs and the USB package's `HMI+/result.txt` when reporting a problem.
-
-### If HMI+ settings will not open
-
-Use the complete installation USB and the unit's software-update menu:
-
-1. On your computer, edit `HMI+/action.txt` on the USB drive to contain exactly one of these values:
-
-   | Value | Action |
-   | --- | --- |
-   | `rollback` | Select the previous installed HMI+ release. |
-   | `restore-stock` | Disable HMI+ startup and restore the original launcher and audio-table state. |
-   | `diagnostics` | Export diagnostic logs to the USB drive. |
-
-2. Insert the USB drive, hold **MENU**, enter **Software update** mode and run the package.
-3. Wait for completion and check `HMI+/result.txt` on the USB. The software-update screen alone does not confirm that the HMI+ action succeeded.
-4. After a successful rollback or stock restoration, perform a normal full head-unit reboot with the phone disconnected.
-5. Change `HMI+/action.txt` back to `install` before using that USB for a future installation or update.
-
-This recovery route requires the unit's software-update menu to remain accessible.
+For troubleshooting, use **Export diagnostics to USB** in **Updates & information**. Keep the exported logs and `HMI+/result.txt` when reporting a problem. Change `action.txt` back to `install` before reusing the USB for an installation or update.
 
 ## Uninstalling
 
-**Full uninstall requires a package containing the new `uninstall` action. Rebuilt packages and hardware validation are still pending.**
+Full removal takes **two runs, separated by a full infotainment reboot**. Stay stationary with the engine off throughout, and save any preferences, imported files or logs you want to keep.
 
-Full removal takes two runs, separated by a full head-unit reboot. Save any custom modules, imported ESDs, settings or diagnostic logs you want to keep before starting.
+1. Open **System settings → HMI+ → Updates & information → Uninstall HMI+** and confirm. Alternatively, set `HMI+/action.txt` to `uninstall` and run the USB package through **Software installation**.
+2. Wait for completion. This first run restores factory startup and the original audio-table state.
+3. **Fully reboot the infotainment unit.** HMI+ settings will no longer be available after this boot.
+4. With `HMI+/action.txt` set to `uninstall`, run the USB software installation again. The second run removes HMI+ files, preferences, persistent logs and recovery backups.
+5. Check `HMI+/result.txt` for completion. Change `action.txt` back to `install` before reusing the USB for installation.
 
-1. Keep the complete installation USB available. While parked, open **System settings → HMI+ → Updates & information → Uninstall HMI+** and confirm. Alternatively, set `HMI+/action.txt` on the USB to exactly `uninstall` and run the package through **Software update** mode.
-2. Wait for the first run to finish. This restores stock startup and the original audio-table state.
-3. **Perform a full head-unit reboot with the phone disconnected.** The second run must take place after this reboot.
-4. On your computer, ensure `HMI+/action.txt` on the USB contains exactly `uninstall`. Insert the USB, hold **MENU**, enter **Software update** mode and run the package again.
-5. This second run removes HMI+ releases, imported module and ESD copies, saved preferences, persistent logs and recovery backups from the head unit. Check `HMI+/result.txt` on the USB for completion.
-6. Change `HMI+/action.txt` back to `install` before reusing the USB for installation or updates.
-
-**Restore stock startup** is a separate recovery option. It restores the original launcher and audio-table state while retaining HMI+ files, preferences and backups; it does not perform full removal.
-
-## TODO
-
-- [ ] Find additional vehicle-data sources and complete missing dials, including outside temperature, drive torque and generator load.
-- [ ] Add translations for the custom interface text.
-- [ ] Support custom welcome and goodbye sounds.
+The recovery and full-uninstall procedures have passed offline fixtures; the complete beta package still needs hardware validation. **Restore stock startup** alone retains files and is not a full uninstall.
 
 ## Known issues
 
-### Some dials have no data
+- **Some dials have no data.** Availability depends on what the engine and other vehicle systems report. Hide unavailable pages in **Display & tiles**. Live Torque support remains dependent on the supported data feed.
+- **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. ETA and remaining-distance coverage across navigation apps still need validation.
+- **Waze shows an ETA card on the cluster and Navigation tile.** This is hardcoded into Waze and cannot be fixed by this repository.
+- **Phone and Full Link may be unavailable immediately after a reboot.** This is a known MOI3 issue, not caused by HMI+. Shut down the car, open and close the door, then start the car again. This resets the CLAMP-15 ignition state and usually reinitializes Phone and Full Link.
+- **Vehicle-specific behavior still needs checking.** Tyre readings and warnings, driving-profile acceptance and restoration, and the complete beta installation/recovery flow are not universally validated.
 
-Not every dial has data available on every car. Availability depends on what the engine and other vehicle systems report. Work is ongoing to find additional data endpoints and connect more measurements. You can hide unavailable dials under **System settings → HMI+ → Display & tiles**.
+## TODO
 
-### Android Auto cluster maps can disconnect
-
-The Android Auto map in the digital cockpit can occasionally lose its connection, particularly when the connection is unstable or the car is rebooted frequently.
-
-### Waze ETA card
-
-Waze always shows an ETA card on the cluster and Navigation tile screens. This behavior is hardcoded into Waze and cannot be fixed by this repository.
-
-### Phone and Full Link may be unavailable after a reboot
-
-After rebooting the infotainment, **Phone** and **Full Link** may not be usable immediately. This is a known issue with MOI3 devices and is not caused by HMI+.
-
-Workaround: shut down the car, open and close the door, then start the car again. This resets the CLAMP-15 ignition state and, in most cases, reinitializes Phone and Full Link.
+- [ ] Complete parked hardware validation of the beta installation, update, recovery and uninstall flows.
+- [ ] Verify cluster ETA and remaining distance after reboot and across supported navigation apps.
+- [ ] Zoom on the cluster map with steering wheel controls.
+- [ ] Expand supported vehicle-data sources and validate live Torque and consumption readings.
+- [ ] Support custom welcome and goodbye sounds.

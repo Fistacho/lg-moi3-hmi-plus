@@ -15,7 +15,8 @@ These are real HMI screenshots, not mockups.
 - [Automatic stop/start](#automatic-stopstart)
 - [Remember driving profile](#remember-driving-profile)
 - [Welcome and goodbye sounds](#welcome-and-goodbye-sounds)
-- [TODO](#TODO)
+- [Language](#language)
+- [Work in progress](#work-in-progress)
 
 ## HMI+ settings
 
@@ -29,10 +30,12 @@ Open **System settings → HMI+** to access the custom settings.
 | --- | --- |
 | Display & tiles | Tile backgrounds, dial faces, pointers, scale options and page visibility. |
 | Navigation & maps | Cluster map source and Navigation tile source together at the top, followed by cluster-map controls. |
-| Vehicle preferences | Automatic stop/start, Remember driving profile, Welcome sound and Goodbye sound. |
-| Updates & information | USB update checks and actions, installation status, diagnostics export, rollback and stock-startup restoration. |
+| Vehicle preferences | Automatic stop/start, Remember driving profile, Enable all driving profiles, Welcome sound and Goodbye sound. |
+| Updates & information | Installed/USB release and installation status, Check USB update, Install / update from USB, Export diagnostics to USB, Roll back HMI+ and Uninstall HMI+. |
 
-The factory ambient-light editor and native factory controls retain their existing locations. Hidden Expert access remains the blank row at the bottom of System settings.
+The factory ambient-light editor and native factory controls retain their existing locations.
+
+Within a category, **Back** returns to HMI+; Back from HMI+ returns to System settings. Factory Screen settings remain separate.
 
 ## Custom desktop tiles
 
@@ -40,7 +43,7 @@ The factory ambient-light editor and native factory controls retain their existi
 
 The picker shows **Electrical** with its battery badge and **Car** with its car badge. Electrical includes Battery voltage, HV battery and Electric energy.
 
-Six custom tile groups provide the pages described below. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
+Six custom tile groups contain 28 selectable pages. The comparison images illustrate selected pages; the tables list the full catalogue. On a fresh installation, **Torque**, **Power**, **Relative boost** and **Absolute boost** are hidden by default. Existing saved page-visibility choices take precedence; use **Display & tiles** to select these pages. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
 
 ### Temperatures
 
@@ -48,14 +51,14 @@ Six custom tile groups provide the pages described below. Swipe vertically withi
 
 | Page | What it adds |
 | --- | --- |
-| Gearbox oil temperature | A  earbox oil temperature gauge. |
-| Coolant temperature | Speaks for itself, I guess |
-| Oil temperature | And this one as well. |
+| Gearbox oil temperature | A gearbox oil temperature gauge. |
+| Coolant temperature | A coolant temperature gauge. |
+| Oil temperature | An engine oil temperature gauge. |
 
 
 ### Performance
 
-![Performance tile pages: Boost pressure, G-meter, Power, Brake pressure and Accelerator position](images/performance.png)
+![Performance tile pages: Boost pressure, G-meter, Power, Brake pressure, Accelerator position and Engine speed](images/performance.png)
 
 | Page | What it adds |
 | --- | --- |
@@ -64,6 +67,10 @@ Six custom tile groups provide the pages described below. Swipe vertically withi
 | Power | A power gauge and numerical readout in kW. **Not available on all cars.** |
 | Brake pressure | The reported brake pressure in bar. |
 | Accelerator position | Pedal position as a percentage. |
+| Relative boost | The engine service’s relative charging-air-pressure indication, in percent. **Not available on all cars.** |
+| Engine power | The engine service’s output-power indication, in kW. **Not available on all cars.** |
+| Absolute boost | Absolute charging-air pressure reported by the engine service, in bar. **Not available on all cars.** |
+| Engine speed | A standard RPM dial with a 6,500 RPM redline. |
 
 
 ### Offroad
@@ -80,16 +87,15 @@ Six custom tile groups provide the pages described below. Swipe vertically withi
 
 ### Tyres
 
-![Tyre pressure and temperature tile pages](images/tyres.png)
+![Measured pressures, grey targets and wheel temperatures beside the centered factory car](images/tyres.png)
 
-
-Note: There will probably a more visually appealing way to display these.
-Note2: Tyre temperatures are currently still a work in progress.
-
-| Page | What it adds |
+| Page | What it shows |
 | --- | --- |
-| Tyre pressures | Individual front-left, front-right, rear-left and rear-right pressure readings. |
-| Tyre temperatures | Individual temperatures for the four tyres, when reported by the vehicle. **Not functional yet!**|
+| Tyre pressures | Each wheel shows its measured pressure and grey target on one line. Its temperature and unit appear underneath only when a valid reading is available. Amber marks a measured pressure when the factory TPMS flags that wheel. The shared bar, psi or kPa unit appears below the car. When pressure units differ, they appear below the corresponding wheel’s values. |
+
+An unavailable measured pressure shows `--`. An unavailable target is omitted for that wheel only. The artwork follows the configured vehicle; if it is unavailable, the tile falls back to a generic factory car image, then to labelled rows.
+
+The screenshot was captured in the HMI simulator. On-car validation is pending.
 
 ### Electrical
 
@@ -98,7 +104,7 @@ The teal Electrical group combines **Battery voltage**, **HV battery** and **Ele
 
 ![Battery voltage tile](images/electrical.png)
 
-**Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value.
+**Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value. It retains the last valid reading when a later sample is unavailable.
 
 
 ![Electrical tile pages: HV battery and Electric energy](images/energy.png)
@@ -112,14 +118,17 @@ The teal Electrical group combines **Battery voltage**, **HV battery** and **Ele
 
 The **Car** group uses a navy badge and provides the vehicle information pages below.
 
-![Car tile pages: Vehicle status, Gear, Fuel level and Recuperation level](images/vehicle.png)
+The consumption dials show the vehicle-reported primary and secondary consumption for short-term and long-term trip periods, retaining the supplied units.
 
 | Page | What it adds |
 | --- | --- |
-| Vehicle status | A compact summary of reported lights, doors/windows and climate-zone information. |
-| Gear | Current/recommended gear and transmission state, including reverse when available. |
 | Fuel level | Fuel percentage with a horizontal level bar; an HV battery row appears when a valid percentage is available. |
-| Recuperation level | The reported regeneration setting as a level, rather than a power measurement. Unavailable states stay distinct from a valid level. |
+| Real vehicle speed | Vehicle-reported speed, retaining the supplied km/h or mph unit. |
+| Torque | The retained torque view; hidden by default on fresh installations. Live data availability depends on the vehicle and supported feed. |
+| Short-term primary | Primary consumption for the short-term trip period. |
+| Short-term secondary | Secondary consumption for the short-term trip period, when reported. |
+| Long-term primary | Primary consumption for the long-term trip period. |
+| Long-term secondary | Secondary consumption for the long-term trip period, when reported. |
 
 ### Shared tile behavior
 
@@ -129,9 +138,9 @@ The **Car** group uses a navy badge and provides the vehicle information pages b
 | Remembered selection | Tile placement and selected pages survive normal navigation and saved-selection restoration. |
 | Native gestures | Vertical page swipes coexist with horizontal Home navigation and long-press replacement. |
 | Gauge entrance animation | Instruments sweep on entry and reveal their readings after the entrance completes. |
-| Retained readings | Valid numerical readings survive temporary data gaps; unavailable data does not become a fabricated measurement. |
+| Retained readings | Supported numerical readings can retain their last valid value during temporary gaps. Torque freshness and per-wheel target, temperature and TPMS validity are handled separately; unavailable data is not fabricated. |
 | Observed min/max | Optional rim markers show the observed session minimum and maximum on supported scalar gauges. They are not the API's declared limits. |
-| Demand-based data | Vehicle subscriptions follow the displayed measurements, avoiding separate subscriptions for each 
+| Demand-based data | Vehicle subscriptions follow the displayed measurements, avoiding duplicate subscriptions for each tile. |
 
 
 ## Tile appearance and personalization
@@ -140,7 +149,7 @@ Custom tile appearance lives in **System settings → HMI+ → Display & tiles**
 
 ![Display & tiles settings](images/desktop-settings.png)
 
-Individual page checkboxes appear below the appearance controls.
+Individual page checkboxes appear below the appearance controls. There is no Shift light page or Shift light setting. Retired page slots preserve the saved positions of later pages.
 
 ### Backgrounds
 
@@ -220,7 +229,8 @@ Open **System settings → HMI+ → Navigation & maps**. **Cluster map source** 
 | Cluster map placement | Pixel-based horizontal/vertical position and edge margins adjust where the map sits. |
 | Map-only presentation | Hide the turn card, configure the safe area and top/bottom content insets. Options needing a fresh AA session are marked in the HMI. |
 | Runtime controls | Restart the cluster map, restore defaults, configure stall timeout and native-map restoration, and select diagnostic logging/frame dumps. |
-| Native guidance bridge | Translates newer phone guidance into the factory turn/distance presentation. Google Maps and Waze instructions were confirmed updating, clearing and resuming; specialized maneuver mapping and Waze ETA behavior remain incomplete. |
+| Native guidance bridge | Translates phone guidance into the factory turn/distance presentation. Google Maps and Waze instructions have been observed updating, clearing and resuming; specialized maneuver mapping remains incomplete. |
+| Factory arrival time and remaining distance | Google Maps guidance has shown ETA and remaining distance in the factory cluster fields. Cancelling the route cleared both fields while leaving the map visible. Reboot/startup acceptance of the complete USB package and Waze behavior remain to be verified. |
 
 ## Ambient lighting
 
@@ -228,7 +238,7 @@ Open **System settings → HMI+ → Navigation & maps**. **Cluster map source** 
 
 Adds **Custom** as the first swatch in the factory Individual colour palette. Selecting it reveals one white-to-rainbow slider while keeping the vehicle graphic visible. Colour changes are sent when the slider is released; choosing a standard swatch closes the editor. The selected option has a single outline, and the palette scrolls normally. Ambient and contour channels retain their separate editors.
 
-The palette supports Custom plus up to 30 colours advertised by the vehicle. It does not invent extra production presets.
+The palette supports Custom plus up to 30 colours advertised by the vehicle. It does not invent extra production presets. The vehicle graphic previews base and contour colours independently in the Colour and Brightness editors.
 
 ![Custom ambient colour swatch and spectrum slider](images/ambient-custom.png)
 
@@ -265,11 +275,24 @@ This remembers the **main profile**. It does not copy Individual component setti
 
 Ignition restoration, full HMI reboot restoration, changes with settings closed and Off cancellation have been verified using simulated vehicle feedback. Physical ECU acceptance and complete component reapplication remain unverified.
 
+### Enable all driving profiles
+
+**System settings → HMI+ → Vehicle preferences → Enable all driving profiles** exposes additional profile choices in the HMI. The option is saved separately from Remember driving profile. Vehicle feedback still determines whether a requested profile is accepted; showing a choice does not add unsupported drivetrain or chassis capabilities. Complete component behavior remains unverified.
+
+![Vehicle preferences including Enable all driving profiles](images/vehicle-preferences.png)
+
 ## Welcome and goodbye sounds
 
-![Vehicle preferences with Welcome sound and Goodbye sound controls](images/vehicle-preferences.png)
+![Lower Vehicle preferences rows with Welcome sound and Goodbye sound](images/vehicle-preferences-lower.png)
 
 Two independent checkboxes in **System settings → HMI+ → Vehicle preferences** control **Welcome sound** and **Goodbye sound**. They use OEM profile preferences and factory tones. Playback follows valid ignition transitions; starting the HMI or changing a checkbox does not preview or replay a tone. Duplicate automatic goodbye playback is suppressed.
 
-## TODO:
-- Outside temperature, Drive torque and Generator load are currently work in progress.
+## Language
+
+HMI+ follows the factory interface language. English, Dutch, German and Spanish translations are included. Unsupported languages and missing translations fall back to English; no separate HMI+ language selector is needed.
+
+## Work in progress
+
+- The current package has passed offline checks, including all 16 ARM modules, exact archive scope and installer fixtures. It has not yet been installed or tested on the car; the new dial presentation and live readings still need vehicle acceptance.
+- Live Torque availability remains dependent on fresh, valid input through the supported feed. Hide measurements your vehicle does not supply in **Display & tiles**.
+- Steering-wheel control of cluster-map zoom and custom welcome/goodbye audio remain planned.
