@@ -87,24 +87,26 @@ See [FEATURES.MD](FEATURES.MD) for the detailed descriptions and screenshot gall
 
 ## Installation
 
-**Do the entire installation while stationary, with the engine off. Keep the infotainment powered on and disconnect your phone.**
+**Do the entire installation while stationary, with the engine off. Keep the infotainment powered on.**
 
 1. Prepare a USB stick formatted as **FAT32**.
 2. Download and unzip the complete installation package. Copy **all extracted files and folders to the root of the USB stick**, not inside an extra folder. `Data`, `Meta`, `fix_hw_partnumber.sh` and `HMI+` must sit side by side at the root.
 3. Plug the USB stick into the car's infotainment USB port.
 4. **Hold the MENU button** to open the service menu.
-5. Open **Software installation** (labelled **Software update** on some units), select the USB package and run the update.
-6. Wait for the process to finish. Do not remove the USB stick or switch off the infotainment during installation. Check `HMI+/result.txt` on the USB for a successful HMI+ result; the factory update screen alone does not confirm it.
-7. **Reboot the infotainment unit after successful installation**, with the phone still disconnected.
-8. Open **System settings → HMI+** and check the new menus and tiles before reconnecting your phone.
+5. Open **Software update/versions**. After confirming, the unit will reboot to the red engineering menu. Confirm and resume a couple of times to install the package.
+6. Wait for the process to finish. Do not remove the USB stick or switch off the infotainment during installation. 
+7. **Reboot the infotainment unit after successful installation**. This will be done automatically after installing.
+8. Open **System settings → HMI+** and check the new menus and tiles
+9. In case your car has no sound/phone/Full Link after the reboot, just power down the car, open and close the door, and turn the car on again. This is a known issue with the LG MOI3, and is not caused by HMI+. It sometimes happens after reboots.
+10. If you want to be sure the installation went right, check `HMI+/result.txt` on the USB for a successful HMI+ result; the factory update screen alone does not confirm it.
 
-Keep the complete USB package for updates and recovery. Older development installations require a separate migration; they are not ordinary managed HMI+ updates.
+Keep the complete USB package for updates and recovery.
 
 ## Updating
 
-Stay stationary with the engine off, keep the infotainment powered and disconnect the phone.
+Stay stationary with the engine off, keep the infotainment powered.
 
-For an existing managed HMI+ installation, extract the complete newer package onto a FAT32 USB stick, then open **System settings → HMI+ → Updates & information → Check USB update**. Review the detected package, select **Install / update from USB**, and confirm when prompted. Wait for success, check `HMI+/result.txt`, and reboot the infotainment.
+For an existing managed HMI+ installation, extract the complete newer package onto a FAT32 USB stick, then open **System settings → HMI+ → Updates & information → Check USB update**. Review the detected package, select **Install / update from USB**, and confirm when prompted. Wait for success, and reboot the infotainment. In case you have doubts about the installation, check`HMI+/result.txt`.
 
 Saved HMI+ preferences and compatible imported modules and ESD files are retained.
 
