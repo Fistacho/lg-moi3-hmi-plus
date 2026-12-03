@@ -1,0 +1,55 @@
+name: Issue report
+description: Report a problem with HMI+.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Did you read the README?** If not, please do this before you open a new issue.
+        Check the compatibility requirements, installation instructions and known issues first.
+
+  - type: checkboxes
+    id: readme
+    attributes:
+      label: README confirmation
+      options:
+        - label: I have read the README before opening this issue.
+          required: true
+
+  - type: dropdown
+    id: brand
+    attributes:
+      label: Vehicle brand
+      options:
+        - Seat
+        - Skoda
+        - Audi
+        - VW
+        - Porsche
+    validations:
+      required: true
+
+  - type: input
+    id: device-type
+    attributes:
+      label: Device type
+      description: Include the manufacturer and infotainment unit type.
+      placeholder: "For example: LG MOI3"
+    validations:
+      required: true
+
+  - type: input
+    id: firmware-version
+    attributes:
+      label: Current firmware version
+      description: Enter the full firmware version or software train. Include the HMI version if available.
+      placeholder: "For example: 1989 (MOI3_EU_SE_R9890L), HMI H42.325.153"
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue-description
+    attributes:
+      label: Exact description of the issue
+      description: Explain what happened, what you expected, and the steps needed to reproduce the issue. Include any error messages.
+    validations:
+      required: true
