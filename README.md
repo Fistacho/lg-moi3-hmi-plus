@@ -2,13 +2,21 @@
 
 # HMI+ v1.0 Beta
 
+
+
 HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. We aim to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home.
 
 This beta brings together custom desktop instruments, Android Auto maps in the digital cockpit and Home screen, instrument personalization, ambient RGB colours and additional vehicle preferences.
 
 [Download HMI+ from Releases](https://github.com/jilleb/MOI3_HMIPLUS/releases) · [Explore the full feature gallery](FEATURES.MD)
 
-**Beta status:** the package has passed offline module, ARM compatibility and installer checks. This exact beta package still needs installation and acceptance testing on a car.
+**Beta status:** This package probably has issues and bugs. But it shouldn't break your car or your hardware. Use it at your own risk.
+
+## Support the development of this repository
+
+If you enjoy HMI+ and would like to support its continued development, you can contribute through [GitHub Sponsors](https://github.com/sponsors/jilleb), [Patreon](https://www.patreon.com/jille), [PayPal](https://paypal.me/chillout1) or [Buy Me a Coffee](https://www.buymeacoffee.com/jille). Thank you for supporting the project!
+
+
 
 ## Compatibility
 
