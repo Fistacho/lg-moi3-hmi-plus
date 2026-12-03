@@ -6,7 +6,7 @@ HMI+ brings features we believe should have been there from the factory to the M
 
 This beta brings together custom desktop instruments, Android Auto maps in the digital cockpit and Home screen, instrument personalization, ambient RGB colours and additional vehicle preferences.
 
-[Download HMI+ 1.0 Beta 1](releases/1.0-beta1-candidate/HMIPlus-1.0-Beta1-H42.325.153.zip) · [Explore the full feature gallery](FEATURES.MD)
+[Download HMI+ from Releases](https://github.com/jilleb/MOI3_HMIPLUS/releases) · [Explore the full feature gallery](FEATURES.MD)
 
 **Beta status:** the package has passed offline module, ARM compatibility and installer checks. This exact beta package still needs installation and acceptance testing on a car.
 
@@ -130,16 +130,18 @@ The recovery and full-uninstall procedures have passed offline fixtures; the com
 
 ## Known issues
 
-- **Some dials have no data.** Availability depends on what the engine and other vehicle systems report. Hide unavailable pages in **Display & tiles**. Live Torque support remains dependent on the supported data feed.
-- **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. ETA and remaining-distance coverage across navigation apps still need validation.
+- **Some dials have no data.** Availability depends on what the engine and other vehicle systems report. Hide unavailable pages in **Display & tiles**. Some pages are disabled by default. 
+- **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. ETA and remaining-distance coverage across navigation apps still need validation. If you reconnect your Android Auto connection, the connection will work again.
 - **Waze shows an ETA card on the cluster and Navigation tile.** This is hardcoded into Waze and cannot be fixed by this repository.
-- **Phone and Full Link may be unavailable immediately after a reboot.** This is a known MOI3 issue, not caused by HMI+. Shut down the car, open and close the door, then start the car again. This resets the CLAMP-15 ignition state and usually reinitializes Phone and Full Link.
-- **Vehicle-specific behavior still needs checking.** Tyre readings and warnings, driving-profile acceptance and restoration, and the complete beta installation/recovery flow are not universally validated.
+- **Phone and Full Link may be unavailable immediately after a reboot.** This is a known MOI3 issue, not caused by HMI+. Shut down the car, open and close the door, then start the car again. This resets the CLAMP-15 ignition state and usually reinitializes Phone and Full Link. THIS IS NOT CAUSED BY THIS FRAMEWORK!
+- **Vehicle-specific behavior still needs checking.** Tyre readings and warnings, driving-profile acceptance and restoration are not universally validated among all products, cars, brands, retrofits, etc. Don't complain something doesn't work when you're trying to install it in a different environment than it was supposed be used in.
+
+In case something else went wrong, feel free to create an issue.
 
 ## TODO
 
-- [ ] Complete parked hardware validation of the beta installation, update, recovery and uninstall flows.
-- [ ] Verify cluster ETA and remaining distance after reboot and across supported navigation apps.
 - [ ] Zoom on the cluster map with steering wheel controls.
-- [ ] Expand supported vehicle-data sources and validate live Torque and consumption readings.
+- [ ] Expand supported vehicle-data sources, including live Torque, Outside temperature and Generator load.
+- [ ] Add more useful clocks and dials as vehicle data becomes available.
 - [ ] Support custom welcome and goodbye sounds.
+
