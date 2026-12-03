@@ -66,7 +66,7 @@ Six custom tile groups provide **28 selectable pages** across a desktop with **n
 - Android Auto map projection in the **digital cockpit** and the **Home Navigation tile**, alongside the main Android Auto screen.
 - Independent native/Android Auto source selection for the cluster and Navigation tile.
 - Map positioning, margins, presentation and recovery controls.
-- Factory turn guidance, arrival time and remaining distance. Simultaneous maps and factory ETA have been observed on the test car with Google Maps; app coverage and this beta package's reboot behavior still need validation.
+- Factory turn guidance, arrival time and remaining distance. Simultaneous maps and factory ETA have been observed on the test car with Google Maps.
 - Native full-screen **Performance Monitor** and **Offroad Information** screens in the Car menu, with independently selectable instruments.
 
 ### Lighting and vehicle preferences
@@ -136,12 +136,12 @@ Full removal takes **two runs, separated by a full infotainment reboot**. Stay s
 4. With `HMI+/action.txt` set to `uninstall`, run the USB software installation again. The second run removes HMI+ files, preferences, persistent logs and recovery backups.
 5. Check `HMI+/result.txt` for completion. Change `action.txt` back to `install` before reusing the USB for installation.
 
-The recovery and full-uninstall procedures have passed offline fixtures; the complete beta package still needs hardware validation. **Restore stock startup** alone retains files and is not a full uninstall.
+**Restore stock startup** alone retains files and is not a full uninstall.
 
 ## Known issues
 
 - **Some dials have no data.** Availability depends on what the engine and other vehicle systems report. Hide unavailable pages in **Display & tiles**. Some pages are disabled by default. 
-- **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. ETA and remaining-distance coverage across navigation apps still need validation. If you reconnect your Android Auto connection, the connection will work again.
+- **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. If you reconnect your Android Auto connection, the connection will work again.
 - **Waze shows an ETA card on the cluster and Navigation tile.** This is hardcoded into Waze and cannot be fixed by this repository.
 - **Phone and Full Link may be unavailable immediately after a reboot.** This is a known MOI3 issue, not caused by HMI+. Shut down the car, open and close the door, then start the car again. This resets the CLAMP-15 ignition state and usually reinitializes Phone and Full Link. THIS IS NOT CAUSED BY THIS FRAMEWORK!
 - **Vehicle-specific behavior still needs checking.** Tyre readings and warnings, driving-profile acceptance and restoration are not universally validated among all products, cars, brands, retrofits, etc. Don't complain something doesn't work when you're trying to install it in a different environment than it was supposed be used in.
