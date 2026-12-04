@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI+ 1.0 Beta 1 installation</title>
+<style>
+body { font: 18px/1.6 system-ui, sans-serif; background: #13171b; color: #eee; max-width: 850px; margin: 40px auto; padding: 20px }
+h1 { color: #d7a77d }
+h2 { margin-top: 36px }
+code { background: #252d33; padding: 3px 7px }
+a { color: #f0c4a0 }
+</style>
+<h1>HMI+ 1.0 Beta 1</h1>
+<p>For LG MOI3 with firmware <strong>H42.325.153</strong> and the matching Android Auto executable and receiver. HMI+ adds custom tiles and settings, Android Auto maps on the cluster and Home Navigation tile, and factory cluster arrival time and remaining distance.</p>
+<h2>What's new</h2>
+<ul>
+<li>Gauge titles have more space above the tick labels and use the factory-style typeface from their first appearance.</li>
+<li>The new Shift light tile has adjustable Yellow and Red RPM indicator zones and a red SHIFT cue.</li>
+<li>The new Hide titles setting removes captions from custom tiles.</li>
+<li>Italian is now available for HMI+ settings, tiles, monitors, ambient controls, and lifecycle sounds.</li>
+<li>Credits thank Remko and François for their support.</li>
+<li>Credits also show "no thanks to Vasco and Boris" directly beneath that line.</li>
+<li>Fixed monitor backgrounds on other skins and factory unit preferences in custom tiles and monitors.</li>
+<li>Fixed Shift light clipping in the ninth desktop tile.</li>
+</ul>
+<h2>Prepare the USB</h2>
+<p>Extract the complete ZIP to the root of one USB drive. Keep the <code>Data</code>, <code>Meta</code>, <code>fix_hw_partnumber.sh</code>, and <code>HMI+</code> names and layout. Leave the factory update files and bundled HMI+ system files intact.</p>
+<h2>Install while parked</h2>
+<ol>
+<li>Disconnect the phone and keep the head unit powered.</li>
+<li>Insert the USB drive as the only update USB and select this package in the head unit's software update menu.</li>
+<li>Wait for the update procedure to finish. The installer writes its status to <code>HMI+/result.txt</code>. If it reports a failure or still says installation started, see <code>HMI+/logs/software-update.log</code>.</li>
+<li>After a successful result, perform one normal full infotainment reboot with the phone disconnected.</li>
+</ol>
+<p>The update screen can show its original package wording. The result file identifies the HMI+ installation.</p>
+<p>An older development installation can be refused by the installer. Preserve its existing rollback and use its guarded migration procedure before switching to this USB installer.</p>
+<h2>Shift light setup</h2>
+<p>Set <strong>Yellow warning RPM</strong> and <strong>Red shift cue RPM</strong> in HMI+ Display &amp; tiles. Changes made in settings apply immediately and are saved. The red SHIFT warning stays off until a vehicle-specific Red shift cue RPM is selected; this package has no universal preset. Existing calibration is preserved across updates and rollbacks.</p>
+<h2>Update or roll back</h2>
+<p>Once HMI+ manages the unit, use System settings &rarr; HMI+ &rarr; Updates &amp; information to preview and install subsequent USB releases or select the previous release. Saved preferences, compatible extra modules, and custom ESD files remain in use. A reboot activates a selected release.</p>
+<h2>Restore or uninstall</h2>
+<p>With the USB inserted, set <code>HMI+/action.txt</code> to <code>rollback</code>, <code>restore-stock</code>, or <code>uninstall</code> and run this software update again. The same actions are available from the HMI+ menu while it works.</p>
+<p>Uninstall has two phases. The first run restores factory startup and audio. Reboot fully into stock, then run the same USB update with <code>uninstall</code> again to remove HMI+ files and backups. Save any preferences, extra modules, ESD files, or logs you want to keep before the second run. Set <code>action.txt</code> back to <code>install</code> afterward.</p>
+<p>For logs only, use <code>diagnostics</code> in <code>action.txt</code>.</p>
+</html>

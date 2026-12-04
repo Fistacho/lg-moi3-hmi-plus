@@ -38,11 +38,11 @@ The package requires the matching HMI and Android Auto components. Other SEAT/CU
 
 ### Custom desktop tiles
 
-Six custom tile groups provide **28 selectable pages** across a desktop with **nine tile slots**. Use the factory tile picker to choose a group, swipe vertically through its pages, and swipe horizontally between Home pages. Tile selections are remembered.
+Six custom tile groups provide **29 selectable pages** across a desktop with **nine tile slots**. Use the factory tile picker to choose a group, swipe vertically through its pages, and swipe horizontally between Home pages. Tile selections are remembered.
 
 | Group | Included pages |
 | --- | --- |
-| Performance | Boost pressure, G-meter, Power, Brake pressure, Accelerator position, Relative boost, Engine power, Absolute boost and Engine speed. The RPM dial has a 6,500 RPM redline. |
+| Performance | Boost pressure, G-meter, Power, Brake pressure, Accelerator position, Relative boost, Engine power, Absolute boost, Tachometer and Shift light. The Tachometer has a 6,500 RPM redline; Shift light adds a progressive RPM bar, an adjustable yellow warning and a blinking red shift cue. |
 | Temperatures | Gearbox oil, coolant and engine oil temperatures. |
 | Tyres | Measured pressures, grey target pressures and available wheel temperatures around the factory overhead car graphic. Amber pressure readings follow the factory per-wheel TPMS warning state. |
 | Electrical | Battery voltage, HV battery state of charge and Electric energy. Battery voltage retains its last valid reading when a later sample is unavailable. |
@@ -60,6 +60,8 @@ Six custom tile groups provide **28 selectable pages** across a desktop with **n
 - Orange, Red, White, Blue, Cupra or **Ambient** pointer colour. Ambient follows the selected contour-lighting colour.
 - Standard, Fine or Minimal tick density.
 - Independent scale-number and observed min/max indicator controls.
+- Optional **Hide tile titles**, factory-style gauge-title spacing and consistent leftmost-tile alignment.
+- **Yellow warning RPM** and **Red shift cue RPM** controls for Shift light. Changes apply immediately and are saved; no vehicle-specific warning thresholds are preset.
 
 ### Android Auto and navigation
 
@@ -82,12 +84,12 @@ Everything starts at **System settings → HMI+**:
 
 | Menu | What it contains |
 | --- | --- |
-| Display & tiles | Instrument appearance and individual page visibility. |
+| Display & tiles | Instrument appearance, title visibility, Shift light RPM thresholds and individual page visibility. |
 | Navigation & maps | Map sources, cluster-map placement and runtime controls. |
 | Vehicle preferences | Stop/start, driving-profile and factory sound preferences. |
 | Updates & information | USB update checks, installation status, diagnostics export, rollback and uninstall. |
 
-HMI+ follows the factory interface language, with **English, Dutch, German and Spanish** included and English fallback for unsupported languages.
+HMI+ follows the factory interface language, with **English, Dutch, German, Spanish and Italian** included and English fallback for unsupported languages.
 
 ![HMI+ settings menu](images/hmi-home.png)
 

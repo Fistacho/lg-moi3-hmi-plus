@@ -28,7 +28,7 @@ Open **System settings → HMI+** to access the custom settings.
 
 | Category | Settings |
 | --- | --- |
-| Display & tiles | Tile backgrounds, dial faces, pointers, scale options and page visibility. |
+| Display & tiles | Tile backgrounds, dial faces, pointers, scale options, title visibility, Shift light RPM thresholds and page visibility. |
 | Navigation & maps | Cluster map source and Navigation tile source together at the top, followed by cluster-map controls. |
 | Vehicle preferences | Automatic stop/start, Remember driving profile, Enable all driving profiles, Welcome sound and Goodbye sound. |
 | Updates & information | Installed/USB release and installation status, Check USB update, Install / update from USB, Export diagnostics to USB, Roll back HMI+ and Uninstall HMI+. |
@@ -43,7 +43,7 @@ Within a category, **Back** returns to HMI+; Back from HMI+ returns to System se
 
 The picker shows **Electrical** with its battery badge and **Car** with its car badge. Electrical includes Battery voltage, HV battery and Electric energy.
 
-Six custom tile groups contain 28 selectable pages. The comparison images illustrate selected pages; the tables list the full catalogue. On a fresh installation, **Torque**, **Power**, **Relative boost** and **Absolute boost** are hidden by default. Existing saved page-visibility choices take precedence; use **Display & tiles** to select these pages. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
+Six custom tile groups contain 29 selectable pages. The comparison images illustrate selected pages; the tables list the full catalogue. On a fresh installation, **Torque**, **Power**, **Relative boost** and **Absolute boost** are hidden by default. Existing saved page-visibility choices take precedence; use **Display & tiles** to select these pages. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
 
 ### Temperatures
 
@@ -62,16 +62,23 @@ Six custom tile groups contain 28 selectable pages. The comparison images illust
 
 | Page | What it adds |
 | --- | --- |
-| Boost pressure | A pressure gauge with a numerical reading in bar. **Not available on all cars.** |
+| Boost pressure | A pressure gauge in the selected factory pressure unit. **Not available on all cars.** |
 | G-meter | Lateral and longitudinal acceleration on a two-axis display. |
 | Power | A power gauge and numerical readout in kW. **Not available on all cars.** |
-| Brake pressure | The reported brake pressure in bar. |
+| Brake pressure | The reported brake pressure in the selected factory pressure unit. |
 | Accelerator position | Pedal position as a percentage. |
 | Relative boost | The engine service’s relative charging-air-pressure indication, in percent. **Not available on all cars.** |
 | Engine power | The engine service’s output-power indication, in kW. **Not available on all cars.** |
-| Absolute boost | Absolute charging-air pressure reported by the engine service, in bar. **Not available on all cars.** |
-| Engine speed | A standard RPM dial with a 6,500 RPM redline. |
+| Absolute boost | Absolute charging-air pressure reported by the engine service, in the selected factory pressure unit. **Not available on all cars.** |
+| Tachometer | A standard engine-speed dial with a 6,500 RPM redline. |
+| Shift light | A progressive RPM bar with adjustable yellow warning and blinking red shift cue. |
 
+
+#### Shift light
+
+The **Shift light** Performance page combines a progressive RPM bar with a numerical engine-speed reading. At the configured yellow threshold, the tile changes to a yellow warning; at the red threshold, it shows a blinking red **SHIFT** cue.
+
+Set **Yellow warning RPM** and **Red shift cue RPM** under **System settings → HMI+ → Display & tiles → Shift light**. Thresholds can be switched **Off** independently; the yellow threshold stays below the red threshold. Changes take effect immediately and are remembered across restarts. No vehicle-specific RPM thresholds are supplied by default, so choose values appropriate to your engine.
 
 ### Offroad
 
@@ -79,7 +86,7 @@ Six custom tile groups contain 28 selectable pages. The comparison images illust
 
 | Page | What it adds |
 | --- | --- |
-| Altitude | Elevation with a circular instrument presentation. |
+| Altitude | Elevation in metres or feet, following the factory distance setting, with a circular instrument presentation. |
 | Steering angle | Steering-wheel angle in degrees. |
 | Compass | Heading with cardinal directions and a coloured north marker. |
 | Yaw rate | The vehicle's reported rotation rate. |
@@ -123,7 +130,7 @@ The consumption dials show the vehicle-reported primary and secondary consumptio
 | Page | What it adds |
 | --- | --- |
 | Fuel level | Fuel percentage with a horizontal level bar; an HV battery row appears when a valid percentage is available. |
-| Real vehicle speed | Vehicle-reported speed, retaining the supplied km/h or mph unit. |
+| Real vehicle speed | Vehicle-reported speed in km/h or mph, following the factory speed setting. |
 | Torque | The retained torque view; hidden by default on fresh installations. Live data availability depends on the vehicle and supported feed. |
 | Short-term primary | Primary consumption for the short-term trip period. |
 | Short-term secondary | Secondary consumption for the short-term trip period, when reported. |
@@ -149,7 +156,11 @@ Custom tile appearance lives in **System settings → HMI+ → Display & tiles**
 
 ![Display & tiles settings](images/desktop-settings.png)
 
-Individual page checkboxes appear below the appearance controls. There is no Shift light page or Shift light setting. Retired page slots preserve the saved positions of later pages.
+Individual page checkboxes appear below the appearance and Shift light controls. Enable **Shift light** here to include it in the Performance swipe sequence.
+
+### Tile titles and alignment
+
+**Hide tile titles** under **Display & tiles → Custom tile appearance** removes the tile heading while keeping the instrument and its readings visible. The preference is saved across restarts. Visible gauge titles use factory-style spacing, and instruments align consistently in the leftmost desktop slot.
 
 ### Backgrounds
 
@@ -289,7 +300,7 @@ Two independent checkboxes in **System settings → HMI+ → Vehicle preferences
 
 ## Language
 
-HMI+ follows the factory interface language. English, Dutch, German and Spanish translations are included. Unsupported languages and missing translations fall back to English; no separate HMI+ language selector is needed.
+HMI+ follows the factory interface language. English, Dutch, German, Spanish and Italian translations are included. Unsupported languages and missing translations fall back to English; no separate HMI+ language selector is needed.
 
 ## Work in progress
 
