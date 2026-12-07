@@ -1,6 +1,6 @@
 ![HMI+](images/hmi-plus-header.png)
 
-# HMI+ v1.0 Beta
+# HMI+ v1.1 Beta
 
 
 
@@ -38,16 +38,17 @@ The package requires the matching HMI and Android Auto components. Other SEAT/CU
 
 ### Custom desktop tiles
 
-Six custom tile groups provide **29 selectable pages** across a desktop with **nine tile slots**. Use the factory tile picker to choose a group, swipe vertically through its pages, and swipe horizontally between Home pages. Tile selections are remembered.
+Seven custom tile groups provide **30 selectable pages** across a desktop with **nine tile slots**. Use the factory tile picker to choose a group, swipe vertically through its pages, and swipe horizontally between Home pages. Tile selections are remembered.
 
 | Group | Included pages |
 | --- | --- |
 | Performance | Boost pressure, G-meter, Power, Brake pressure, Accelerator position, Relative boost, Engine power, Absolute boost, Tachometer and Shift light. The Tachometer has a 6,500 RPM redline; Shift light adds a progressive RPM bar, an adjustable yellow warning and a blinking red shift cue. |
 | Temperatures | Gearbox oil, coolant and engine oil temperatures. |
-| Tyres | Measured pressures, grey target pressures and available wheel temperatures around the factory overhead car graphic. Amber pressure readings follow the factory per-wheel TPMS warning state. |
+| Tyres | Measured pressures and the factory axle target around the overhead car graphic, plus available wheel temperatures. Both wheels use the higher required pressure for their axle; `/ --` appears if neither axle target is available. Amber readings follow the factory per-wheel TPMS warning state. |
 | Electrical | Battery voltage, HV battery state of charge and Electric energy. Battery voltage retains its last valid reading when a later sample is unavailable. |
 | Offroad | Altitude, steering-wheel angle, compass, yaw rate and front-wheel angle. |
 | Car | Fuel level, real vehicle speed, Torque, and four short-term/long-term primary/secondary consumption dials. |
+| Time | A titleless analog clock that follows the infotainment clock, chosen tile background and selected accent colour. |
 
 **Data availability depends on the car.** In particular, boost, power and torque readings are not available on every vehicle. Torque, Power, Relative boost and Absolute boost are hidden on fresh installations; existing saved visibility choices are preserved. Enable or hide pages under **System settings → HMI+ → Display & tiles**.
 
@@ -56,7 +57,7 @@ Six custom tile groups provide **29 selectable pages** across a desktop with **n
 ### Instrument personalization
 
 - Selectable tile backgrounds and **19 dial faces**.
-- Regular pointer or **Fill arc** presentation.
+- Regular pointer or **Fill arc** presentation. The Time clock hands keep their analog shape regardless of this setting.
 - Orange, Red, White, Blue, Cupra or **Ambient** pointer colour. Ambient follows the selected contour-lighting colour.
 - Standard, Fine or Minimal tick density.
 - Independent scale-number and observed min/max indicator controls.
@@ -89,7 +90,7 @@ Everything starts at **System settings → HMI+**:
 | Vehicle preferences | Stop/start, driving-profile and factory sound preferences. |
 | Updates & information | USB update checks, installation status, diagnostics export, rollback and uninstall. |
 
-HMI+ follows the factory interface language, with **English, Dutch, German, Spanish and Italian** included and English fallback for unsupported languages.
+HMI+ follows the factory interface language, with **English, Dutch, German, Spanish, Italian, Polish and Portuguese** included and English fallback for unsupported languages.
 
 ![HMI+ settings menu](images/hmi-home.png)
 
@@ -122,6 +123,8 @@ Saved HMI+ preferences and compatible imported modules and ESD files are retaine
 
 ## Recovery
 
+Repeated failed HMI+ launches can trigger **automatic OEM startup recovery**: after three unsuccessful starts of the same installed release, the fourth attempt uses the saved factory launcher and skips HMI+ background/cluster startup. Settings and releases are retained. A stable 90-second start with factory watchdog progress clears the streak.
+
 If HMI+ settings open, insert the complete USB package and select **Updates & information → Roll back HMI+**. This requires a previous installed release. Confirm, wait for success and reboot.
 
 If HMI+ settings do not open, edit `HMI+/action.txt` on the USB to contain `rollback` or `restore-stock`, then run the USB package through **hold MENU → Software installation**. Check `HMI+/result.txt` and reboot after success. `restore-stock` restores factory startup while retaining HMI+ files and backups. This route requires the factory software-installation menu to remain accessible.
@@ -142,6 +145,12 @@ Full removal takes **two runs, separated by a full infotainment reboot**. Stay s
 
 ## Known issues
 
+- **Vehicle data varies by car.** Engine type, equipment, coding and other vehicle modules affect which readings reach the infotainment system. Missing data can show `--`; hide unavailable pages in **Display & tiles**.
+- **Measured tyre pressures require Direct TPMS.** Indirect tyre monitoring does not provide per-wheel pressure readings. A compatible Direct TPMS retrofit is needed where it was not factory fitted.
+- **The second navigation map depends on the navigation app.** HMI+ cannot show a cluster map that the app does not supply.
+- **Software 1988 remains pending.** No dump or required file-hash verification is available. The displayed HMI version alone does not establish compatibility; installer checks remain in place.
+- **Use the USB release as shipped.** Modified packages, including files changed by AI tools, are unsupported. Reproduce problems with a fresh extraction of the official ZIP before reporting them.
+
 - **Some dials have no data.** Availability depends on what the engine and other vehicle systems report. Hide unavailable pages in **Display & tiles**. Some pages are disabled by default. 
 - **Cluster maps can occasionally disconnect**, particularly with an unstable connection or repeated car reboots. If you reconnect your Android Auto connection, the connection will work again.
 - **Waze shows an ETA card on the cluster and Navigation tile.** This is hardcoded into Waze and cannot be fixed by this repository.
@@ -157,3 +166,8 @@ In case something else went wrong, feel free to create an issue.
 - [ ] Add more useful clocks and dials as vehicle data becomes available.
 - [ ] Support custom welcome and goodbye sounds.
 
+
+## Translation contributors
+
+- Polish: [Fistacho](https://github.com/Fistacho).
+- Portuguese: [pedrocampota](https://github.com/pedrocampota).
