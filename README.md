@@ -6,7 +6,9 @@ HMI+ brings features we believe should have been there from the factory to the M
 
 This beta brings together custom desktop instruments, Android Auto maps in the digital cockpit and Home screen, instrument personalization, ambient RGB colours and additional vehicle preferences.
 
-[Download HMI+ from Releases](https://github.com/jilleb/MOI3_HMIPLUS/releases) · [Explore the full feature gallery](FEATURES.MD)
+[Download HMI+ from Releases](https://github.com/jilleb/lg-moi3-hmi-plus/releases) · [Explore the full feature gallery](FEATURES.MD) · [Build guide](BUILD.md) · [Extend HMI+](docs/EXTENDING.md)
+
+This checkout contains the [HMI+ 1.2 Beta USB47 source](docs/releases/usb47.md). The published package information below describes USB48.
 
 **Vehicle test:** Jille reports a successful real-vehicle test of HMI+ 1.2 Beta (USB48).
 
