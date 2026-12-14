@@ -1,8 +1,7 @@
 # HMI+ feature gallery
 
 Here's a visual overview of the custom HMI work, which is currently mostly Seat/Cupra specific.
-These are real HMI screenshots, not mockups. 
-
+The screenshots show the HMI interface with example readings.
 
 ## Contents
 
@@ -14,6 +13,7 @@ These are real HMI screenshots, not mockups.
 - [Ambient lighting](#ambient-lighting)
 - [Disable start-stop](#disable-start-stop)
 - [Remember driving profile](#remember-driving-profile)
+- [Remember Lane Assist](#remember-lane-assist)
 - [Welcome and goodbye sounds](#welcome-and-goodbye-sounds)
 - [Automatic OEM startup recovery](#automatic-oem-startup-recovery)
 - [Language](#language)
@@ -31,14 +31,14 @@ Open **System settings → HMI+** to access the custom settings.
 | --- | --- |
 | Display & tiles | Tile backgrounds, dial faces, pointers, scale options, title visibility, Shift light RPM thresholds and page visibility. |
 | Navigation & maps | Cluster map source and Navigation tile source together at the top, followed by cluster-map controls. |
-| Vehicle preferences | Disable start-stop, Remember driving profile, Show all driving profiles (display only), Welcome sound and Goodbye sound. |
+| Vehicle preferences | Disable start-stop, Remember driving profile, Remember lane assist, Show all driving profiles (display only), Welcome sound and Goodbye sound. |
 | Updates & information | Installed/USB release and installation status, Check USB update, Install / update from USB, Export diagnostics to USB, Roll back HMI+, Uninstall HMI+ and Restart head unit. |
 
 The factory ambient-light editor and native factory controls retain their existing locations.
 
 Within a category, **Back** returns to HMI+; Back from HMI+ returns to System settings. Factory Screen settings remain separate.
 
-During an update, a progress overlay keeps the current status visible without scrolling. **Restart head unit** is available only when an operation requires a reboot; it stays unavailable otherwise.
+Updates show immediate feedback and percentage progress. After a successful update, a short notice appears before the head unit restarts automatically. **Restart head unit** is available when an operation requires a reboot.
 
 ![Update progress overlay](images/updates-progress.png)
 
@@ -50,7 +50,7 @@ During an update, a progress overlay keeps the current status visible without sc
 
 The picker shows **Electrical** with its battery badge and **Car** with its car badge. Electrical includes Battery voltage, HV battery and Electric energy.
 
-Seven custom tile groups contain 31 selectable pages. The comparison images illustrate selected pages; the tables list the full catalogue. On a fresh installation, **Torque**, **Power**, **Relative boost** and **Absolute boost** are hidden by default. Existing saved page-visibility choices take precedence; use **Display & tiles** to select these pages. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
+Eight custom tile groups offer instruments, vehicle information and audio visualization. The comparison images illustrate selected pages; the tables list the full catalogue. On a fresh installation, **Torque**, **Power**, **Relative boost** and **Absolute boost** are hidden by default. Existing saved page-visibility choices take precedence; use **Display & tiles** to select these pages. Swipe vertically within a tile to change its page, and horizontally to move between Home pages. The expanded desktop supports **nine slots** across three banks. Custom tiles use the factory tile picker, hold-to-replace interaction, page indicators, entrance animations and saved tile selections.
 
 ### Temperatures
 
@@ -63,7 +63,6 @@ Seven custom tile groups contain 31 selectable pages. The comparison images illu
 | Gearbox oil temperature | A gearbox oil temperature gauge. |
 | Coolant temperature | A coolant temperature gauge. |
 | Oil temperature | An engine oil temperature gauge. |
-
 
 ### Performance
 
@@ -81,7 +80,6 @@ Seven custom tile groups contain 31 selectable pages. The comparison images illu
 | Absolute boost | Absolute charging-air pressure reported by the engine service, in the selected factory pressure unit. **Not available on all cars.** |
 | Tachometer | An engine-speed gauge with a numerical RPM reading and a 6,500 RPM redline. |
 | Shift light | A progressive RPM bar with adjustable yellow warning and blinking red shift cue. |
-
 
 #### Shift light
 
@@ -107,21 +105,17 @@ Set **Yellow warning RPM** and **Red shift cue RPM** under **System settings →
 
 | Page | What it shows |
 | --- | --- |
-| Tyre pressures | Each wheel shows its measured pressure and grey target on one line. Its temperature and unit appear underneath only when a valid reading is available. Amber marks a measured pressure when the factory TPMS flags that wheel. The shared bar, psi or kPa unit appears below the car. When pressure units differ, they appear below the corresponding wheel’s values. |
+| Tyre pressures | Measured pressures and grey target pressures beside each wheel, with temperatures when available. Amber highlights factory tyre-pressure warnings. Units follow the vehicle settings. |
 
-An unavailable measured pressure shows `--`. As on the factory screen, both wheels on an axle use the higher available required pressure for that axle. If neither required value is available, both show `/ --`. The artwork follows the configured vehicle; if it is unavailable, the tile falls back to a generic factory car image, then to labelled rows.
-
-The screenshot was captured in the HMI simulator. On-car validation is pending.
+Unavailable readings show `--`. The car graphic follows the configured vehicle.
 
 ### Electrical
-
 
 The teal Electrical group combines **Battery voltage**, **HV battery** and **Electric energy**, in that order.
 
 ![Battery voltage tile](images/electrical.png)
 
-**Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value. It retains the last valid reading when a later sample is unavailable.
-
+**Battery voltage** displays the 12 V electrical-system reading as a gauge and numerical value.
 
 ![Electrical tile pages: HV battery and Electric energy](images/energy.png)
 
@@ -140,7 +134,7 @@ The consumption dials show the vehicle-reported primary and secondary consumptio
 | --- | --- |
 | Fuel level | Fuel and available battery levels shown as segmented bars with numerical readings. |
 | Real vehicle speed | Vehicle-reported speed in km/h or mph, following the factory speed setting. |
-| Torque | The retained torque view; hidden by default on fresh installations. Live data availability depends on the vehicle and supported feed. |
+| Torque | Drivetrain torque, where available. Hidden by default on fresh installations. |
 | Short-term primary | Primary consumption for the short-term trip period. |
 | Short-term secondary | Secondary consumption for the short-term trip period, when reported. |
 | Long-term primary | Primary consumption for the long-term trip period. |
@@ -152,18 +146,30 @@ The **Analog clock** displays the infotainment system’s local time with hour, 
 
 ![Clock faces: Cupra and Blank with titles hidden](images/clock.png)
 
+### Visualizer
+
+![Visualizer stereo VU tile with example audio levels](images/visualizer.png)
+
+![Visualizer spectrum tile with example audio levels and peak hold](images/visualizer-spectrum.png)
+
+*Simulator example audio levels.*
+
+Choose **Visualizer** as a standalone group in the HMI+ tile picker.
+
+The tile combines live **stereo VU meters** with a **segmented spectrum and peak hold**, using the selected HMI+ accent colour. On first view, the meters sweep and the spectrum animates in a wave from left to right.
+
+When playback data is unavailable, the VU meters rest at **−40 dBFS** and the spectrum stays at its baseline.
+
 ### Shared tile behavior
 
 | Feature | Description |
 | --- | --- |
 | Selectable pages | Individual checkboxes in Display & tiles settings include or exclude pages from the vertical swipe sequence. A group with every page hidden disappears from the picker. |
-| Remembered selection | Tile placement and selected pages survive normal navigation and saved-selection restoration. |
+| Remembered selection | Remembers your tile placement and selected pages. |
 | Native gestures | Vertical page swipes coexist with horizontal Home navigation and long-press replacement. |
 | Gauge entrance animation | Instruments sweep on entry and reveal their readings after the entrance completes. |
-| Retained readings | Supported numerical readings can retain their last valid value during temporary gaps. Torque freshness, axle target availability, wheel temperature and TPMS validity are handled separately; unavailable data is not fabricated. |
-| Observed min/max | Optional rim markers show the observed session minimum and maximum on supported scalar gauges. They are not the API's declared limits. |
-| Demand-based data | Vehicle subscriptions follow the displayed measurements, avoiding duplicate subscriptions for each tile. |
-
+| Retained readings | Keeps the last available value during temporary gaps for supported measurements. |
+| Observed min/max | Optional rim markers show the observed session minimum and maximum on supported scalar gauges. |
 
 ## Tile appearance and personalization
 
@@ -205,11 +211,11 @@ Scroll the selector to reach all options.
 
 ### Pointer colours
 
-**System settings → HMI+ → Display & tiles → Custom tile appearance → Pointer colour** offers **Orange, Red, White, Blue, Cupra and Ambient**. Red is the default. The accent also applies to the compass marker and north indication.
+**System settings → HMI+ → Display & tiles → Custom tile appearance → Pointer colour** offers **Orange, Red, White, Blue, Cupra, Ambient and Drive profile**. Red is the default. The accent also applies to the compass marker and north indication.
 
-**Ambient** follows the selected **contour-lighting colour** for both the regular **Pointer** and **Fill arc**, including factory presets and custom RGB colours. It follows the contour colour rather than the base-lighting colour. If contour readback is unavailable, the indicator uses the default red. The Ambient choice is saved across restarts; the five fixed colours remain independent of lighting changes.
+**Ambient** follows the factory lighting colour, including named themes and custom colours. **Drive profile** follows the selected driving profile: Sport is orange, CUPRA/Race red, Individual purple, Comfort/Normal white, and Offroad/Allroad yellow.
 
-![All six pointer-colour choices, with Ambient examples for a factory preset, custom RGB and Fill arc](images/pointer-colours.png)
+![Fixed pointer colours and Ambient examples for a factory preset, custom RGB and Fill arc](images/pointer-colours.png)
 
 The Ambient examples use a simulated 1.5 bar boost reading.
 
@@ -221,10 +227,9 @@ Choose **Standard**, **Fine** for a denser scale, or **Minimal** for major ticks
 
 ### Gauge values and min/max indicators
 
-**Show gauge values** controls the scale numbers around the dial; the central measurement remains visible. **Show min/max indicators** independently controls observed extrema markers without clearing their history. The single currently loaded gauge style is HMI+.
+**Show gauge values** controls the scale numbers around the dial; the central measurement remains visible. **Show min/max indicators** shows or hides markers for the lowest and highest recorded readings.
 
 ![Gauge scale values switched on and off](images/gauge-values.png)
-
 
 ## Full-screen vehicle instruments
 
@@ -249,14 +254,14 @@ Open **System settings → HMI+ → Navigation & maps**. **Cluster map source** 
 | Feature | Description |
 | --- | --- |
 | Android Auto map in the cluster | Displays the phone's secondary map stream in the digital cockpit while primary Android Auto stays on the main HMI. |
-| Android Auto Navigation tile | Presents the secondary map in the existing Navigation tile, with a proportional crop that fills the tile. Main AA, cluster and tile were confirmed working together on the car. |
+| Android Auto Navigation tile | Presents the secondary map in the existing Navigation tile, with a proportional crop that fills the tile. |
 | Independent map sources | Separate selectors choose **Native Navigation** or **Android Auto** for the cluster and Navigation tile. |
 | Native fallback | Returns to the native map when the Android Auto source is unavailable. |
 | Cluster map placement | Pixel-based horizontal/vertical position and edge margins adjust where the map sits. |
 | Map-only presentation | Hide the turn card, configure the safe area and top/bottom content insets. Options needing a fresh AA session are marked in the HMI. |
-| Runtime controls | Restart the cluster map, restore defaults, configure stall timeout and native-map restoration, and select diagnostic logging/frame dumps. |
-| Native guidance bridge | Translates phone guidance into the factory turn/distance presentation. Google Maps and Waze instructions have been observed updating, clearing and resuming; specialized maneuver mapping remains incomplete. |
-| Factory arrival time and remaining distance | Google Maps guidance has shown ETA and remaining distance in the factory cluster fields. Cancelling the route cleared both fields while leaving the map visible. Reboot/startup acceptance of the complete USB package and Waze behavior remain to be verified. |
+| Map controls | Restart the cluster map, restore defaults and configure automatic recovery. |
+| Turn guidance | Shows phone navigation instructions in the factory cluster display. Availability depends on the navigation app. |
+| Arrival time and remaining distance | Shows ETA and remaining distance in the factory cluster fields with compatible navigation apps. |
 
 ## Ambient lighting
 
@@ -264,10 +269,9 @@ Open **System settings → HMI+ → Navigation & maps**. **Cluster map source** 
 
 Adds **Custom** as the first swatch in the factory Individual colour palette. Selecting it reveals one white-to-rainbow slider while keeping the vehicle graphic visible. Colour changes are sent when the slider is released; choosing a standard swatch closes the editor. Ambient and contour channels retain their separate editors.
 
-The palette supports Custom plus up to 30 colours advertised by the vehicle. It does not invent extra production presets. The vehicle graphic previews base and contour colours independently in the Colour and Brightness editors.
+The palette supports Custom plus up to 30 colours advertised by the vehicle. The vehicle graphic previews base and contour colours independently in the Colour and Brightness editors.
 
 ![Custom ambient colour swatch and spectrum slider](images/ambient-custom.png)
-
 
 ## Disable start-stop
 
@@ -275,23 +279,29 @@ Open **System settings → HMI+ → Vehicle preferences → Disable start-stop**
 
 ![Disable start-stop switched on](images/start-stop-on.png)
 
-Switch it **Off** to stop enforcing deactivation and request the normal enabled state. This changes a vehicle preference; it does not change ECU coding or directly start or stop the engine.
+Switch it **Off** to allow automatic start-stop again.
 
 ![Disable start-stop switched off](images/start-stop-off.png)
+
+## Remember Lane Assist
+
+Open **System settings → HMI+ → Vehicle preferences → Remember lane assist**. Set Lane Assist to your preferred on/off state using the factory controls, then enable this option to remember it for the next start.
+
+Later changes to Lane Assist are remembered automatically. Turn the option off to stop restoring the saved preference. Availability depends on the vehicle.
+
+![Vehicle preferences with Remember lane assist](images/lane-assist-memory.png)
 
 ## Remember driving profile
 
 **System settings → HMI+ → Vehicle preferences → Remember driving profile** remembers the main driving profile alongside the separate Disable start-stop preference. It defaults to **Off**.
 
-Activate the desired profile—such as **Comfort**, **Sport**, **CUPRA** or **Individual**—then enable **Remember driving profile**. Later confirmed profile changes update the saved choice even while settings are closed. Turning the option Off saves cancellation of automatic restoration.
+Activate the desired profile—such as **Comfort**, **Sport**, **CUPRA** or **Individual**—then enable **Remember driving profile**. Later profile changes are remembered automatically. Turn the option Off to stop restoring the saved profile.
 
 ![Vehicle preferences with Remember driving profile and Disable start-stop](images/remember-driving-profile.png)
 
-On the next ignition session or a stationary HMI restart, HMI+ requests the saved profile once when valid vehicle feedback confirms that it is supported, available and unrestricted. Movement during startup skips restoration for that session. Later driver choices take precedence; the feature does not continuously enforce a profile or repeatedly retry during a drive. The saved preference survives a full HMI reboot.
+HMI+ restores the saved profile at the next start, where supported by the vehicle. Restoration is skipped if the car is already moving. You can change profiles normally afterward.
 
-This remembers the **main profile**. It does not copy Individual component settings or independently change Electric, Hybrid or Battery hold mode. The vehicle controls application of the requested profile.
-
-Ignition restoration, full HMI reboot restoration, changes with settings closed and Off cancellation have been verified using simulated vehicle feedback. Physical ECU acceptance and complete component reapplication remain unverified.
+This remembers the **main profile**, not the individual component settings or Electric, Hybrid and Battery hold modes.
 
 ### Show all driving profiles (display only)
 
@@ -303,13 +313,11 @@ Ignition restoration, full HMI reboot restoration, changes with settings closed 
 
 ![Lower Vehicle preferences rows with Welcome sound and Goodbye sound](images/vehicle-preferences-lower.png)
 
-Two independent checkboxes in **System settings → HMI+ → Vehicle preferences** control **Welcome sound** and **Goodbye sound**. They use OEM profile preferences and factory tones. Playback follows valid ignition transitions; starting the HMI or changing a checkbox does not preview or replay a tone.
+Two independent checkboxes in **System settings → HMI+ → Vehicle preferences** control **Welcome sound** and **Goodbye sound**. They use OEM profile preferences and factory tones. The tones play when switching the ignition on or off.
 
 ## Automatic OEM startup recovery
 
-HMI+ records each launch attempt before starting its Java modules. After three unsuccessful launches of the **same installed release**, the **fourth attempt starts the saved factory (OEM) launcher**. HMI+ background services and cluster startup are skipped on that fallback boot. Settings and installed releases are retained; this is not an uninstall.
-
-A successful start requires **90 seconds of stable operation**, with the factory watchdog advancing at least three times, and clears the unsuccessful-start streak. A clean stop observed after watchdog progress leaves the previous streak unchanged. An abrupt power loss before a successful start is confirmed counts as an unsuccessful attempt. A different installed release starts with a fresh counter.
+After three unsuccessful HMI+ starts, automatic recovery starts the factory interface on the next attempt. Your settings and installed releases are kept.
 
 ## Language
 
@@ -317,7 +325,7 @@ HMI+ follows the factory interface language. English, Dutch, German, Spanish, It
 
 ## Work in progress
 
-- Live Torque availability remains dependent on fresh, valid input through the supported feed. Hide measurements your vehicle does not supply in **Display & tiles**.
+- Torque readings are not available on every vehicle. Hide measurements your vehicle does not supply in **Display & tiles**.
 - Steering-wheel control of cluster-map zoom and custom welcome/goodbye audio remain planned.
 
 ## Vehicle support and compatibility
@@ -325,5 +333,5 @@ HMI+ follows the factory interface language. English, Dutch, German, Spanish, It
 - **Vehicle data varies by car.** Engine type, equipment, coding and other vehicle modules affect which readings reach the infotainment system. Missing data can show `--`; hide unavailable pages in **Display & tiles**.
 - **Measured tyre pressures require Direct TPMS.** Indirect tyre monitoring does not provide per-wheel pressure readings. A compatible Direct TPMS retrofit is needed where it was not factory fitted.
 - **The second navigation map depends on the navigation app.** HMI+ cannot show a cluster map that the app does not supply.
-- **Software 1988 remains pending.** No dump or required file-hash verification is available. The displayed HMI version alone does not establish compatibility; installer checks remain in place.
+- **Firmware support:** 1988 and 1989 are confirmed compatible.
 - **Use the USB release as shipped.** Modified packages, including files changed by AI tools, are unsupported. Reproduce problems with a fresh extraction of the official ZIP before reporting them.
