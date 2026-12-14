@@ -10,15 +10,20 @@ import java.util.*;
 final class NativePerformanceParams {
     private final CommonHmiServices common;
     private final Class<?> literals;
+    private final Properties bindings;
     NativePerformanceParams(CommonHmiServices common) {
         this.common=common;
-        if(common.getSkinClassLoader().getSkin()!=2)throw new IllegalStateException("Native Performance candidate requires verified Skin2");
+        int skin=common.getSkinClassLoader().getSkin();
+        bindings=HostedTileSkin.bindings(skin);
+        if(bindings==null)throw new IllegalStateException("No verified factory tile bindings for skin "+skin);
         Object node=common.getSkinClassLoader().getInstance("generated.de.vw.mib.appui.seatcartile.internal.view.Scv__0");
-        if(node==null)throw new IllegalStateException("Matching Skin2 node unavailable");
+        if(node==null)throw new IllegalStateException("Factory tile node unavailable for skin "+skin);
         try{literals=node.getClass().getClassLoader().loadClass("generated.de.vw.mib.view.internal.SkinLiteralPool");}
         catch(ClassNotFoundException error){throw new IllegalStateException(error);}
     }
     Object literal(String name)throws ReflectiveOperationException{return literals.getField(name).get(null);}
+    int backgroundShift(){return Integer.parseInt(bindings.getProperty("background.shift"));}
+    private int resource(String token){return Integer.parseInt(bindings.getProperty(token.replace(':','.')));}
     <T extends WidgetParams> T apply(T params,String template) {
         Properties values=new Properties();
         try(InputStream in=NativePerformanceParams.class.getResourceAsStream("factory/"+template+".properties")) {
@@ -28,11 +33,11 @@ final class NativePerformanceParams {
                 if(token.equals("dynamic"))continue; // The handler supplies authored geometry/state explicitly.
                 Object value;
                 if(token.startsWith("literal:"))value=literal(token.substring(8));
-                else if(token.startsWith("image:"))value=common.getSkinImagePool().getImage(Integer.parseInt(token.substring(6)));
-                else if(token.startsWith("imageArray:"))value=common.getSkinImagePool().getImageArray(Integer.parseInt(token.substring(11)));
-                else if(token.startsWith("easingArray:"))value=common.getSkinAnimationPool().getEasingParamsArray(Integer.parseInt(token.substring(12)));
-                else if(token.startsWith("easingMap:"))value=common.getSkinAnimationPool().getEasingParamsMap(Integer.parseInt(token.substring(10)));
-                else if(token.startsWith("animation:"))value=common.getSkinAnimationPool().getKeyframeAnimationArray(Integer.parseInt(token.substring(10)));
+                else if(token.startsWith("image:"))value=common.getSkinImagePool().getImage(resource(token));
+                else if(token.startsWith("imageArray:"))value=common.getSkinImagePool().getImageArray(resource(token));
+                else if(token.startsWith("easingArray:"))value=common.getSkinAnimationPool().getEasingParamsArray(resource(token));
+                else if(token.startsWith("easingMap:"))value=common.getSkinAnimationPool().getEasingParamsMap(resource(token));
+                else if(token.startsWith("animation:"))value=common.getSkinAnimationPool().getKeyframeAnimationArray(resource(token));
                 else if(token.equals("null"))value=null;
                 else if(field.getType()==boolean.class)value=Boolean.valueOf(token);
                 else if(field.getType()==int.class)value=Integer.valueOf(token);

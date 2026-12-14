@@ -66,12 +66,13 @@ def differences(base, release):
     }
 
 
-def verify(archive):
+def verify(archive, *, release_id=RELEASE, sequence=SEQUENCE, member_count=60, module_count=18):
     names = members(archive)
-    require(len(names) == 60 and archive.testzip() is None, "Invalid USB47 ZIP inventory or CRC")
+    require(len(names) == member_count and archive.testzip() is None,
+            f"Invalid {release_id} ZIP inventory or CRC")
     package = json.loads(archive.read("HMI+/package.json"))
-    require(package["release"] == RELEASE and package["sequence"] == SEQUENCE,
-            "USB47 release identity does not match")
+    require(package["release"] == release_id and package["sequence"] == sequence,
+            f"{release_id} release identity does not match")
     for member, expected in package["files"].items():
         require(digest(archive.read("HMI+/" + member)) == expected, f"Package hash differs: {member}")
     manifest = json.loads(archive.read(HMI + "manifest.json"))
@@ -81,7 +82,7 @@ def verify(archive):
             "HMI loader hash differs")
     require(manifest["main_jar_sha256"] == MAIN_SHA, "HMI supplier target does not match")
     modules = manifest["modules"]
-    require(len(modules) == 18 and {m["id"] for m in modules} == set(package["module_ids"]),
+    require(len(modules) == module_count and {m["id"] for m in modules} == set(package["module_ids"]),
             "HMI module inventory differs")
     for module in modules:
         require(digest(archive.read(HMI + module["jar"])) == module["sha256"],
@@ -92,7 +93,7 @@ def verify(archive):
             member = member.lstrip("*")
             require(digest(archive.read(CLUSTER + member.removeprefix("./"))) == expected,
                     f"Cluster hash differs: {member}")
-    print(f"{RELEASE}: ZIP, CRC and nested inventories passed for all {len(modules)} modules")
+    print(f"{release_id}: ZIP, CRC and nested inventories passed for all {len(modules)} modules")
 
 
 def rebuild_runtime(base, release, dump, javac):

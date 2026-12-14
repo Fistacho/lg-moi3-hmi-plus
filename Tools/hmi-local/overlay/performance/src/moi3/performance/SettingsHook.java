@@ -17,23 +17,10 @@ public final class SettingsHook {
     }
 
     public static ViewHandler wrap(ViewHandler handler, String viewPackage, String viewName) {
-        ViewHandler settings;
         try {
-            settings = SettingsViewHandler.wrap(handler, viewPackage, viewName);
+            return SettingsViewHandler.wrap(handler, viewPackage, viewName);
         } catch (Throwable failure) {
-            settings = handler;
-        }
-        if (settings == null || !("generated.de.vw.mib.appui.systemsettings.internal.view".equals(viewPackage)
-                || "generated.de.vw.mib.appui.testmode.internal.view".equals(viewPackage))) return settings;
-        try {
-            return (ViewHandler) Class.forName("moi3.expert.ExpertScreens")
-                    .getMethod("wrapPanel", ViewHandler.class, String.class, String.class)
-                    .invoke(null, settings, viewPackage, viewName);
-        } catch (ClassNotFoundException | NoSuchMethodException optionalModuleUnavailable) {
-            return settings;
-        } catch (Throwable failure) {
-            System.err.println("[EXPERT SETTINGS] View wrapper unavailable: " + failure);
-            return settings;
+            return handler;
         }
     }
 }

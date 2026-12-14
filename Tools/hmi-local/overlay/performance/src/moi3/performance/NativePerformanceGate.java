@@ -6,6 +6,7 @@ import de.vw.mib.app.internal.AppSystemServices;
 import de.vw.mib.datapool.ModelDatapoolObserver;
 import de.vw.mib.graphics.font.FontAttribs;
 import de.vw.mib.hmi.internal.CommonHmiServices;
+import de.vw.mib.skin.SkinClassLoader;
 import de.vw.mib.sm.internal.StatemachineServices;
 import de.vw.mib.sm.MainStatemachineContext;
 import de.vw.mib.desktop.view.MainViewMetaInfo;
@@ -70,13 +71,17 @@ public final class NativePerformanceGate implements AppUIGate {
         covered=false;
         entryFailed=false;
         recoveryAttempted=false;
-        queueEntry(false);
+        if(canEnter())queueEntry(false);
+    }
+    private boolean canEnter(){
+        SkinClassLoader skin=common.getSkinClassLoader();
+        return skin!=null&&HostedTileSkin.matchesActiveSkin(common.getConfigurationManager(),skin.getSkin());
     }
     private void queueEntry(boolean reset){
         long current=++revision;
         String requested=viewName;
         system.getEventDispatcher().invoke(()->{
-            if(!granted||revision!=current)return;
+            if(!granted||revision!=current||!canEnter())return;
             try{
                 meta=ui.createMainViewMetaInfo(requested).setLongViewName(requested)
                     .setMainStatemachineContext(context).setResetView(reset).finish();
@@ -115,7 +120,7 @@ public final class NativePerformanceGate implements AppUIGate {
     private String recoveryName(){return name+"_Recovery";}
     public void onBusinessComponentAvailable(String name,Object value){}public void onBusinessComponentUnavailable(String name,Object value){}
     public String onNewLanguage(String language){return language;}
-    public int onNewSkin(int skin){return skin==2?skin:-1;}
+    public int onNewSkin(int skin){return HostedTileSkin.supportsTiles(skin)?skin:-1;}
     public int onNewSkinmode(int mode){return mode;}
     void restore(int page){if(handler!=null)handler.restore(page);}
     void choose(int page){if(handler!=null&&handler.initialized&&handler.visiblePages.length>0){handler.restore(page);handler.saveSelection();}}
@@ -133,6 +138,7 @@ public final class NativePerformanceGate implements AppUIGate {
                 PerformancePage.PerformanceItem painted=null;
                 for(PerformancePage.PerformanceItem item:handler.items)if(item.kind==handler.kindAt(index)&&(painted==null||item.painted>painted.painted))painted=item;
                 if(painted!=null){
+                    p.setProperty(prefix+"title.visible",Boolean.toString(painted.title.is_visible()));
                     p.setProperty(prefix+"startup",painted.startup.state().name());
                     p.setProperty(prefix+"loading.frame",Integer.toString(painted.loading.getActiveImageIndex()));
                     if(painted.dial!=null){p.setProperty(prefix+"sweep.seen",Boolean.toString(entrances.contains(painted.kind)));p.setProperty(prefix+"sweep.running",Boolean.toString(painted.dial.is_performEnterAnimation()));p.setProperty(prefix+"sweep.angle",Float.toString(painted.dial.getInternalAngle()));TextArea reading=painted.donorValue!=null?painted.donorValue:painted.voltage;p.setProperty(prefix+"sweep.dataVisible",Boolean.toString(reading!=null&&reading.is_visible()&&reading.get_alpha()>0));}
@@ -143,6 +149,9 @@ public final class NativePerformanceGate implements AppUIGate {
                         p.setProperty(prefix+"sweep.seen",Boolean.toString(entrances.contains(painted.kind)));
                         p.setProperty(prefix+"sweep.running",Boolean.toString(painted.visualizerFace.entranceRunning()));
                     }
+                    if(painted.pictureFrame!=null)painted.pictureFrame.snapshot(p,prefix);
+                    if(painted.hmiMonitor!=null)painted.hmiMonitor.snapshot(p,prefix);
+                    if(painted.signalScope!=null)painted.signalScope.snapshot(p,prefix);
                     de.vw.mib.graphics.image.Image image=painted.backgroundWidget.get_image();
                     p.setProperty(prefix+"style.background",image==null?"null":image.isEmpty()?"empty":image.toString());
                     TextArea first=painted.rowLabels!=null?painted.rowLabels[0]:painted.tyreLabels!=null?painted.tyreLabels[0]:null;
@@ -157,6 +166,14 @@ public final class NativePerformanceGate implements AppUIGate {
         for(PerformancePage.PerformanceItem item:handler.items)item.prepareEntrance(page>=0&&page<handler.visiblePages.length&&item.kind==handler.kindAt(page));
     }
     void refresh(){
+        if(granted&&!canEnter()){
+            if(handler!=null){
+                prepareEntrance(false);
+                PerformancePage.refreshNative(new ArrayList<PerformancePage.PerformanceItem>(handler.items),false);
+            }
+            return;
+        }
+        if(granted&&!entered&&!entryFailed){queueEntry(false);return;}
         if(granted&&!covered&&entryFailed&&!recoveryAttempted){
             // Let the framework unwind the failed lifecycle before leaving and re-entering the slot.
             recoveryAttempted=true;
@@ -239,7 +256,7 @@ public final class NativePerformanceGate implements AppUIGate {
             // Scv__2.getInternalInt(cd,3): factory Driving-data header x by display role.
             try{
                 title.set_x(((int[])params.literal("INT__ARRAY1_6X_QDBDTZMK"))[display]);
-                // The stock Ambient and vehicle-control titles use this Skin2 font and baseline.
+                // Match the Ambient and vehicle-control title style in the active skin.
                 title.set_font((FontAttribs)params.literal("FONT_ATTRIBS_S2EZQKJF"));
                 title.set_baselineOffset(-30);
                 title.set_lineSpacing(41);
@@ -247,10 +264,11 @@ public final class NativePerformanceGate implements AppUIGate {
             value.set_y(0);unit.set_y(0);
             styles=new FactoryTextStyles(title,value,unit);
             StaticImageParams bp=params.apply(new StaticImageParams(),"background");bp.width=width;bp.height=500;
-            bp.image=common.getSkinImagePool().getImage(TileBackgrounds.drivingImageId(display,common.getSkinClassLoader().getSkin()));
+            int shape=TileBackgrounds.shape(display),backgroundShift=params.backgroundShift();
+            bp.image=common.getSkinImagePool().getImage(TileBackgrounds.logicalImageId(2,shape,backgroundShift));
             StaticImage source=new StaticImage();source.init(bp,"FactoryPerformanceBackgroundSource",0);
-            background=ClimateBackground.wrap(common.getSkinImagePool(),source);
-            shiftBackground=ClimateBackground.shiftLight(common.getSkinImagePool(),source);
+            background=ClimateBackground.wrap(common.getSkinImagePool(),source,shape,backgroundShift,false);
+            shiftBackground=ClimateBackground.wrap(common.getSkinImagePool(),source,shape,backgroundShift,true);
             FlowListParams fp=params.apply(new FlowListParams(),"flow");fp.width=width;fp.absSelectedIndex=visibleIndex(NativePerformance.saved(spec,slot));fp.eventSender=name;
             flow=new FlowList();flow.init(fp,"FactoryPerformancePages",0);flow.setUI(new FlowListUI());flow.setController(new DefaultFlowListController());
             loadingParams=params.apply(new SequencedImageParams(),"loading");
@@ -274,7 +292,7 @@ public final class NativePerformanceGate implements AppUIGate {
         }
         private TransformContainer pageDots(int display) {
             int count=availablePages.length;
-            // Scv__0 uses 20 pixels per step and the Skin2 slot tables for the origin and angle.
+            // Scv__0 uses 20 pixels per step and the active slot tables for the origin and angle.
             int dotsWidth=20*count;
             TransformContainerParams containerParams=params.apply(new TransformContainerParams(),"pageDotsContainer");
             try {
@@ -321,7 +339,7 @@ public final class NativePerformanceGate implements AppUIGate {
             PerformancePage.PerformanceItem item=PerformancePage.makeNative(kind,contentWidth,500,styles,surface,shift,displayPosition,p,
                 loadingParams,startup.computeIfAbsent(kind,key->new TileStartup()));
             item.entrances=entrances;
-            item.title.set_visible(titlesVisible);
+            item.title.set_visible(kind!=PerformancePage.PICTURE_FRAME&&titlesVisible);
             int selected=flow.get_absSelectedIndex();
             item.prepareEntrance(selected>=0&&selected<visiblePages.length&&kind==kindAt(selected));
             // The next tile's diagonal overlaps the left viewport at label height.
@@ -380,7 +398,7 @@ public final class NativePerformanceGate implements AppUIGate {
             boolean visible=!TileThemeSettings.hideTitles()||approximated;
             if(visible==titlesVisible)return;
             titlesVisible=visible;
-            for(PerformancePage.PerformanceItem item:items)item.title.set_visible(visible);
+            for(PerformancePage.PerformanceItem item:items)item.title.set_visible(item.kind!=PerformancePage.PICTURE_FRAME&&visible);
         }
         void applyVisibility(){
             long next=TileThemeSettings.hiddenPages();

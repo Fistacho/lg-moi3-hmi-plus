@@ -11,6 +11,8 @@ import de.vw.mib.widgets.models.*;
 import de.vw.mib.cio.*;
 import de.vw.mib.asl.clientapi.ASLClientAPIRegistry;
 import de.vw.mib.asl.clientapi.homescreen2.seat.*;
+import moi3.performance.HostedTileSkin;
+import moi3.performance.NativePerformance;
 
 /** Independent desktop-page module. Prototype is local until lifecycle validation passes. */
 public final class TileExtender {
@@ -31,12 +33,16 @@ public final class TileExtender {
     private static Object service(String name){ServiceReference ref=ServiceManager.bundleContext.getServiceReference(name);return ref==null?null:ServiceManager.bundleContext.getService(ref);}
     public static void tick()throws Exception{
         boolean onCar=Boolean.getBoolean("moi3.oncar");
+        HomeSkinFallback.refresh();
         Object desktop=service("de.vw.mib.desktop.DesktopManager");boolean layout=false;
         if(desktop!=null){Object[] views=(Object[])desktop.getClass().getMethod("getCurrentViews").invoke(desktop);boolean editor=false;for(Object view:views)if(view instanceof WidgetModel&&"vSEATEditHomeScreenTile".equals(((WidgetModel)view).get_name()))editor=true;DesktopLayout.editor(editor);
             for(Object view:views)if(view instanceof WidgetModel)layout|=DesktopLayout.visit((WidgetModel)view);}
         if(layout)migrate();else fallbackChecks=0;
         if(onCar)return; // Assembly/status dumps and sidecar persistence are simulator diagnostics only.
-        long now=System.nanoTime()/1000000;if(now-lastStatus>2000){lastStatus=now;Files.write(Paths.get(System.getProperty("moi3.local.root","")+"/tmp/desktop-pages-status.txt"),DesktopLayout.status().getBytes("UTF-8"));}
+        long now=System.nanoTime()/1000000;if(now-lastStatus>2000){
+            lastStatus=now;StringBuilder report=new StringBuilder(DesktopLayout.status());HomeSkinFallback.appendStatus(report);
+            Files.write(Paths.get(System.getProperty("moi3.local.root","")+"/tmp/desktop-pages-status.txt"),report.toString().getBytes("UTF-8"));
+        }
         if(inspected)return;
         Object config=service("de.vw.mib.configuration.ConfigurationManager");if(config==null)return;
         Object provider=config.getClass().getMethod("getAppDefinitionDataProvider").invoke(config);
@@ -71,6 +77,9 @@ public final class TileExtender {
         CioDictionary dictionary=(CioDictionary)service(CioDictionary.class.getName());if(dictionary==null)return;
         if(current!=null&&current.size()==9){migrating=false;fallbackChecks=0;if(!ready){ready=true;System.err.println("[TILE EXTENDER] ACTIVE nine native slots");}remember(current,dictionary);if(!Boolean.getBoolean("moi3.oncar"))saveExtras(current,dictionary);return;}
         if(current==null||current.size()!=6||migrating)return;
+        int skin=HostedTileSkin.active();
+        if(skin==HostedTileSkin.UNKNOWN)return;
+        boolean supported=HostedTileSkin.supportsTiles(skin);
         CioIntent[] intents=dictionary.getCioIntents("CreateHostedApp","SEATTile");
         if(intents==null)return;
         Properties remembered=new Properties();Path settings=extraFile();if(!Boolean.getBoolean("moi3.oncar")&&Files.isRegularFile(settings))try(InputStream in=Files.newInputStream(settings)){remembered.load(in);}
@@ -78,13 +87,12 @@ public final class TileExtender {
         TileContainerSeat[] expanded=Arrays.copyOf(current.toArray(),9);
         boolean usingFallback=false;
         for(int slot=6;slot<9;slot++){
-            String wanted="SEAT-Factory"+EXTRA_CUSTOM[slot-6]+"Tile_"+slot;
             String stored=remembered.getProperty(slot+".tile","");
             boolean energy=stored.equals("SEAT-EnergyTile_"+slot)||stored.equals("SEAT-FactoryEnergyTile_"+slot);
             for(String label:new String[]{"Performance","Electrical","Tyres","Temperatures","Offroad","Energy","Vehicle"})if(stored.equals("SEAT-"+label+"Tile_"+slot))stored="SEAT-Factory"+label+"Tile_"+slot;
             if(energy)stored="SEAT-FactoryElectricalTile_"+slot;
             if(!stored.startsWith("SEAT-")||!stored.endsWith("_"+slot))stored="";
-            CioIntent selected=availableIntent(intents,stored.isEmpty()?wanted:stored);
+            CioIntent selected=extraIntent(intents,slot,stored,supported);
             boolean restored=!stored.isEmpty()&&selected!=null;
             if(selected==null){
                 usingFallback=true;
@@ -104,6 +112,16 @@ public final class TileExtender {
         fallbackChecks=0;
         Path backup=Paths.get(System.getProperty("moi3.local.root","")+"/tmp/desktop-pages-first-six.txt");if(!Boolean.getBoolean("moi3.oncar")&&!Files.exists(backup)){StringBuilder text=new StringBuilder();for(TileContainerSeat tile:current.toArray())text.append(tile.getPosition()).append(' ').append(tile.getCioIntentId()).append(' ').append(tile.getPage()).append('\n');Files.write(backup,text.toString().getBytes("UTF-8"));}
         migrating=true;api.requests().setHomescreenSeat(new HomescreenSeatApi.Response.Adapter(){public void request_finished(int result){System.err.println("[TILE EXTENDER] Nine-slot configuration result="+result);if(result!=0)migrating=false;}},api.factory().createTileContainerSeat_Builder().createTileContainerSeatList(expanded));
+    }
+    static CioIntent extraIntent(CioIntent[] intents,int slot,String stored,boolean supported){
+        if(stored.isEmpty())return supported?availableIntent(intents,"SEAT-Factory"+EXTRA_CUSTOM[slot-6]+"Tile_"+slot):null;
+        if(NativePerformance.isCustomTileName(stored,slot)){
+            // These are saved choices. The Home listener supplies the stock view
+            // on unsupported skins without discarding the slot or its subpage.
+            for(CioIntent intent:intents)if(intent!=null&&stored.equals(intent.getCioIntentName()))return intent;
+            return null;
+        }
+        return availableIntent(intents,stored);
     }
     static CioIntent availableIntent(CioIntent[] intents,String name){
         for(CioIntent intent:intents){

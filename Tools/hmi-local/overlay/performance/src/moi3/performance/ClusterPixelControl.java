@@ -66,7 +66,7 @@ final class ClusterPixelControl {
         children.remove(old);children.remove(sourceLabel);children.remove(sourceValue);
         Collections.addAll(children,caption,value,minus,plus,mt,pt,slider);row.setChildren(children.toArray(new WidgetModel[children.size()]));row.set_selectedButtonRefs(new AbstractButtonModel[0]);
     }
-    private static SliderModel factorySlider(){
+    static SliderModel factorySlider(){
         try{
             org.osgi.framework.BundleContext context=com.lge.mib3oi.dsi.base.ServiceManager.bundleContext;if(context==null)return null;
             org.osgi.framework.ServiceReference ref=context.getServiceReference("de.vw.mib.desktop.DesktopManager");if(ref==null)return null;

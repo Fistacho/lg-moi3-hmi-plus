@@ -21,7 +21,7 @@ The screenshots show the HMI interface with example readings.
 
 ## HMI+ settings
 
-Open **System settings → HMI+** to access the custom settings.
+Open **HMI+** at the bottom of **System settings** to access the custom settings.
 
 ![System settings with one HMI+ entry](images/system-settings.png)
 
@@ -29,7 +29,7 @@ Open **System settings → HMI+** to access the custom settings.
 
 | Category | Settings |
 | --- | --- |
-| Display & tiles | Tile backgrounds, dial faces, pointers, scale options, title visibility, Shift light RPM thresholds and page visibility. |
+| Display & tiles | Tile backgrounds, dial faces, pointers, scale options, title visibility, Shift light RPM thresholds, page visibility and tile reset. |
 | Navigation & maps | Cluster map source and Navigation tile source together at the top, followed by cluster-map controls. |
 | Vehicle preferences | Disable start-stop, Remember driving profile, Remember lane assist, Show all driving profiles (display only), Welcome sound and Goodbye sound. |
 | Updates & information | Installed/USB release and installation status, Check USB update, Install / update from USB, Export diagnostics to USB, Roll back HMI+, Uninstall HMI+ and Restart head unit. |
@@ -45,6 +45,10 @@ Updates show immediate feedback and percentage progress. After a successful upda
 ![Restart head unit after an update requires a reboot](images/updates-restart.png)
 
 ## Custom desktop tiles
+
+Home tiles match the active factory skin. You can switch between all four skins without losing your tile layout or the page selected in each tile.
+
+To start over, open **System settings → HMI+ → Display & tiles → Clear custom tile settings**. Confirming replaces HMI+ tiles with factory **Car** tiles and resets your tile preferences.
 
 ![The six original custom tile picker groups before Time was added](images/tile-groups.png)
 
@@ -154,7 +158,7 @@ The **Analog clock** displays the infotainment system’s local time with hour, 
 
 *Simulator example audio levels.*
 
-Choose **Visualizer** as a standalone group in the HMI+ tile picker.
+Choose **Visualizer** in the HMI+ tile picker. Play music as usual through CarPlay, Bluetooth or USB. Visualizer automatically follows the active source when the head unit provides audio.
 
 The tile combines live **stereo VU meters** with a **segmented spectrum and peak hold**, using the selected HMI+ accent colour. On first view, the meters sweep and the spectrum animates in a wave from left to right.
 

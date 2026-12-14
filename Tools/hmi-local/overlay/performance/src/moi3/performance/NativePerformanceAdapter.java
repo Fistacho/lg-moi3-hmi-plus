@@ -13,7 +13,10 @@ public final class NativePerformanceAdapter extends AbstractAppAdapter implement
     public NativePerformanceAdapter(AppAdapterSystemServices services){super(services);this.services=services;}
     public ModelApiService[] getModelApiServices(){return new ModelApiService[0];}
     public CioExecutor getCioExecutor(){return this;}
-    public boolean onCioIntentRegistration(ContentInformationObject cio){return false;}
+    public boolean onCioIntentRegistration(ContentInformationObject cio){
+        if(spec!=null&&spec.key(slot).equals(cio.getCioIntentName()))PerformanceExtension.applyAvailability(cio,spec,supported());
+        return false;
+    }
     public void init(int id,String name){slot=id;spec=NativeTileSpec.forApp(services.getAppName());NativePerformance.adapters.put(spec.key(slot),this);}
     public void start(){}
     public void ready(){
@@ -21,7 +24,7 @@ public final class NativePerformanceAdapter extends AbstractAppAdapter implement
             identity=cio.getCioIntentId();
             readSavedPage();
             if(cio instanceof ContentInformationObject){ContentInformationObject mutable=(ContentInformationObject)cio;mutable.setCustomTextOfVisualization(spec.displayTitle());
-                PerformanceExtension.applyAvailability(mutable,spec);
+                PerformanceExtension.applyAvailability(mutable,spec,supported());
                 String icon=TileIcons.uri(spec.label);if(icon!=null)mutable.setCustomDynamicImage(icon);}
         }
     }
@@ -37,9 +40,11 @@ public final class NativePerformanceAdapter extends AbstractAppAdapter implement
     }
     public void stop(){NativePerformance.adapters.remove(spec.key(slot),this);}
     private HomescreenSeatApi api(){return services.getASLClientAPIRegistry().getAPI(HomescreenSeatApi.class,0);}
+    private boolean supported(){return HostedTileSkin.supportsTiles(HostedTileSkin.active(services.getConfigurationManager()));}
     public void execute(ContentInformationObject cio,CioActionParameters parameters){
-        if(cio.getActionId()!=1)return;
+        if(cio.getActionId()!=1||!supported())return;
         if(parameters.hasValue("pages")) {
+            if(!PerformanceExtension.enabled(spec.label)||!spec.hasVisiblePages())return;
             long selected=parameters.getLong("intentId");
             if(identity==0)ready();
             if(selected!=identity)throw new IllegalArgumentException("Native Performance creation identity mismatch");
@@ -49,8 +54,9 @@ public final class NativePerformanceAdapter extends AbstractAppAdapter implement
     }
     static int normalize(int page){return page>=0&&page<3?page:0;}
     long identity(){return identity;}
-    void save(int selected){selected=spec.normalize(selected);if(page==selected)return;page=selected;write(selected,false);}
+    void save(int selected){if(!supported())return;selected=spec.normalize(selected);if(page==selected)return;page=selected;write(selected,false);}
     private void write(final int value,boolean selection){
+        if(!supported())return;
         HomescreenSeatApi api=api();if(api==null||!api.attributes().isHomescreenSeatValid()||identity==0)return;
         if(writing){pending=value;return;}
         TileContainerSeat.List list=api.attributes().getHomescreenSeat();if(list==null)return;

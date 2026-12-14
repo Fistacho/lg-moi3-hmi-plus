@@ -14,7 +14,10 @@ final class NativeTileSpec {
             VehicleReadings.SHORT_CONSUMPTION_PRIMARY,VehicleReadings.SHORT_CONSUMPTION_SECONDARY,
             VehicleReadings.LONG_CONSUMPTION_PRIMARY,VehicleReadings.LONG_CONSUMPTION_SECONDARY),
         new NativeTileSpec("Time",PerformancePage.ANALOG_CLOCK),
-        new NativeTileSpec("Visualizer",PerformancePage.AUDIO_VU,PerformancePage.AUDIO_SPECTRUM)
+        new NativeTileSpec("Visualizer",PerformancePage.AUDIO_VU,PerformancePage.AUDIO_SPECTRUM),
+        new NativeTileSpec("PictureFrame","Picture Frame",PerformancePage.PICTURE_FRAME),
+        new NativeTileSpec("HmiMonitor","HMI Monitor",PerformancePage.HMI_MONITOR),
+        new NativeTileSpec("SignalScope","Signal Scope",PerformancePage.SIGNAL_SCOPE)
     };
     // label/app are released identities; title can change without changing stored CIO IDs.
     final String label,title,app;private final int[] pages;

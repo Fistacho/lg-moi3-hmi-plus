@@ -22,7 +22,8 @@ final class TileIcons implements InvocationHandler {
     private PngRgba cachedFaceImage;
     private TileIcons(ImageSPI delegate)throws IOException {
         this.delegate=delegate;
-        for(String name:new String[]{"performance","tyres","electrical","vehicle","temperatures","sport","offroad","time","visualizer"}) {
+        for(String name:new String[]{"performance","tyres","electrical","vehicle","temperatures","sport","offroad","time","visualizer",
+                                     "pictureframe","hmimonitor","signalscope"}) {
             try(InputStream input=TileIcons.class.getResourceAsStream("icons/"+name+".png")) {
                 if(input==null)throw new IOException("Missing icon: "+name);
                 PngRgba image=PngRgba.read(input);pixels.put("moi3-tile-icon:"+name,image.pixels);sizes.put("moi3-tile-icon:"+name,new int[]{image.width,image.height});
@@ -61,7 +62,8 @@ final class TileIcons implements InvocationHandler {
         if("Energy".equals(label))label="Electrical";
         else if("Car".equals(label))label="Vehicle";
         else if("Performance".equals(label))label="Sport";
-        if(!Arrays.asList("Electrical","Tyres","Sport","Offroad","Vehicle","Temperatures","Time","Visualizer").contains(label))return null;
+        if(!Arrays.asList("Electrical","Tyres","Sport","Offroad","Vehicle","Temperatures","Time","Visualizer",
+                          "PictureFrame","HmiMonitor","SignalScope").contains(label))return null;
         try {
             if(installed==null) {
                 ImageSPI original=de.vw.mib.graphics.image.internal.ServiceManager.imageSPI;
@@ -95,6 +97,10 @@ final class TileIcons implements InvocationHandler {
         ScaleImage source=template.getCurrentImage();
         return new Image(new ScaleImage(SHIFT_BACKGROUND_PREFIX+stage+"-"+shape,source.getInsets(),source.getScaleMode(),source.getImageType()));
     }
+    static Image pictureBackground(String pictureUri){
+        if(uri("PictureFrame")==null)return null;
+        return new Image(new ScaleImage(pictureUri,new Insets(),ScaleImage.SCALEMODE_INTERPOLATE));
+    }
     private synchronized NativeImage loadDialFace(DialFace face)throws IOException{
         if(face!=cachedFace){
             try(InputStream input=TileIcons.class.getResourceAsStream("dial-faces/"+face.id+".png")){
@@ -111,6 +117,7 @@ final class TileIcons implements InvocationHandler {
         if("loadImageFromSkin".equals(operation)&&args!=null&&args.length==2&&args[1] instanceof String){
             String key=(String)args[1];byte[] data=pixels.get(key);
             if(key.startsWith("moi3-tile-background:")&&data!=null)return nativeImage(data,sizes.get(key));
+            if(key.startsWith(PictureFramePage.IMAGE_PREFIX))return photoImage(key,operation);
             if(key.startsWith(SHIFT_BACKGROUND_PREFIX)) {
                 String value=key.substring(SHIFT_BACKGROUND_PREFIX.length());
                 if(value.matches("[1-3]-[0-3]")) {
@@ -128,9 +135,11 @@ final class TileIcons implements InvocationHandler {
         if(args!=null&&args.length>0&&(args[0] instanceof String||args[0] instanceof org.dsi.ifc.global.ResourceLocator)) {
             String uri=args[0] instanceof String?(String)args[0]:((org.dsi.ifc.global.ResourceLocator)args[0]).url;
             if(uri==null)try{return method.invoke(delegate,args);}catch(InvocationTargetException error){throw error.getCause();}int query=uri.indexOf('?');
-            byte[] data=pixels.get(query<0?uri:uri.substring(0,query));
+            String key=query<0?uri:uri.substring(0,query);
+            if(key.startsWith(PictureFramePage.IMAGE_PREFIX))return photoImage(key,operation);
+            byte[] data=pixels.get(key);
             if(data!=null) {
-                int[] size=sizes.get(query<0?uri:uri.substring(0,query));int width=size[0],height=size[1];
+                int[] size=sizes.get(key);int width=size[0],height=size[1];
                 if("getImageHeaderFromURI".equals(operation)||"getImageHeaderFromResource".equals(operation))return new NativeImageHeader(4,width,height,32,data.length,false,false);
                 if("loadImageFromURI".equals(operation)||"loadImageFromResource".equals(operation)) {
                     return nativeImage(data,size);
@@ -140,6 +149,24 @@ final class TileIcons implements InvocationHandler {
         }
         if("releaseImage".equals(operation))synchronized(owned){if(owned.remove(args[0]))return null;}
         try{return method.invoke(delegate,args);}catch(InvocationTargetException error){throw error.getCause();}
+    }
+    private Object photoImage(String uri,String operation)throws IOException{
+        UsbPictureSource.Bitmap image=PictureFramePage.image(uri);
+        if(image==null)throw new FileNotFoundException("Picture Frame image changed");
+        switch(operation){
+            case "getImageHeaderFromURI":
+            case "getImageHeaderFromResource":
+                return new NativeImageHeader(4,image.width,image.height,32,image.rgba.length,false,false);
+            case "loadImageFromURI":
+            case "loadImageFromResource":
+            case "loadImageFromSkin":
+                return nativeImage(image.rgba,image.width,image.height);
+            case "getExifTagsFromURI":
+            case "getExifTagsFromResource":
+                return Collections.emptyMap(); // Orientation is already applied to the bitmap.
+            default:
+                throw new UnsupportedOperationException("Unsupported Picture Frame operation: "+operation);
+        }
     }
     private NativeImage nativeImage(byte[] data,int[] size){
         return nativeImage(data,size[0],size[1]);

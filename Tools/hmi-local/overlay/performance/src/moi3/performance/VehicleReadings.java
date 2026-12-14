@@ -53,8 +53,12 @@ final class VehicleReadings {
 
     static String remaining(Map<?,?> feed,int index){
         String unit=index==0?"L":"kWh";
-        Double value=freshNumber(feed,index==0?"fuel.remaining":"battery.remainingEnergy",unit);
-        return value==null||value<0?"--":hundredths(value)+" "+unit;
+        Double value=remainingAmount(feed,index);
+        return value==null?"--":hundredths(value)+" "+unit;
+    }
+    static Double remainingAmount(Map<?,?> feed,int index){
+        Double value=freshNumber(feed,index==0?"fuel.remaining":"battery.remainingEnergy",index==0?"L":"kWh");
+        return value==null||value<0?null:value;
     }
 
     static String voltageSignal(Map<?,?> feed){

@@ -61,6 +61,17 @@ final class ShiftRpmSettings {
         return current;
     }
 
+    static synchronized boolean reset(){
+        try{Files.deleteIfExists(settingsFile());}
+        catch(IOException|SecurityException failure){
+            System.err.println("[SHIFT LIGHT] Reset failed: "+failure);
+            return false;
+        }
+        stored=new Properties();
+        current=parse(stored);
+        return true;
+    }
+
     static Calibration parse(Properties properties){
         int red=number(properties,RED_KEY,OFF);
         if(red<=0)red=OFF;

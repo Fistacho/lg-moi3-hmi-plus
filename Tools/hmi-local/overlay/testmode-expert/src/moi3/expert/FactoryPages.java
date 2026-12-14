@@ -18,7 +18,7 @@ final class FactoryPages {
     static void dispatch(String content){CioDictionary d=(CioDictionary)ExpertScreens.service(CioDictionary.class.getName());CioDispatcher out=(CioDispatcher)ExpertScreens.service(CioDispatcher.class.getName());if(d!=null&&out!=null){CioIntent i=d.getCioIntent("ShowContent",content);if(i!=null&&i.getCioIntentId()!=0)out.dispatch(i,null);}}
     static void open(String page){
         pending=page;shown="";deadline=System.currentTimeMillis()+90000;bound=carStarted=testRequested=sawFactoryView=false;
-        if(ExpertScreens.active!=null)ExpertScreens.active.panel.set_visible(false);ExpertScreens.closeProviders();
+        ExpertScreens.closeProviders();
     }
     static void showTestMenu()throws Exception{
         TopStatemachine m=machines.get("TestMode");if(m==null||System.currentTimeMillis()-lastShow<3000)return;

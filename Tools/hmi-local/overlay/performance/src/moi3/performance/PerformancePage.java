@@ -73,9 +73,12 @@ final class PerformancePage {
     static final int ANALOG_CLOCK=41;
     static final int TEMPERATURE_SUMMARY=42;
     static final int AUDIO_VU=43, AUDIO_SPECTRUM=44;
+    static final int PICTURE_FRAME=45, HMI_MONITOR=46, SIGNAL_SCOPE=47;
     private static boolean audioVisible;
+    private static boolean pictureVisible, monitorVisible;
 
     private static boolean visualizer(int kind){return kind==AUDIO_VU||kind==AUDIO_SPECTRUM;}
+    private static boolean instrumentPage(int kind){return kind>=PICTURE_FRAME&&kind<=SIGNAL_SCOPE;}
     private static final String[] TEMPERATURE_SIGNALS={"gearbox","oil","coolant"};
     private static final List<String> MEASURED_TYRES=Arrays.asList("fl","fr","rl","rr");
     private static final String[] TEMPERATURE_ROW_LABELS={"tile.temperature.gearbox","tile.temperature.oil","tile.temperature.coolant"};
@@ -106,6 +109,8 @@ final class PerformancePage {
     static void beginFrame(Object[] objectArray) {
         visibleSignals.clear();
         audioVisible=false;
+        pictureVisible=false;
+        monitorVisible=false;
         fastItems.clear();
         views.clear();
         for (Object object : objectArray) {
@@ -117,6 +122,9 @@ final class PerformancePage {
     static void publishVisibility() {
         LiveTileSource.visible(visibleSignals);
         if(Boolean.getBoolean("moi3.oncar"))PlaybackFeed.visible(audioVisible);
+        HmiMonitorPage.visible(monitorVisible);
+        boolean photoSettings=TileSettingsPanel.photoPickerVisible();
+        PictureFramePage.visible(pictureVisible,photoSettings,(pictureVisible||photoSettings)&&TileThemeSettings.fixedPhoto()?TileThemeSettings.photoId():null);
         FastRefresh.want(!fastItems.isEmpty());
     }
 
@@ -127,11 +135,14 @@ final class PerformancePage {
             if(!active||item.painted<0||!hierarchyVisible(item)||!uncovered(item)||
                 now-item.painted>=2000&&!selectedOnScreen(item)){
                 item.showLoading(false);
+                if(item.signalScope!=null)item.signalScope.pause();
                 continue;
             }
             // The page itself keeps painting its frame while its content group is hidden.
-            visibleSignals.addAll(item.signals);
+            visibleSignals.addAll(item.signalScope==null?item.signals:demand(item.kind));
             if(visualizer(item.kind))audioVisible=true;
+            if(item.pictureFrame!=null)pictureVisible=true;
+            if(item.hmiMonitor!=null)monitorVisible=true;
             item.updateStartup(now);
             item.showLoading(item.selected);
             item.update();
@@ -166,7 +177,8 @@ final class PerformancePage {
         if(kind==10)return Arrays.asList("altitude");
         if(kind==11)return Arrays.asList("steeringWheelAngle");
         if(kind==12)return Arrays.asList("heading");
-        if(kind==ANALOG_CLOCK||visualizer(kind))return Collections.emptyList();
+        if(kind==SIGNAL_SCOPE)return SignalScopePage.demand(TileThemeSettings.scopeSignal(true),TileThemeSettings.scopeSignal(false));
+        if(kind==ANALOG_CLOCK||visualizer(kind)||instrumentPage(kind))return Collections.emptyList();
         if(kind==VehicleReadings.ENGINE_SPEED)return Collections.singletonList("rpm");
         if(kind==VehicleReadings.SHIFT_LIGHT)return Arrays.asList("rpm","dsi.vehicleSpeed");
         if(kind>=13)return VehicleReadings.demand(kind);
@@ -174,7 +186,7 @@ final class PerformancePage {
     }
 
     static boolean readingReady(int kind,PerformanceValues values,Map<?,?> feed){
-        if(visualizer(kind))return true; // Missing PCM is presented by the instrument itself.
+        if(visualizer(kind)||instrumentPage(kind))return true;
         if(kind==2){
             for(int i=0;i<MEASURED_TYRES.size();i++)if(!"--".equals(values.tyre(i)))return true;
             return false;
@@ -201,7 +213,7 @@ final class PerformancePage {
     static boolean fastKind(int kind) {
         return kind==1||kind==7||kind==8||kind==9||kind==11||kind==15||kind==20||kind==21||kind==22||kind==25||kind==26||
             kind==VehicleReadings.GEAR||kind==VehicleReadings.REAL_SPEED||kind==VehicleReadings.CAR_TORQUE||
-            kind==VehicleReadings.ENGINE_SPEED||kind==VehicleReadings.SHIFT_LIGHT||kind==ANALOG_CLOCK||visualizer(kind);
+            kind==VehicleReadings.ENGINE_SPEED||kind==VehicleReadings.SHIFT_LIGHT||kind==ANALOG_CLOCK||visualizer(kind)||kind==SIGNAL_SCOPE;
     }
 
     /** Event-thread callback at ~10 Hz for visible pages, updating values, text and needles. */
@@ -445,6 +457,15 @@ final class PerformancePage {
         } else if(visualizer(n)){
             performanceItem.visualizerFace=VisualizerPage.add(arrayList,n==AUDIO_SPECTRUM,n2,n3,displayPosition,
                 performanceItem.title,factoryTextStyles.unit,factoryTextStyles.value);
+        } else if(n==PICTURE_FRAME){
+            performanceItem.pictureFrame=PictureFramePage.add(arrayList,n2,n3,displayPosition,
+                staticImage,performanceItem.title,factoryTextStyles.unit);
+        } else if(n==HMI_MONITOR){
+            performanceItem.hmiMonitor=HmiMonitorPage.add(arrayList,n2,n3,displayPosition,
+                performanceItem.title,factoryTextStyles.unit,factoryTextStyles.value);
+        } else if(n==SIGNAL_SCOPE){
+            performanceItem.signalScope=SignalScopePage.add(arrayList,n2,n3,displayPosition,textTop,
+                factoryTextStyles.unit,factoryTextStyles.value);
         } else if(n==ANALOG_CLOCK){
             int dialTop=DialLayout.topBelowTitle(factoryTextStyles.titleY,factoryTextStyles.titleHeight,factoryTextStyles.title.get_lineSpacing());
             int size=DialLayout.size(n2,n3,dialTop);
@@ -628,7 +649,10 @@ final class PerformancePage {
         SequencedImage loading=performanceItem.loading=new SequencedImage();
         loading.init(loadingParams,"TileLoading",0);
         loading.setUI(new SequencedImageUI());
-        performanceItem.setChildren(new WidgetModel[]{staticImage,performanceItem.title,content,loading});
+        WidgetModel[] layers=performanceItem.pictureFrame==null?
+            new WidgetModel[]{staticImage,performanceItem.title,content,loading}:
+            new WidgetModel[]{staticImage,performanceItem.pictureFrame.background(),performanceItem.title,content,loading};
+        performanceItem.setChildren(layers);
         performanceItem.applyTheme();
         performanceItem.updateStartup(-1);
         performanceItem.showLoading(false);
@@ -691,7 +715,7 @@ final class PerformancePage {
 
         void updateStartup(long now){
             if(startup.state()==TileStartup.State.READY)return;
-            if(dial!=null||kind==ANALOG_CLOCK){
+            if(dial!=null||kind==ANALOG_CLOCK||instrumentPage(kind)){
                 // The dial face can render before its reading is available.
                 startup.observe(true,false,now);
                 return;
@@ -713,6 +737,9 @@ final class PerformancePage {
         Set<Integer> entrances=new HashSet<Integer>();
         final EntranceInstruments entrance=new EntranceInstruments();
         VisualizerPage.AudioFace visualizerFace;
+        PictureFramePage.Face pictureFrame;
+        HmiMonitorPage.Face hmiMonitor;
+        SignalScopePage signalScope;
         boolean entranceSelected,entrancePending=true,entranceStarted;
         void prepareEntrance(boolean selected){
             this.selected=selected;
@@ -751,6 +778,7 @@ final class PerformancePage {
             entranceSelected=false;
             if(dial!=null)entrance.cancel(dial);
             if(visualizerFace!=null)visualizerFace.stopEntrance();
+            if(signalScope!=null)signalScope.pause();
             if(shiftCue!=null)updateShiftDisplay(Double.NaN);
             super.deActivate();
         }
@@ -817,6 +845,7 @@ final class PerformancePage {
         }
         volatile long painted = -1L;
         long appliedTheme=-1;
+        int appliedIndicatorColor=Integer.MIN_VALUE;
 
         private PerformanceItem() {
         }
@@ -861,7 +890,10 @@ final class PerformancePage {
         }
 
         void applyTheme(){
-            long revision=TileThemeSettings.revision();if(appliedTheme==revision)return;appliedTheme=revision;
+            long revision=TileThemeSettings.revision();
+            int indicatorColor=DialStyles.indicatorColor(TileThemeSettings.needle());
+            if(appliedTheme==revision&&appliedIndicatorColor==indicatorColor)return;
+            appliedTheme=revision;appliedIndicatorColor=indicatorColor;
             if(shiftCue!=null)refreshShiftBackground();
             else if(backgroundModel!=null&&backgroundWidget!=null){backgroundWidget.set_image(backgroundModel.get_image());backgroundWidget.set_color(backgroundModel.get_color());backgroundWidget.set_colorEnabled(backgroundModel.is_colorEnabled());backgroundWidget.repaint();}
             if(clockUI!=null){
@@ -892,6 +924,11 @@ final class PerformancePage {
         /** Update the visible readings only when the presentation changes. */
         void updateReadings() {
             if(visualizer(kind)){repaint();return;}
+            if(signalScope!=null){
+                signalScope.tick(LiveTileSource.dialFeed,TileThemeSettings.scopeSignal(true),TileThemeSettings.scopeSignal(false),
+                    TileThemeSettings.SCOPE_WINDOWS[TileThemeSettings.scopeWindow()],System.nanoTime()/1000000);
+                return;
+            }
             if(dial!=null&&entrancePending)return;
             if(kind==ANALOG_CLOCK){updateClock();return;}
             if(kind==VehicleReadings.SHIFT_LIGHT){updateShiftLight();return;}
@@ -1049,6 +1086,9 @@ final class PerformancePage {
             layoutText();
             applyTheme();
             if(isLoading()||visualizer(kind))return;
+            if(pictureFrame!=null){pictureFrame.update();return;}
+            if(hmiMonitor!=null){hmiMonitor.update();return;}
+            if(signalScope!=null)return;
             if(dial!=null&&dial.getUI() instanceof VectorInstrumentsUI){
                 double[] extrema=VehicleReadings.drivingDial(kind)?VehicleReadings.drivingExtrema(LiveTileSource.dialFeed,kind):
                     GaugeExtrema.fractions(LiveTileSource.dialFeed,ThemeRegistry.gauge(kind));

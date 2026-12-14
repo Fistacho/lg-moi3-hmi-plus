@@ -3,6 +3,8 @@ package moi3.performance;
 import java.util.HashMap;
 import java.util.Map;
 
+import static org.dsi.ifc.cardrivingcharacteristics.DSICarDrivingCharacteristics.*;
+
 /** Builds dial geometry from the current theme file plus the user options of the settings screen. */
 final class DialStyles {
     private static volatile int contourRgb=-1;
@@ -13,17 +15,40 @@ final class DialStyles {
     static long revision(){return TileThemeSettings.revision();}
 
     static void refreshAmbientColor(){
-        contourRgb=TileThemeSettings.needle()==TileThemeSettings.AMBIENT_NEEDLE?AmbientContourColor.read():-1;
+        if(TileThemeSettings.needle()!=TileThemeSettings.AMBIENT_NEEDLE){
+            AmbientContourColor.stop();
+            contourRgb=-1;
+            return;
+        }
+        int readback=AmbientContourColor.read();
+        if(readback>=0)contourRgb=readback;
     }
 
     static int indicatorColor(int needle){
         if(needle==0)return 0;
+        if(needle==TileThemeSettings.DRIVE_PROFILE_NEEDLE)return driveProfileColor();
         if(needle==TileThemeSettings.AMBIENT_NEEDLE){
             int rgb=contourRgb;
             if(rgb>=0)return 0xff000000|rgb;
             needle=TileThemeSettings.DEFAULT_NEEDLE;
         }
         return TileThemeSettings.NEEDLE_COLORS[needle-1];
+    }
+
+    private static int driveProfileColor(){
+        switch(DrivingProfileBackend.activeFactoryProfile()){
+            case CHARISMAPROFILES_DYNAMIC:return TileThemeSettings.NEEDLE_COLORS[0];
+            case CHARISMAPROFILES_SPORT_RACE:
+            case CHARISMAPROFILES_RACETRACK:return TileThemeSettings.NEEDLE_COLORS[1];
+            case CHARISMAPROFILES_INDIVIDUAL:return 0xFFA855F7;
+            case CHARISMAPROFILES_OFFROAD_ALLROAD:
+            case CHARISMAPROFILES_OFFROADLEVEL2:
+            case CHARISMAPROFILES_OFFROADLEVEL3:
+            case CHARISMAPROFILES_OFFROADLEVEL4:
+            case CHARISMAPROFILES_OFFROADLEVEL5:
+            case CHARISMAPROFILES_OFFROADLEVEL6:return 0xFFFFD400;
+            default:return TileThemeSettings.NEEDLE_COLORS[2];
+        }
     }
 
     /** The current style: theme file values with the settings-screen options on top. */

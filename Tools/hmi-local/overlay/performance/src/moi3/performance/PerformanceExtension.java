@@ -15,9 +15,15 @@ public final class PerformanceExtension {
     private static final Set<String> enabledTiles=installedTiles();
     private static long lastDump;
     public static void enableTile(String label){enabledTiles.add(NativeTileSpec.forLabel(label).label);}
-    static boolean enabled(String label){return enabledTiles.contains(label);}
-    static void applyAvailability(ContentInformationObject cio,NativeTileSpec spec){
-        boolean available=enabled(spec.label)&&spec.hasVisiblePages();
+    // Keep these modules installed for future work, but hide them from the tile picker.
+    static boolean enabled(String label){
+        return enabledTiles.contains(label)
+            && !"PictureFrame".equals(label)
+            && !"HmiMonitor".equals(label)
+            && !"SignalScope".equals(label);
+    }
+    static void applyAvailability(ContentInformationObject cio,NativeTileSpec spec,boolean supported){
+        boolean available=supported&&enabled(spec.label)&&spec.hasVisiblePages();
         if(cio.isAvailable()!=available)cio.setAvailable(available);
     }
     private static Set<String> installedTiles(){
@@ -35,6 +41,9 @@ public final class PerformanceExtension {
             addInstalled(installed,"Vehicle","Vehicle");
             addInstalled(installed,"Time","Time");
             addInstalled(installed,"Visualizer","Visualizer");
+            addInstalled(installed,"PictureFrame","PictureFrame");
+            addInstalled(installed,"HmiMonitor","HmiMonitor");
+            addInstalled(installed,"SignalScope","SignalScope");
         }
         return installed;
     }
@@ -65,6 +74,7 @@ public final class PerformanceExtension {
         for(CioIntent intent:intents){
             if(intent==null)continue;dump.append(intent.getCioIntentName()).append(" id=").append(intent.getCioIntentId()).append(" available=").append(intent.isAvailable()).append('\n');
         }
+        ClusterSettingsNavigation.appendSimulatorRows(dump);
         for(Object view:views)if(view instanceof WidgetModel)tree((WidgetModel)view,dump,0);
         Files.write(Paths.get(System.getProperty("moi3.local.root","")+"/tmp/performance-probe.txt"),dump.toString().getBytes(StandardCharsets.UTF_8));
     }

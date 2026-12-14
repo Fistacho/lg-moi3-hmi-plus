@@ -21,6 +21,10 @@ final class DrivingProfileBackend implements DrivingProfileMemory.Vehicle {
     static synchronized void factoryActive(int id,int valid){
         factoryProfile=new ProfileFeedback(id,valid==DSIListener.ATTRVALIDFLAG_VALID,factoryProfile.sequence+1);
     }
+    static int activeFactoryProfile(){
+        ProfileFeedback feedback=factoryProfile;
+        return feedback.valid?feedback.id:DSICarDrivingCharacteristics.CHARISMAPROFILES_NOPROFILE_INIT;
+    }
     static void factoryOptions(CharismaViewOptions options,int valid){
         factoryViewOptions=valid==DSIListener.ATTRVALIDFLAG_VALID?options:null;
     }

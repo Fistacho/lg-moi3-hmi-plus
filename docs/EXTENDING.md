@@ -18,6 +18,8 @@ Follow the `Vehicle` family end to end. Add a `NativeTileSpec` with a stable `SE
 
 Build the native view and page masters before framework initialization. Let the factory view own initialization and teardown. Keep the existing clone and transfer services, swipe order, and picker gestures. Use the actual slot for saved selections and `TileSlots.display()` for geometry. [NativePerformanceGate.java](../Tools/hmi-local/overlay/performance/src/moi3/performance/NativePerformanceGate.java) · [NativePerformanceAdapter.java](../Tools/hmi-local/overlay/performance/src/moi3/performance/NativePerformanceAdapter.java) · [TileSlots.java](../Tools/hmi-local/overlay/performance/src/moi3/ui/TileSlots.java)
 
+Check the availability policy in `PerformanceExtension` when adding a picker family. A release can carry a feature JAR and still hide its family from the picker. Use the active skin profile from `HostedTileSkin` for native resources and verify the family on each supported skin. [PerformanceExtension.java](../Tools/hmi-local/overlay/performance/src/moi3/performance/PerformanceExtension.java) · [HostedTileSkin.java](../Tools/hmi-local/overlay/performance/src/moi3/performance/HostedTileSkin.java)
+
 Check the picker, vertical page swipes, horizontal Home swipes, all supported slots, and restoration across restart. In the simulator, exercise valid readings, unavailable values, unit changes and leaving or covering Home. Confirm that the page releases its signal demand when it is hidden.
 
 ## Read vehicle data from RSI

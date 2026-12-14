@@ -15,37 +15,35 @@ final class ClimateBackground {
         if(choice==2)return original;
         // Generated setup can temporarily clear the donor image during cached view re-entry.
         if(original==null)return null;
-        int[] target=TileBackgrounds.LOGICAL[choice];
         int[] driving=TileBackgrounds.LOGICAL[2];
         for(int position=0;position<driving.length;position++)for(int shift=0;shift<=1;shift++){
             Image candidate=image(pool,driving[position]+shift);
             if(candidate!=null&&!candidate.isEmpty()&&original.equals(candidate)){
-                String custom=TileBackgrounds.customName(choice);
-                if(custom!=null)return customImage(custom,position,original);
-                Image selected=image(pool,target[position]+shift);
-                return selected==null||selected.isEmpty()?null:selected;
+                return resolveShape(pool,original,choice,position,shift);
             }
         }
         return null;
+    }
+    private static Image resolveShape(SkinImagePool pool,Image original,int choice,int shape,int shift){
+        if(original==null||!TileBackgrounds.isAvailable(choice))return null;
+        if(choice==2)return original;
+        String custom=TileBackgrounds.customName(choice);
+        if(custom!=null)return customImage(custom,shape,original);
+        Image selected=image(pool,TileBackgrounds.logicalImageId(choice,shape,shift));
+        return selected==null||selected.isEmpty()?null:selected;
     }
     private static Image image(SkinImagePool pool,int id){try{return pool.getImage(id);}catch(RuntimeException unavailable){return null;}}
     private static Image customImage(String name,int shape,Image original){
         de.vw.mib.graphics.image.ScaleImage source=original.getCurrentImage();
         return new Image(new de.vw.mib.graphics.image.ScaleImage("moi3-tile-background:"+name+"-"+shape,source.getInsets(),source.getScaleMode(),source.getImageType()));
     }
-    /** Native authored trees have no generated CloneData; the gate already owns the skin pool. */
-    static StaticImageModel wrap(SkinImagePool pool,StaticImageModel source){
-        return wrap(pool,source,false);
-    }
-    static StaticImageModel shiftLight(SkinImagePool pool,StaticImageModel source){
-        return wrap(pool,source,true);
-    }
-    private static StaticImageModel wrap(SkinImagePool pool,StaticImageModel source,boolean nearBlack){
+    /** Authored tiles already know their factory shape and active skin bindings. */
+    static StaticImageModel wrap(SkinImagePool pool,StaticImageModel source,int shape,int shift,boolean nearBlack){
         return (StaticImageModel)Proxy.newProxyInstance(StaticImageModel.class.getClassLoader(),new Class<?>[]{StaticImageModel.class},(proxy,method,args)->{
             int choice=nearBlack?1:TileThemeSettings.effectiveBackground();String name=method.getName();
             if(name.equals("get_image")){
                 if(TileBackgrounds.customName(choice)!=null&&TileIcons.uri("Performance")==null)return source.get_image();
-                Image selected=resolve(pool,source.get_image(),choice);return selected==null?source.get_image():selected;
+                Image selected=resolveShape(pool,source.get_image(),choice,shape,shift);return selected==null?source.get_image():selected;
             }
             try{return method.invoke(source,args);}catch(InvocationTargetException e){throw e.getCause();}
         });

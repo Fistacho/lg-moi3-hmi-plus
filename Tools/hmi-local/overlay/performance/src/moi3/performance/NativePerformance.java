@@ -9,6 +9,7 @@ import java.util.*;
 import java.nio.file.*;
 import java.io.*;
 import de.vw.mib.cio.*;
+import de.vw.mib.cio.framework.CioIdService;
 import com.lge.mib3oi.dsi.base.ServiceManager;
 
 /** Opt-in hosted app assembly. No existing tile identity or saved record is changed. */
@@ -16,7 +17,7 @@ public final class NativePerformance {
     public static final String APP="SEAT-FactoryPerformanceTile";
     static final Map<String,NativePerformanceAdapter> adapters=new HashMap<String,NativePerformanceAdapter>();
     static final Map<String,NativePerformanceGate> gates=new HashMap<String,NativePerformanceGate>();
-    static de.vw.mib.cio.framework.CioIdService cioIds;
+    static CioIdService cioIds;
     private static final Set<Object> expanded=Collections.newSetFromMap(new IdentityHashMap<Object,Boolean>());
     private static final Map<CioIntent,Long> visualized=new IdentityHashMap<>();
     private NativePerformance(){}
@@ -76,12 +77,31 @@ public final class NativePerformance {
     static int saved(NativeTileSpec spec,int slot){NativePerformanceAdapter a=adapters.get(spec.key(slot));return a==null?0:a.page;}
     static void page(NativeTileSpec spec,int slot,int page){NativePerformanceAdapter a=adapters.get(spec.key(slot));if(a!=null)a.save(page);}
     static void restore(NativeTileSpec spec,int slot,int page){NativePerformanceGate gate=gates.get(spec.key(slot));if(gate!=null)gate.restore(page);}
+
+    public static boolean isCustomTileName(String name,int slot){
+        if(name==null||slot<0||slot>=9)return false;
+        if(name.equals("SEAT-FactoryEnergyTile_"+slot)||name.equals("SEAT-EnergyTile_"+slot))return true;
+        for(NativeTileSpec spec:NativeTileSpec.ALL){
+            if(name.equals(spec.key(slot))||name.equals("SEAT-"+spec.label+"Tile_"+slot))return true;
+        }
+        return false;
+    }
+
+    /** A saved identity can predate registration or refer to a retired tile. */
+    public static boolean isCustomTile(CioIntent intent,int slot,long identity){
+        if(slot<0||slot>=9||identity==0)return false;
+        if(intent!=null)return isCustomTileName(intent.getCioIntentName(),slot);
+        CioIdService ids=cioIds!=null?cioIds:service(CioIdService.class);
+        return ids!=null&&NativeTileMigration.isCustomIdentity(ids,slot,identity);
+    }
+
     static void refreshAvailability(CioIntent[] intents){
         if(intents==null)return;
+        boolean supported=HostedTileSkin.supportsTiles(HostedTileSkin.active());
         for(CioIntent intent:intents)if(intent instanceof ContentInformationObject){
           if(intent.getCioIntentName().startsWith("SEAT-FactoryEnergyTile_")){if(intent.isAvailable())((ContentInformationObject)intent).setAvailable(false);continue;}
           for(NativeTileSpec spec:NativeTileSpec.ALL)for(int slot=0;slot<9;slot++)if(spec.key(slot).equals(intent.getCioIntentName())){
-            PerformanceExtension.applyAvailability((ContentInformationObject)intent,spec);
+            PerformanceExtension.applyAvailability((ContentInformationObject)intent,spec,supported);
             // Picker entries exist before their hosted adapter is started. Bind artwork here too.
             Long revision=visualized.get(intent);
             ContentInformationObject mutable=(ContentInformationObject)intent;
@@ -152,6 +172,9 @@ public final class NativePerformance {
             if(cioIds!=null)for(NativeTileSpec spec:NativeTileSpec.ALL)status.setProperty("migration.legacy."+spec.label+".1",Long.toString(NativeTileMigration.legacyId(cioIds,spec,1)));
             status.setProperty("migration.converted",Integer.toString(NativeTileMigration.converted));
             status.setProperty("migration.paused",Boolean.toString(NativeTileMigration.paused));
+            int skin=HostedTileSkin.active();
+            status.setProperty("desktop.skin",Integer.toString(skin));
+            status.setProperty("desktop.customTilesSupported",Boolean.toString(HostedTileSkin.supportsTiles(skin)));
             status.setProperty("settings.theme",TileThemeSettings.theme());
             status.setProperty("settings.background",Integer.toString(TileThemeSettings.background()));
             status.setProperty("settings.values",Boolean.toString(TileThemeSettings.showValues()));
@@ -173,5 +196,5 @@ public final class NativePerformance {
             Path next=folder.resolve("native-performance-status.next");try(OutputStream out=Files.newOutputStream(next)){status.store(out,"Native Performance simulator lifecycle evidence");}Files.move(next,folder.resolve("native-performance-status.properties"),StandardCopyOption.REPLACE_EXISTING);
         }catch(Exception error){System.err.println("[NATIVE PERFORMANCE] Simulator request failed: "+error);}
     }
-    private static <T> T service(Class<T> type){org.osgi.framework.ServiceReference ref=ServiceManager.bundleContext.getServiceReference(type.getName());return ref==null?null:type.cast(ServiceManager.bundleContext.getService(ref));}
+    private static <T> T service(Class<T> type){if(ServiceManager.bundleContext==null)return null;org.osgi.framework.ServiceReference ref=ServiceManager.bundleContext.getServiceReference(type.getName());return ref==null?null:type.cast(ServiceManager.bundleContext.getService(ref));}
 }

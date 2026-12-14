@@ -1,6 +1,6 @@
 ![HMI+](images/hmi-plus-header.png)
 
-# HMI+ v1.2 Beta
+# HMI+ v1.21 Beta
 
 HMI+ brings features we believe should have been there from the factory to the MOI3 infotainment system in SEAT and CUPRA cars. We aim to stay as close as possible to the factory look and feel, using native controls, layouts and interactions so the additions feel at home.
 
@@ -8,9 +8,7 @@ This beta brings together custom desktop instruments, Android Auto maps in the d
 
 [Download HMI+ from Releases](https://github.com/jilleb/lg-moi3-hmi-plus/releases) · [Explore the full feature gallery](FEATURES.MD) · [Build guide](BUILD.md) · [Extend HMI+](docs/EXTENDING.md)
 
-This checkout contains the [HMI+ 1.2 Beta USB47 source](docs/releases/usb47.md). The published package information below describes USB48.
-
-**Vehicle test:** Jille reports a successful real-vehicle test of HMI+ 1.2 Beta (USB48).
+See the [v1.21 Beta release notes and USB53 source checks](docs/releases/usb53.md). The source in this checkout targets USB53.
 
 ## Support the development of this repository
 
@@ -32,16 +30,13 @@ Support is limited to the SEAT/CUPRA configuration above. **Do not install this 
 
 **Use this software entirely at your own risk. Installing it will void your warranty.**
 
-## New in v1.2
+## New in v1.21
 
-- **Visualizer:** stereo VU meters and a segmented audio spectrum with peak hold.
-- **Remember Lane Assist:** saves your preferred on/off state for the next start.
-- **More instruments:** an analog clock and a combined temperature overview.
-- **Shift light and title controls:** adjustable RPM warnings and the option to hide tile titles.
-- **Pointer colours:** a new Drive profile option, plus expanded Ambient support for factory lighting themes.
-- **Easier updates:** immediate feedback, percentage progress and automatic reboot after a successful update.
-- **Automatic startup recovery:** returns to the factory interface after repeated unsuccessful HMI+ starts, retaining settings.
-- **Broader support:** firmware 1988 alongside 1989, plus Italian, Polish and Portuguese translations.
+- **Home tiles** now match all four factory skins. Switching skins keeps your chosen tiles and the page selected in each one.
+- **Visualizer** automatically follows the active media source and resumes when interrupted audio returns.
+- **HMI+ settings** are now at the bottom of **System settings**.
+- **Clear custom tile settings** under **HMI+ → Display & tiles** lets you start over. Confirming replaces HMI+ tiles with factory Car tiles and resets tile preferences.
+- **Android Auto** now ignores an unsupported navigation status that Google Maps can send while recalculating a route.
 
 ## What is included
 

@@ -1,18 +1,15 @@
 package moi3.performance;
 
-/** Factory logical image bindings for H42.325.153.
- * Four shape variants: left edge, middle A, middle B, right edge. Skin3 shifts IDs by one.
+/** Logical bindings from Research/hmi-tile-resources/tile-backgrounds.json (.153).
+ * Four shape variants: left edge, middle A, middle B, right edge.
  * Referenced, complete sets suited to light dial text. White web-content surfaces and masks are excluded.
  * Duplicate artwork is listed once; colour labels describe the actual bitmap palette.
  */
 final class TileBackgrounds {
     private TileBackgrounds() {}
-    /** Generated logical IDs shift by one in Skin3; physical bitmap IDs are unrelated. */
-    static int drivingImageId(int display,int skin){
-        int[] positions={0,1,2,2,1,3};
-        if(display<0||display>=positions.length||skin!=2&&skin!=3)throw new IllegalArgumentException("Unsupported tile display or skin");
-        return LOGICAL[2][positions[display]]+(skin==3?1:0);
-    }
+    private static final int[] DISPLAY_SHAPES={0,1,2,2,1,3};
+    static int shape(int display){return DISPLAY_SHAPES[display];}
+    static int logicalImageId(int choice,int shape,int shift){return LOGICAL[choice][shape]+shift;}
     static final int CARBON_FIBRE=32,CUPRA=33;
     // Preference IDs stay stable. Retired choices remain catalogued for stable saved IDs.
     static final int[] AVAILABLE={1,2,3,4,6,7,9,10,11,12,32,33};

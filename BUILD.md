@@ -71,6 +71,7 @@ This produces local class files for development. See the [extension guide](docs/
 
 ## Release notes
 
+- [HMI+ 1.21 Beta USB53](docs/releases/usb53.md)
 - [HMI+ 1.2 Beta USB47](docs/releases/usb47.md)
 
 The [source-available licence](LICENSE.MD) applies alongside retained component notices, including the [Local HMI MIT notice](Tools/hmi-local/LICENSE). Firmware and factory resources remain the property of their respective owners.

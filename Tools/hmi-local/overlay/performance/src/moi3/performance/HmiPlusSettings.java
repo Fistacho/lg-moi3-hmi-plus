@@ -2,8 +2,6 @@ package moi3.performance;
 
 import static moi3.performance.TileText.text;
 
-import java.lang.reflect.Method;
-
 /** The single HMI+ home and its native category rows. */
 public final class HmiPlusSettings {
     static final int DISPLAY=500,MAPS=501,VEHICLE=502,UPDATES=503,NATIVE_NAVIGATION=504,CREDITS=506;
@@ -25,8 +23,10 @@ public final class HmiPlusSettings {
             return new int[]{DISPLAY,MAPS,VEHICLE,UPDATES,CREDITS};
         }
     }
-    static boolean expertAvailable(){
-        try{expertOpenMethod();return true;}catch(ReflectiveOperationException absent){return false;}
+    static NativeExpertMenu.Model expertMenu(){
+        try{return (NativeExpertMenu.Model)Class.forName("moi3.expert.ExpertScreens").getMethod("createMenu").invoke(null);}
+        catch(ClassNotFoundException absent){return null;}
+        catch(ReflectiveOperationException|LinkageError failure){System.err.println("[EXPERT SETTINGS] "+failure);return null;}
     }
     static String label(int kind){
         switch(kind){
@@ -52,11 +52,9 @@ public final class HmiPlusSettings {
         try{Class.forName("LocalScreens").getMethod("requestNavCustomization").invoke(null);}
         catch(ReflectiveOperationException failure){System.err.println("[LOCAL NAV CUSTOMIZATION] "+failure);}
     }
-    private static Method expertOpenMethod()throws ReflectiveOperationException{
-        return Class.forName("moi3.expert.ExpertScreens").getMethod("open",String.class);
-    }
-    static void openExpert(){
-        try{expertOpenMethod().invoke(null,"");}
-        catch(ReflectiveOperationException failure){System.err.println("[EXPERT SETTINGS] "+failure);}
-    }
+    public static boolean showExpertMenu(String group){return TileSettingsPanel.openExpert(group);}
+    public static void closeExpertMenu(){TileSettingsPanel.closeExpert();}
+    public static boolean mainSettingsActive(){return ClusterSettingsNavigation.active();}
+    public static boolean systemSettingsActive(){return mainSettingsActive()||TileSettingsPanel.active();}
+    public static boolean showHomeForExpert(){return ClusterSettingsNavigation.showHome();}
 }

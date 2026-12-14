@@ -64,9 +64,10 @@ final class SettingsViewHandler implements ViewHandler {
     public void activate() {
         if(screen)TileSettingsPanel.activated(delegate.getView());
         delegate.activate();
+        if(!screen)ClusterSettingsNavigation.activated(delegate.getView());
     }
     public void deactivate() {
-        if(screen)TileSettingsPanel.deactivated(delegate.getView());
+        if(screen)TileSettingsPanel.deactivated(delegate.getView());else ClusterSettingsNavigation.deactivated(delegate.getView());
         delegate.deactivate();
     }
     public void deinit() {

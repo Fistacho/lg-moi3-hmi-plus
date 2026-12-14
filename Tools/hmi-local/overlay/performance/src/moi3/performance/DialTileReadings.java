@@ -34,6 +34,9 @@ final class DialTileReadings {
     }
     private static double acceleration(Map<?,?> feed,String id){String unit=field(feed,id+".unit");return signal(feed,id,unit)*gPerUnit(unit);}
     static DialTileReadings read(Map<?,?> feed,int kind){
+        return read(feed,kind,true);
+    }
+    static DialTileReadings read(Map<?,?> feed,int kind,boolean diagnostics){
         String unit=kind==7?DisplayUnits.pressureUnit(field(feed,"pressure.preference"),"bar"):kind==8?"g":kind==9?"kW":kind==10?DisplayUnits.altitudeUnit(field(feed,"distance.preference"),"m"):"°";
         try{
             double value,angle=0;
@@ -41,7 +44,7 @@ final class DialTileReadings {
                 case 7:{String source=field(feed,"sport.pressure.unit");if(!(source.equals("bar")||source.equals("psi")||source.equals("kPa")))throw new IllegalArgumentException("Unit");value=DisplayUnits.pressure(signal(feed,"sport.pressure",source),source,unit);break;}
                 case 8:
                     double x=acceleration(feed,"accel.lateral"),y=acceleration(feed,"accel.longitudinal");
-                    value=Math.hypot(x,y);diagnose(feed,x,y,value);angle=Math.toDegrees(Math.atan2(-x,y));break;
+                    value=Math.hypot(x,y);if(diagnostics)diagnose(feed,x,y,value);angle=Math.toDegrees(Math.atan2(-x,y));break;
                 case 9:value=signal(feed,"sport.power","kW");break;
                 case 10:
                     String altitudeUnit=field(feed,"altitude.unit");if(!(altitudeUnit.equals("m")||altitudeUnit.equals("ft")))throw new IllegalArgumentException("Unit");

@@ -13,10 +13,13 @@ public final class PerformanceValues {
     public String power(){return reading(source,"power",0,false);}
     public String powerUnit(){return unit(source,"power");}
     public String temperature(String id){
-        if(!readable(source,id))return "--";String target=get(source,"temperature.preference","");if(!target.equals("C")&&!target.equals("F"))return "--";
-        String unit=id.equals("gearbox")?"C":get(source,id+".unit","");if(unit.equals("enum:0"))unit="C";if(unit.equals("enum:1"))unit="F";
+        return temperature(source,id);
+    }
+    static String temperature(Map<?,?> feed,String id){
+        if(!readable(feed,id))return "--";String target=get(feed,"temperature.preference","");if(!target.equals("C")&&!target.equals("F"))return "--";
+        String unit=id.equals("gearbox")?"C":get(feed,id+".unit","");if(unit.equals("enum:0"))unit="C";if(unit.equals("enum:1"))unit="F";
         if(!unit.equals("C")&&!unit.equals("F"))return "--";
-        try{double n=Double.parseDouble(get(source,id+".raw",""));if(!Double.isFinite(n))return "--";if(!unit.equals(target))n=target.equals("F")?n*1.8+32:(n-32)/1.8;return BigDecimal.valueOf(n).setScale(1,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}catch(RuntimeException invalid){return "--";}
+        try{double n=Double.parseDouble(get(feed,id+".raw",""));if(!Double.isFinite(n))return "--";if(!unit.equals(target))n=target.equals("F")?n*1.8+32:(n-32)/1.8;return BigDecimal.valueOf(n).setScale(1,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}catch(RuntimeException invalid){return "--";}
     }
     public double[] temperatureRange(String id){
         boolean fahrenheit=temperatureUnit().equals("°F");double[] fallback=fahrenheit?new double[]{-4,356}:new double[]{-20,180};
@@ -47,7 +50,8 @@ public final class PerformanceValues {
             return Math.max(0,Math.min(1,(value-minimum)/(maximum-minimum)));
         }catch(RuntimeException unavailable){return Double.NaN;}
     }
-    public String temperatureUnit(){String u=get(source,"temperature.preference","");return u.equals("C")?"°C":u.equals("F")?"°F":"";}
+    public String temperatureUnit(){return temperatureUnit(source);}
+    static String temperatureUnit(Map<?,?> feed){String u=get(feed,"temperature.preference","");return u.equals("C")?"°C":u.equals("F")?"°F":"";}
     public final String rpm,gearbox,voltage,status;
     public final String rpmState,gearboxState,voltageState,voltageNeedle;
     public final String rpmUnit,gearboxUnit,voltageUnit,gearboxLabel,voltageStatus,tyresStatus;
@@ -63,15 +67,15 @@ public final class PerformanceValues {
     public String tyre(int index){return tyres[index];}
     public String tyreUnit(int index){return tyreUnits[index];}
     public String tyreState(int index){return tyreStates[index];}
-    private String wheelTarget(int index){
+    static String wheelTarget(Map<?,?> source,int index){
         String id=TYRE_TARGET_PREFIX+TYRE_WHEELS[index];
         if(!"VALID".equals(state(source,id))||!"true".equals(get(source,id+".valid",""))||
            !"true".equals(get(source,id+".supported","")))return "--";
         return TyrePressure.reading(get(source,id+".raw",""),get(source,id+".unit",""),get(source,"pressure.preference",""));
     }
-    private int axleTargetWheel(int index){
+    static int axleTargetWheel(Map<?,?> source,int index){
         int other=index^1;
-        String own=wheelTarget(index),paired=wheelTarget(other);
+        String own=wheelTarget(source,index),paired=wheelTarget(source,other);
         if("--".equals(own))return "--".equals(paired)?-1:other;
         if("--".equals(paired))return index;
         String ownId=TYRE_TARGET_PREFIX+TYRE_WHEELS[index],pairedId=TYRE_TARGET_PREFIX+TYRE_WHEELS[other];
@@ -80,9 +84,9 @@ public final class PerformanceValues {
         try{return Integer.parseInt(get(source,ownId+".raw",""))>=Integer.parseInt(get(source,pairedId+".raw",""))?index:other;}
         catch(NumberFormatException invalid){return index;}
     }
-    String tyreTarget(int index){int wheel=axleTargetWheel(index);return wheel<0?"--":wheelTarget(wheel);}
+    String tyreTarget(int index){int wheel=axleTargetWheel(source,index);return wheel<0?"--":wheelTarget(source,wheel);}
     String tyreTargetUnit(int index){
-        int wheel=axleTargetWheel(index);
+        int wheel=axleTargetWheel(source,index);
         return wheel<0?"":DisplayUnits.pressureUnit(get(source,"pressure.preference",""),TyrePressure.unit(get(source,TYRE_TARGET_PREFIX+TYRE_WHEELS[wheel]+".unit","")));
     }
     String tyreTemperature(int index){
