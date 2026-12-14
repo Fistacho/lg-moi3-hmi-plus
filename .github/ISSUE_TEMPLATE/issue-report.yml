@@ -1,5 +1,5 @@
 name: Issue report
-description: Report a problem with HMI+.
+description: Report a problem with HMI+ (in English!). 
 body:
   - type: markdown
     attributes:
@@ -25,6 +25,7 @@ body:
         - Audi
         - VW
         - Porsche
+        - Cupra
     validations:
       required: true
 
@@ -49,7 +50,7 @@ body:
   - type: textarea
     id: issue-description
     attributes:
-      label: Exact description of the issue
-      description: Explain what happened, what you expected, and the steps needed to reproduce the issue. Include any error messages.
+      label: Exact description of the issue (in English!)
+      description: Explain what happened, in English, what you expected, and the steps needed to reproduce the issue. Include any error messages.
     validations:
       required: true
