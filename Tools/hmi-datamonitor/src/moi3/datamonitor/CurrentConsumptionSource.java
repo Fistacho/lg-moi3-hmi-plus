@@ -128,7 +128,8 @@ final class CurrentConsumptionSource {
                 kombiUnit=kombiUnitName(value.getConsumptionUnit());
                 // Through the decimal text, so 7.3f is published as 7.3 rather than 7.300000190734863.
                 kombiValue=finite?Double.parseDouble(Float.toString(number)):Double.NaN;
-                kombiValid=validFlag==DSIListener.ATTRVALIDFLAG_VALID&&state==CarConstants.BCVALUESTATE_VALID&&finite;
+                kombiValid=validFlag==DSIListener.ATTRVALIDFLAG_VALID&&state==CarConstants.BCVALUESTATE_VALID
+                    &&finite&&!kombiUnit.startsWith("dsi:");
                 kombiFlags="kombi DSI BCCurrentConsumption1: validFlag="+validFlag+" state="+state+" unit="+value.getConsumptionUnit();
             }
             publish();
@@ -143,13 +144,14 @@ final class CurrentConsumptionSource {
                 boolean blocked="init".equalsIgnoreCase(restriction)||"error".equalsIgnoreCase(restriction);
                 tripUnit=value.isUnitSet()?tripUnitName(value.getUnit()):"?";
                 tripValue=value.isValueSet()?value.getValue():Double.NaN;
-                tripValid=outerValid&&value.isValueSet()&&!blocked&&Double.isFinite(tripValue);
+                tripValid=outerValid&&value.isValueSet()&&!blocked&&Double.isFinite(tripValue)
+                    &&!"?".equals(tripUnit)&&!tripUnit.startsWith("enum:");
                 tripFlags="trip computer CurrentConsumptionCombustionDouble: outerValid="+outerValid+" restriction="+restriction;
             }
             publish();
         }
     }
-    /** Called with the lock held. The cluster value wins while it is valid. Both sources call back on change, so observeSubscription keeps the last value current. */
+    /** Called with the lock held. The cluster value wins when valid and displayable. Both sources call back on change. */
     private void publish() {
         long now=VehicleSources.now();
         if(kombiValid)book.observeSubscription(ID,Double.valueOf(kombiValue),kombiUnit,true,"source=cluster; "+kombiFlags,now);

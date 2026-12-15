@@ -167,10 +167,11 @@ final class LaunchTimer {
     }
 
     private void finish(long sampleAt, double kmh) {
-        elapsed = Math.max(0, (reachedAt(sampleAt, kmh) - startAt) / 1000.0);
+        double runMs = reachedAt(sampleAt, kmh) - startAt;
+        elapsed = runMs / 1000.0;
         stopSince = -1;
-        // A run faster than MAX_KMH_PER_S on average is a glitched sample, not a launch: drop it and keep the best.
-        if (!(elapsed >= (target - from) / MAX_KMH_PER_S)) {
+        // Check the estimated crossing so a late callback can still report a finish at the deadline.
+        if (!(elapsed >= (target - from) / MAX_KMH_PER_S && runMs <= MAX_RUN_MS)) {
             elapsed = Double.NaN;
             state = STOPPED;
             restSince = belowSince = -1; // a standing start must rest again before it re-arms
@@ -181,7 +182,6 @@ final class LaunchTimer {
         if (newBest) best = elapsed;
         runs++;
         state = DONE;
-        stopSince = -1;
     }
 
     Status status() {
