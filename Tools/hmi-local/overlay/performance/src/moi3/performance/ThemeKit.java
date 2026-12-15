@@ -90,7 +90,29 @@ final class ThemeKit {
 
     static String scaleLabel(double value, String separator) {
         double rounded = Math.rint(value);
-        return Math.abs(value - rounded) < 1e-6 ? Long.toString((long) rounded) : ThemeData.fixed(value, 1, separator);
+        if (Math.abs(value - rounded) >= 1e-6) return ThemeData.fixed(value, 1, separator);
+        return whole((long) rounded);
+    }
+
+    /** Axis end with its sign ("+800"); the text of a whole axis end is kept, so a steady axis builds nothing per refresh. */
+    static String signedScaleLabel(double value) {
+        long rounded = Math.round(value);
+        if (rounded >= 0 && rounded < WHOLE.length && Math.abs(value - rounded) < 1e-6) return PLUS[(int) rounded];
+        return "+" + scaleLabel(value, ".");
+    }
+
+    private static final String[] WHOLE = new String[1024], PLUS = new String[1024];
+
+    static {
+        for (int i = 0; i < WHOLE.length; i++) {
+            WHOLE[i] = Integer.toString(i);
+            PLUS[i] = "+" + i;
+        }
+    }
+
+    /** A whole number as text; the small ones (every gauge figure, percentage and axis end) are shared constants. */
+    static String whole(long value) {
+        return value >= 0 && value < WHOLE.length ? WHOLE[(int) value] : Long.toString(value);
     }
 
     /** Segmented bar along x..x+width at y with the given height; fills segments up to (or around zero for) the position. */

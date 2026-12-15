@@ -94,30 +94,30 @@ final class ThemeData {
 
     /** A hash of everything the layouts read: equal data gives an equal value, so an unchanged tick can skip the rebuild. */
     long signature() {
-        long h = layout;
-        h = h * 31 + cellCount;
-        for (int i = 0; i < cellCount; i++) h = h * 31 + cells[i].signature();
-        h = h * 31 + (showScale ? 1 : 0) + (showMax ? 2 : 0) + (bandsValid ? 4 : 0) + (available ? 8 : 0);
-        h = h * 31 + footer.hashCode();
-        h = h * 31 + Double.hashCode(lateral);
-        h = h * 31 + Double.hashCode(longitudinal);
-        h = h * 31 + Double.hashCode(peakLeft);
-        h = h * 31 + Double.hashCode(peakRight);
-        h = h * 31 + lateralText.hashCode();
-        h = h * 31 + longitudinalText.hashCode();
-        h = h * 31 + steeringText.hashCode();
-        h = h * 31 + Double.hashCode(heading);
-        h = h * 31 + headingText.hashCode();
-        h = h * 31 + headingWord.hashCode();
-        h = h * 31 + clockSecond;
-        h = h * 31 + clockText.hashCode();
-        h = h * 31 + clockSeconds.hashCode();
-        for (int i = 0; i < BANDS_COUNT; i++) h = h * 31 + Double.hashCode(bands[i]);
-        h = h * 31 + speedText.hashCode();
-        h = h * 31 + speedUnit.hashCode();
-        h = h * 31 + Double.hashCode(redline);
-        h = h * 31 + stage;
-        h = h * 31 + cue.hashCode();
+        long h = mix(0x13198A2E03707344L, layout);
+        h = mix(h, cellCount);
+        for (int i = 0; i < cellCount; i++) h = mix(h, cells[i].signature());
+        h = mix(h, (showScale ? 1 : 0) + (showMax ? 2 : 0) + (bandsValid ? 4 : 0) + (available ? 8 : 0));
+        h = mix(h, footer);
+        h = mix(h, lateral);
+        h = mix(h, longitudinal);
+        h = mix(h, peakLeft);
+        h = mix(h, peakRight);
+        h = mix(h, lateralText);
+        h = mix(h, longitudinalText);
+        h = mix(h, steeringText);
+        h = mix(h, heading);
+        h = mix(h, headingText);
+        h = mix(h, headingWord);
+        h = mix(h, clockSecond);
+        h = mix(h, clockText);
+        h = mix(h, clockSeconds);
+        for (int i = 0; i < BANDS_COUNT; i++) h = mix(h, bands[i]);
+        h = mix(h, speedText);
+        h = mix(h, speedUnit);
+        h = mix(h, redline);
+        h = mix(h, stage);
+        h = mix(h, cue);
         return h;
     }
 
@@ -147,6 +147,8 @@ final class ThemeData {
         peakLeft = peakRight = 0;
     }
 
+    private static final long[] POWERS = {1L, 10L, 100L, 1000L, 10000L, 100000L, 1000000L};
+
     /**
      * Folds one value into a 64-bit signature (multiply, xor-shift, multiply): every input bit reaches every output bit,
      * so two different pages do not collide the way a plain x31 sum can.
@@ -170,9 +172,32 @@ final class ThemeData {
         return mix(h, Double.doubleToLongBits(x));
     }
 
+    /**
+     * The value with a fixed number of decimals, rounded half up on its decimal digits like BigDecimal.valueOf does, without
+     * building BigDecimal objects (this runs for every refresh of the G-meter). A negative zero shows no sign.
+     */
     static String fixed(double value, int decimals, String separator) {
         if (!Double.isFinite(value)) return "--";
-        String text = BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP).toPlainString();
+        if (decimals < 0 || decimals >= POWERS.length || Math.abs(value) >= 1e9) return fixedExact(value, decimals, separator);
+        long power = POWERS[decimals];
+        double scaled = Math.abs(value) * power;
+        // The product carries a relative error of about 1e-16; the nudge (a few times that) stands in for the exact decimal digits:
+        // 2.675 * 100 is 267.49999999999994 in binary, while the value is 2.675 in decimal.
+        long units = (long) Math.floor(scaled + 0.5 + scaled * 8e-16);
+        StringBuilder text = new StringBuilder(16);
+        if (value < 0 && units != 0) text.append('-');
+        text.append(units / power);
+        if (decimals > 0) {
+            text.append(separator);
+            String fraction = Long.toString(units % power);
+            for (int i = fraction.length(); i < decimals; i++) text.append('0');
+            text.append(fraction);
+        }
+        return text.toString();
+    }
+
+    private static String fixedExact(double value, int decimals, String separator) {
+        String text = BigDecimal.valueOf(value).setScale(Math.max(0, decimals), RoundingMode.HALF_UP).toPlainString();
         if (text.startsWith("-") && Double.parseDouble(text) == 0.0) text = text.substring(1);
         return ".".equals(separator) ? text : text.replace(".", separator);
     }

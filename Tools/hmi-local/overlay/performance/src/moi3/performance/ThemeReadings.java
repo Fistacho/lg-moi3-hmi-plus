@@ -20,6 +20,11 @@ final class ThemeReadings {
     private static final String[] TYRE_KEYS = {"tile.position.frontLeft", "tile.position.frontRight", "tile.position.rearLeft", "tile.position.rearRight"};
     private static final String[] MONITOR_KEYS = {"tile.monitor.cpu", "tile.monitor.memory", "tile.monitor.storage", "tile.monitor.heap"};
     private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    /** Signals of the three temperature pages by kind (3 gearbox, 4 coolant, 5 oil) and the order of the summary rows. */
+    private static final String[] PAGE_SIGNALS = {"gearbox", "coolant", "oil"};
+    private static final int[] PAGE_INDEX = {2, 1, 0};
+    private static final String[] SUMMARY_SIGNALS = {"gearbox", "oil", "coolant"};
+    private static final int[] SUMMARY_INDEX = {2, 0, 1};
 
     private ThemeReadings() {
     }
@@ -36,19 +41,29 @@ final class ThemeReadings {
     }
 
     static boolean parse(String text, double[] out) {
+        double value = number(text);
+        if (!Double.isFinite(value)) return false;
+        out[0] = value;
+        return true;
+    }
+
+    /** The number in the text, or NaN. Texts that cannot be numbers ("--", empty) are rejected without an exception. */
+    static double number(String text) {
+        if (text == null || !startsLikeNumber(text)) return Double.NaN;
         try {
-            double value = Double.parseDouble(text.trim().replace(',', '.'));
-            if (!Double.isFinite(value)) return false;
-            out[0] = value;
-            return true;
+            double value = Double.parseDouble(text.indexOf(',') < 0 ? text.trim() : text.trim().replace(',', '.'));
+            return Double.isFinite(value) ? value : Double.NaN;
         } catch (RuntimeException notANumber) {
-            return false;
+            return Double.NaN;
         }
     }
 
-    static double number(String text) {
-        double[] value = new double[1];
-        return parse(text, value) ? value[0] : Double.NaN;
+    private static boolean startsLikeNumber(String text) {
+        int i = 0, n = text.length();
+        while (i < n && text.charAt(i) <= ' ') i++;
+        if (i < n && (text.charAt(i) == '-' || text.charAt(i) == '+')) i++;
+        if (i < n && text.charAt(i) == '.' || i < n && text.charAt(i) == ',') i++;
+        return i < n && text.charAt(i) >= '0' && text.charAt(i) <= '9';
     }
 
     private static int decimals(String text) {
@@ -110,7 +125,7 @@ final class ThemeReadings {
         if (cell.signed) {
             // Signed axes carry their sign at both ends; the zero in the middle is labelled by the layouts.
             cell.minText = ThemeKit.scaleLabel(cell.min, ".");
-            cell.maxText = "+" + ThemeKit.scaleLabel(cell.max, ".");
+            cell.maxText = ThemeKit.signedScaleLabel(cell.max);
         } else if (kind == VehicleReadings.ENGINE_SPEED) {
             cell.minText = "0";
             cell.maxText = ThemeKit.scaleLabel(cell.max / 1000, ".");
@@ -171,8 +186,8 @@ final class ThemeReadings {
 
     private static void temperature(int kind, ThemeData data, ThemeData.Words words, ThemePalette palette) {
         data.begin(ThemeData.TEMPERATURE, 1);
-        String signal = new String[] {"gearbox", "coolant", "oil"}[kind - 3];
-        int index = signal.equals("oil") ? 0 : signal.equals("coolant") ? 1 : 2;
+        String signal = PAGE_SIGNALS[kind - 3];
+        int index = PAGE_INDEX[kind - 3];
         String unit = PerformancePage.values.temperatureUnit();
         temperatureCell(data.cell(0), index, "\u00b0F".equals(unit), PerformancePage.values.temperature(signal), unit, words, palette, true);
     }
@@ -180,12 +195,10 @@ final class ThemeReadings {
     private static void temperatures(ThemeData data, ThemeData.Words words, ThemePalette palette) {
         data.begin(ThemeData.ROWS3, 3);
         String unit = PerformancePage.values.temperatureUnit();
-        String[] order = {"gearbox", "oil", "coolant"};
-        int[] index = {2, 0, 1};
         for (int i = 0; i < 3; i++) {
             ThemeData.Cell cell = data.cell(i);
-            temperatureCell(cell, index[i], "\u00b0F".equals(unit), PerformancePage.values.temperature(order[i]), unit, words, palette, false);
-            cell.label = ThemeKit.up(words, TEMP_NAMES[index[i]]);
+            temperatureCell(cell, SUMMARY_INDEX[i], "\u00b0F".equals(unit), PerformancePage.values.temperature(SUMMARY_SIGNALS[i]), unit, words, palette, false);
+            cell.label = ThemeKit.up(words, TEMP_NAMES[SUMMARY_INDEX[i]]);
             cell.note = cell.tag;
         }
     }
@@ -193,21 +206,21 @@ final class ThemeReadings {
     // ---- levels, tyres ------------------------------------------------------------------------------------------
 
     private static void levels(Map<?, ?> feed, ThemeData data, ThemeData.Words words) {
-        Double[] levels = {VehicleReadings.percentage(feed, "fuel"), VehicleReadings.percentage(feed, "soc")};
-        String[] amounts = {VehicleReadings.remaining(feed, 0), VehicleReadings.remaining(feed, 1)};
-        boolean second = levels[1] != null || !"--".equals(amounts[1]);
+        Double fuel = VehicleReadings.percentage(feed, "fuel"), soc = VehicleReadings.percentage(feed, "soc");
+        String fuelAmount = VehicleReadings.remaining(feed, 0), socAmount = VehicleReadings.remaining(feed, 1);
+        boolean second = soc != null || !"--".equals(socAmount);
         data.begin(second ? ThemeData.ROWS2 : ThemeData.SCALAR, second ? 2 : 1);
         for (int i = 0; i < (second ? 2 : 1); i++) {
             ThemeData.Cell cell = data.cell(i);
-            Double level = levels[i];
+            Double level = i == 0 ? fuel : soc;
             cell.label = ThemeKit.up(words, i == 0 ? "tile.fuel" : "tile.battery");
             cell.value = level == null ? Double.NaN : level;
-            cell.text = level == null ? "--" : Long.toString(Math.round(level));
+            cell.text = level == null ? "--" : ThemeKit.whole(Math.round(level));
             cell.unit = level == null ? "" : "%";
             cell.min = 0;
             cell.max = 100;
-            boolean amount = !"--".equals(amounts[i]);
-            cell.note = amount ? amounts[i] : "";
+            String remaining = i == 0 ? fuelAmount : socAmount;
+            cell.note = "--".equals(remaining) ? "" : remaining;
             if (!second) cell.tag = cell.note;
             if (level != null && level <= 15) cell.color = level <= 8 ? ThemePalette.HOT : ThemePalette.WARN;
             cell.minText = "0";
@@ -232,11 +245,22 @@ final class ThemeReadings {
             // Target as a small suffix after the figure ("2.1 / 2.4"); the unit stays next to the figure.
             boolean known = Double.isFinite(goal) && goal > 0 && !"--".equals(measured);
             cell.unit = "--".equals(measured) ? "" : values.tyreUnit(i);
-            cell.note = known ? "/ " + target : "";
+            cell.note = known ? targetNote(target) : "";
             if (values.tyrePressureWarning(i)) cell.color = ThemePalette.WARN;
             ThemeKit.normal(cell);
         }
         data.footer = "";
+    }
+
+    /** "/ 2.4" for a target text; the last text and its note are kept, so a steady target builds nothing per refresh. */
+    private static volatile String[] lastTarget = {"", ""};
+
+    private static String targetNote(String target) {
+        String[] last = lastTarget;
+        if (last[0].equals(target)) return last[1];
+        String note = "/ " + target;
+        lastTarget = new String[] {target, note};
+        return note;
     }
 
     // ---- g-meter, compass, altitude ----------------------------------------------------------------------------
@@ -372,21 +396,31 @@ final class ThemeReadings {
         applyMonitor(data, HmiMonitorPage.latestSnapshot(), words);
     }
 
+    /** The last footer text with the inputs it was built from: the uptime changes once a second, not on every refresh. */
+    private static volatile Object[] lastFooter = {"", -1L, ""};
+
+    private static String uptimeFooter(String label, long s) {
+        Object[] last = lastFooter;
+        if ((Long) last[1] == s && label.equals(last[0])) return (String) last[2];
+        String text = label + "  " + String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+        lastFooter = new Object[] {label, s, text};
+        return text;
+    }
+
     static void applyMonitor(ThemeData data, HmiMonitorReadings.Snapshot snapshot, ThemeData.Words words) {
-        double[] values = {snapshot.cpu, snapshot.memory, snapshot.storage, snapshot.heap};
         for (int i = 0; i < 4; i++) {
+            double value = i == 0 ? snapshot.cpu : i == 1 ? snapshot.memory : i == 2 ? snapshot.storage : snapshot.heap;
             ThemeData.Cell cell = data.cell(i);
             cell.label = ThemeKit.up(words, MONITOR_KEYS[i]);
-            cell.value = Double.isFinite(values[i]) ? values[i] : Double.NaN;
-            cell.text = Double.isFinite(values[i]) ? Long.toString(Math.round(values[i])) : "--";
-            cell.unit = Double.isFinite(values[i]) ? "%" : "";
+            cell.value = Double.isFinite(value) ? value : Double.NaN;
+            cell.text = Double.isFinite(value) ? ThemeKit.whole(Math.round(value)) : "--";
+            cell.unit = Double.isFinite(value) ? "%" : "";
             cell.min = 0;
             cell.max = 100;
-            if (Double.isFinite(values[i]) && values[i] >= 90) cell.color = ThemePalette.HOT;
-            else if (Double.isFinite(values[i]) && values[i] >= 75) cell.color = ThemePalette.WARN;
+            if (Double.isFinite(value) && value >= 90) cell.color = ThemePalette.HOT;
+            else if (Double.isFinite(value) && value >= 75) cell.color = ThemePalette.WARN;
             ThemeKit.normal(cell);
         }
-        long s = snapshot.uptimeSeconds;
-        data.footer = s < 0 ? "" : words.text("tile.monitor.uptime") + "  " + String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+        data.footer = snapshot.uptimeSeconds < 0 ? "" : uptimeFooter(words.text("tile.monitor.uptime"), snapshot.uptimeSeconds);
     }
 }
