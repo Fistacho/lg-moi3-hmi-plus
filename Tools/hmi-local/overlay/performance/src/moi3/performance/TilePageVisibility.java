@@ -7,7 +7,7 @@ import java.util.Map;
 final class TilePageVisibility {
     static final int HEADING=200;
     private static final Map<Integer,NativeTileSpec> ROWS=new LinkedHashMap<>();
-    private static final String[] TITLES={
+    static final String[] TITLES={
         "group.Performance", "page.batteryVoltage", "page.tyrePressures", "page.gearboxOil",
         "page.coolant", "page.oil", null, "page.boost", "page.gMeter", "page.power",
         "page.altitude", "page.steering", "page.compass", "page.hvBattery", "page.electricEnergy",
@@ -17,7 +17,8 @@ final class TilePageVisibility {
         "page.absoluteBoost", null, null, "page.realSpeed", "page.torque",
         "page.engineSpeed", "page.shiftLight", "page.shortConsumptionPrimary", "page.shortConsumptionSecondary",
         "page.longConsumptionPrimary", "page.longConsumptionSecondary", "page.analogClock", "page.temperatureSummary", "page.audioVu", "page.audioSpectrum",
-        "group.PictureFrame", "group.HmiMonitor", "group.SignalScope", "page.instantConsumption"
+        "group.PictureFrame", "group.HmiMonitor", "group.SignalScope", "page.instantConsumption",
+        "page.launch100", null, "page.launch60", "page.launch80120"
     };
 
     static {
@@ -26,7 +27,7 @@ final class TilePageVisibility {
     }
 
     static String pageTitle(int kind) {
-        String key=TITLES[kind];
+        String key=kind<0||kind>=TITLES.length?null:TITLES[kind];
         return key==null?"":TileText.text("tile."+key);
     }
 

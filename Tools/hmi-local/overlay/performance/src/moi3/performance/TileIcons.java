@@ -29,6 +29,13 @@ final class TileIcons implements InvocationHandler {
                 PngRgba image=PngRgba.read(input);pixels.put("moi3-tile-icon:"+name,image.pixels);sizes.put("moi3-tile-icon:"+name,new int[]{image.width,image.height});
             }
         }
+        // Icons of the optional feature families: a missing or unreadable file only leaves that family on its factory icon.
+        for(String name:new String[]{"launchtimer"}) {
+            try(InputStream input=TileIcons.class.getResourceAsStream("icons/"+name+".png")) {
+                if(input==null)continue;
+                PngRgba image=PngRgba.read(input);pixels.put("moi3-tile-icon:"+name,image.pixels);sizes.put("moi3-tile-icon:"+name,new int[]{image.width,image.height});
+            }catch(IOException|RuntimeException unreadable){System.err.println("[PERFORMANCE] Icon "+name+" unreadable: "+unreadable);}
+        }
         for (String name : new String[]{"straight","left","right","slight-left","slight-right",
                                       "sharp-left","sharp-right","uturn-left","uturn-right",
                                       "roundabout-cw","roundabout-ccw","destination"}) {
@@ -63,7 +70,7 @@ final class TileIcons implements InvocationHandler {
         else if("Car".equals(label))label="Vehicle";
         else if("Performance".equals(label))label="Sport";
         if(!Arrays.asList("Electrical","Tyres","Sport","Offroad","Vehicle","Temperatures","Time","Visualizer",
-                          "PictureFrame","HmiMonitor","SignalScope").contains(label))return null;
+                          "PictureFrame","HmiMonitor","SignalScope","LaunchTimer").contains(label))return null;
         try {
             if(installed==null) {
                 ImageSPI original=de.vw.mib.graphics.image.internal.ServiceManager.imageSPI;
@@ -73,7 +80,8 @@ final class TileIcons implements InvocationHandler {
                     ImageSPI.class.getClassLoader(),new Class<?>[]{ImageSPI.class},handler);
                 installed=handler;
             }
-            return "moi3-tile-icon:"+label.toLowerCase(Locale.ROOT);
+            String result="moi3-tile-icon:"+label.toLowerCase(Locale.ROOT);
+            return installed.pixels.containsKey(result)?result:null;
         }catch(Exception error) {
             System.err.println("[PERFORMANCE] Custom icon unavailable; retaining factory icon: "+error);return null;
         }
