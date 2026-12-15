@@ -9,6 +9,8 @@ final class ThemeProfile {
     private static final float[] RING_R0 = {195.0f, 156.0f, 135.0f, 119.0f, 107.0f, 119.0f, 135.0f, 140.0f, 140.0f};
     private static final float[] RING_L1 = {214.0f, 160.0f, 133.0f, 130.0f, 129.0f, 130.0f, 142.0f, 163.0f, 163.0f};
     private static final float[] RING_R1 = {194.0f, 151.0f, 129.0f, 126.0f, 129.0f, 127.0f, 142.0f, 156.0f, 156.0f};
+    private static final float[] RING_L2 = {109.0f, 62.0f, 43.0f, 40.0f, 40.0f, 50.0f, 75.0f, 75.0f, 121.0f};
+    private static final float[] RING_R2 = {109.0f, 60.0f, 43.0f, 40.0f, 40.0f, 50.0f, 78.0f, 78.0f, 115.0f};
     private static final float[] RING_L3 = {Float.NaN, 73.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 55.0f, Float.NaN};
     private static final float[] RING_R3 = {Float.NaN, 72.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 67.0f, Float.NaN};
     private static final float[] RING_L5 = {36.0f, 37.0f, 36.0f, 41.0f, 36.0f, 36.0f, 36.0f, 36.0f, 157.0f};
@@ -19,10 +21,14 @@ final class ThemeProfile {
     private static final float[] RING_R7 = {267.0f, 183.0f, 155.0f, 144.0f, 112.0f, 145.0f, 158.0f, 188.0f, Float.NaN};
     private static final float[] RING_L8 = {Float.NaN, Float.NaN, 133.0f, 133.0f, 133.0f, 133.0f, Float.NaN, Float.NaN, Float.NaN};
     private static final float[] RING_R8 = {Float.NaN, Float.NaN, 178.0f, 174.0f, 134.0f, 134.0f, Float.NaN, Float.NaN, Float.NaN};
+    private static final float[] RING_L12 = {277.0f, 180.0f, 128.0f, 128.0f, 143.0f, 119.0f, 155.0f, 162.0f, 170.0f};
+    private static final float[] RING_R12 = {277.0f, 180.0f, 128.0f, 128.0f, 132.0f, 119.0f, 145.0f, 162.0f, 170.0f};
     private static final float[] BARS_L0 = {12.0f, 17.0f, 25.0f, 34.0f, 36.0f, 35.0f, 31.0f, 36.0f, Float.NaN};
     private static final float[] BARS_R0 = {36.0f, 34.0f, 34.0f, 30.0f, 36.0f, 30.0f, 34.0f, 34.0f, Float.NaN};
     private static final float[] BARS_L1 = {30.0f, 32.0f, 148.0f, 36.0f, 36.0f, 36.0f, 31.0f, 34.0f, Float.NaN};
     private static final float[] BARS_R1 = {76.0f, 76.0f, 36.0f, 34.0f, 36.0f, 36.0f, 36.0f, 34.0f, Float.NaN};
+    private static final float[] BARS_L2 = {31.0f, 32.0f, 31.0f, 31.0f, 399.0f, 31.0f, 36.0f, 31.0f, 36.0f};
+    private static final float[] BARS_R2 = {35.0f, 32.0f, 35.0f, 448.0f, 36.0f, 34.0f, 32.0f, 35.0f, 437.0f};
     private static final float[] BARS_L3 = {31.0f, 35.0f, 31.0f, 31.0f, 35.0f, 31.0f, 31.0f, 35.0f, 31.0f};
     private static final float[] BARS_R3 = {36.0f, 34.0f, 70.0f, 36.0f, 34.0f, 70.0f, 36.0f, 34.0f, 421.0f};
     private static final float[] BARS_L5 = {36.0f, 36.0f, 36.0f, 193.0f, 36.0f, 36.0f, 36.0f, 36.0f, Float.NaN};
@@ -33,16 +39,20 @@ final class ThemeProfile {
     private static final float[] BARS_R7 = {36.0f, 36.0f, 36.0f, 30.0f, 36.0f, 36.0f, 265.0f, Float.NaN, Float.NaN};
     private static final float[] BARS_L8 = {Float.NaN, 93.0f, 98.0f, 107.0f, 116.0f, 119.0f, Float.NaN, Float.NaN, Float.NaN};
     private static final float[] BARS_R8 = {Float.NaN, 36.0f, 36.0f, 36.0f, 31.0f, 29.0f, Float.NaN, Float.NaN, Float.NaN};
+    private static final float[] BARS_L12 = {36.0f, 36.0f, 31.0f, 35.0f, 200.0f, 208.0f, 217.0f, 29.0f, 30.0f};
+    private static final float[] BARS_R12 = {34.0f, 36.0f, 36.0f, 34.0f, 36.0f, 36.0f, 34.0f, 29.0f, 378.0f};
 
     static float[] left(boolean bars, int layout) {
         switch (layout) {
             case 0: return bars ? BARS_L0 : RING_L0;
             case 1: return bars ? BARS_L1 : RING_L1;
+            case 2: return bars ? BARS_L2 : RING_L2;
             case 3: return bars ? BARS_L3 : RING_L3;
             case 5: return bars ? BARS_L5 : RING_L5;
             case 6: return bars ? BARS_L6 : RING_L6;
             case 7: return bars ? BARS_L7 : RING_L7;
             case 8: return bars ? BARS_L8 : RING_L8;
+            case 12: return bars ? BARS_L12 : RING_L12;
             default: return NONE;
         }
     }
@@ -51,11 +61,13 @@ final class ThemeProfile {
         switch (layout) {
             case 0: return bars ? BARS_R0 : RING_R0;
             case 1: return bars ? BARS_R1 : RING_R1;
+            case 2: return bars ? BARS_R2 : RING_R2;
             case 3: return bars ? BARS_R3 : RING_R3;
             case 5: return bars ? BARS_R5 : RING_R5;
             case 6: return bars ? BARS_R6 : RING_R6;
             case 7: return bars ? BARS_R7 : RING_R7;
             case 8: return bars ? BARS_R8 : RING_R8;
+            case 12: return bars ? BARS_R12 : RING_R12;
             default: return NONE;
         }
     }

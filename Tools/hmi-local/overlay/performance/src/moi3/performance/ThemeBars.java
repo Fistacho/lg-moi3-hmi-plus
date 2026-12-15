@@ -17,11 +17,12 @@ final class ThemeBars {
         scene.reset();
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
-            case ThemeData.ROWS3: rows(scene, data, palette, words, width); break;
+            case ThemeData.ROWS2: case ThemeData.ROWS3: rows(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
+            case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -193,5 +194,19 @@ final class ThemeBars {
         float right = width - L;
         // Altitude has no scale, so there is only the figure and its unit (the same as in Ring).
         scene.numberUnit(cell.text, cell.unit, right, 300f, figure(cell, 132f, right - L), 34f, ThemeScene.RIGHT, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell cell = data.cell(0);
+        float right = width - L, span = right - L;
+        int warn = data.stage == 2 ? ThemePalette.HOT : data.stage == 1 ? ThemePalette.WARN : 0;
+        scene.numberUnit(data.speedText, data.speedUnit, right, 396f, 132f, 32f, ThemeScene.RIGHT, ThemePalette.TEXT, ThemePalette.DIM);
+        cell.color = warn;
+        scene.text(data.cue, right, 144f, 30f, ThemeScene.RIGHT, ThemePalette.HOT);
+        ThemeKit.segments(scene, cell, palette, L, 160f, span, 56f, 32, 4f);
+        float red = L + span * (float) data.redline;
+        scene.rect(red, 150f, span + L - red, 4f, ThemePalette.HOT);
+        for (int i = 0; i <= 8; i++) scene.text(Integer.toString(i), L + span * i / 8f, 246f, 22f, i == 0 ? ThemeScene.LEFT : i == 8 ? ThemeScene.RIGHT : ThemeScene.CENTER, i * 1000 >= data.redline * 8000 ? ThemePalette.HOT : ThemePalette.DIM);
+        scene.numberUnit(cell.text, cell.unit, L, 468f, 34f, 22f, ThemeScene.LEFT, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
     }
 }

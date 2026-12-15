@@ -15,12 +15,13 @@ final class ThemeRing {
         scene.reset();
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
-            case ThemeData.ROWS3:
+            case ThemeData.ROWS2: case ThemeData.ROWS3:
                 rows(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
+            case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -178,5 +179,20 @@ final class ThemeRing {
         float cx = width / 2f;
         // Altitude has no scale, so there is nothing to draw but the figure and its unit (the same in Bars).
         scene.numberUnit(cell.text, cell.unit, cx, CY + 32f, ThemeKit.fitSize(cell.text, 120f, 2 * RADIUS - 20f), 34f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell cell = data.cell(0);
+        float cx = width / 2f, r = 120f, w = 30f, outer = r + w / 2f;
+        int warn = data.stage == 2 ? ThemePalette.HOT : data.stage == 1 ? ThemePalette.WARN : 0;
+        cell.color = warn;
+        ThemeKit.ring(scene, cell, palette, cx, CY, r, w, false);
+        float redStart = ThemeKit.ringAngle((float) data.redline);
+        scene.arc(cx, CY, outer + 5f, outer + 11f, redStart, ThemeKit.ringAngle(1f), ThemePalette.HOT);
+        ticks(scene, cx, CY, outer + 5f, 8, 1);
+        scene.numberUnit(data.speedText, data.speedUnit, cx, CY + 22f, figure(data.speedText, data.speedUnit, 26f, 88f, r, w), 26f, ThemeScene.CENTER, ThemePalette.TEXT, ThemePalette.DIM);
+        scene.text(data.cue, cx, CY - 56f, ThemeKit.fitSize(data.cue, 30f, 136f), ThemeScene.CENTER, ThemePalette.HOT);
+        scene.numberUnit(cell.text, cell.unit, cx, CY + 62f, 32f, 24f, ThemeScene.CENTER, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
+        if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.minText, cell.maxText, ThemePalette.DIM);
     }
 }

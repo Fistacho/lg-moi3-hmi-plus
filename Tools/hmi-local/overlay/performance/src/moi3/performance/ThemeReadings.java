@@ -59,10 +59,12 @@ final class ThemeReadings {
             case ThemeData.SCALAR: scalar(kind, feed, data); return true;
             case ThemeData.TEMPERATURE: temperature(kind, data, words, palette); return true;
             case ThemeData.ROWS3: temperatures(data, words, palette); return true;
+            case ThemeData.ROWS2: levels(feed, data, words); return true;
             case ThemeData.TYRES: tyres(data, words); return true;
             case ThemeData.GMETER: gmeter(feed, data, state, now); return true;
             case ThemeData.COMPASS: compass(feed, data); return true;
             case ThemeData.ALTITUDE: altitude(feed, data); return true;
+            case ThemeData.SHIFT: shift(feed, item, data, words); return true;
             default: return false;
         }
     }
@@ -180,6 +182,30 @@ final class ThemeReadings {
 
     // ---- levels, tyres ------------------------------------------------------------------------------------------
 
+    private static void levels(Map<?, ?> feed, ThemeData data, ThemeData.Words words) {
+        Double[] levels = {VehicleReadings.percentage(feed, "fuel"), VehicleReadings.percentage(feed, "soc")};
+        String[] amounts = {VehicleReadings.remaining(feed, 0), VehicleReadings.remaining(feed, 1)};
+        boolean second = levels[1] != null || !"--".equals(amounts[1]);
+        data.begin(second ? ThemeData.ROWS2 : ThemeData.SCALAR, second ? 2 : 1);
+        for (int i = 0; i < (second ? 2 : 1); i++) {
+            ThemeData.Cell cell = data.cell(i);
+            Double level = levels[i];
+            cell.label = ThemeKit.up(words, i == 0 ? "tile.fuel" : "tile.battery");
+            cell.value = level == null ? Double.NaN : level;
+            cell.text = level == null ? "--" : Long.toString(Math.round(level));
+            cell.unit = level == null ? "" : "%";
+            cell.min = 0;
+            cell.max = 100;
+            boolean amount = !"--".equals(amounts[i]);
+            cell.note = amount ? amounts[i] : "";
+            if (!second) cell.tag = cell.note;
+            if (level != null && level <= 15) cell.color = level <= 8 ? ThemePalette.HOT : ThemePalette.WARN;
+            cell.minText = "0";
+            cell.maxText = "100";
+            ThemeKit.normal(cell);
+        }
+    }
+
     private static void tyres(ThemeData data, ThemeData.Words words) {
         data.begin(ThemeData.TYRES, 4);
         PerformanceValues values = PerformancePage.values;
@@ -252,4 +278,23 @@ final class ThemeReadings {
     }
 
     // ---- shift light, clock, audio, monitor --------------------------------------------------------------------
+
+    private static void shift(Map<?, ?> feed, PerformancePage.PerformanceItem item, ThemeData data, ThemeData.Words words) {
+        data.begin(ThemeData.SHIFT, 1);
+        VehicleReadings.Dial rpm = VehicleReadings.dial(feed, VehicleReadings.ENGINE_SPEED);
+        VehicleReadings.Dial speed = VehicleReadings.dial(feed, VehicleReadings.REAL_SPEED);
+        ThemeData.Cell cell = data.cell(0);
+        cell.value = rpm.valid ? rpm.value : Double.NaN;
+        cell.text = rpm.valid ? rpm.text : "--";
+        cell.unit = rpm.valid ? "rpm" : "";
+        cell.min = 0;
+        cell.max = VehicleReadings.RPM_MAX;
+        cell.minText = "0";
+        cell.maxText = Integer.toString(VehicleReadings.RPM_MAX / 1000);
+        data.speedText = speed.valid ? speed.text : "--";
+        data.speedUnit = speed.valid ? speed.unit : "";
+        data.redline = (double) VehicleReadings.RPM_REDLINE / VehicleReadings.RPM_MAX;
+        data.stage = item.shiftStage == ShiftCue.Stage.RED ? 2 : item.shiftStage == ShiftCue.Stage.YELLOW ? 1 : 0;
+        if (data.stage == 2) data.cue = words.text("theme.shift");
+    }
 }
