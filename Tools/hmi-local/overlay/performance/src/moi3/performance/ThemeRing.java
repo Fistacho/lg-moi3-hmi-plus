@@ -15,7 +15,7 @@ final class ThemeRing {
         scene.reset();
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
-            case ThemeData.ROWS2: case ThemeData.ROWS3:
+            case ThemeData.ROWS2: case ThemeData.ROWS3: case ThemeData.MONITOR:
                 rows(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;

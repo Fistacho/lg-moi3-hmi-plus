@@ -46,6 +46,9 @@ final class HmiMonitorPage {
 
     private HmiMonitorPage() { }
 
+    /** Latest sample of the shared sampler (read by the optional tile theme). */
+    static HmiMonitorReadings.Snapshot latestSnapshot() { return latest; }
+
     static synchronized void visible(boolean visible) {
         if (visible == (sampler != null)) return;
         if (!visible) {

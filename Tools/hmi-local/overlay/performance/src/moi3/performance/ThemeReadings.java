@@ -68,6 +68,7 @@ final class ThemeReadings {
             case ThemeData.CLOCK: clock(data, state, now); return true;
             case ThemeData.VU: vu(data, words); return true;
             case ThemeData.SPECTRUM: spectrum(data, words); return true;
+            case ThemeData.MONITOR: monitor(data, words); return true;
             default: return false;
         }
     }
@@ -357,5 +358,29 @@ final class ThemeReadings {
         for (int i = 0; i < ThemeData.BANDS_COUNT; i++)
             data.bands[i] = data.bandsValid ? Math.max(0, Math.min(1, (samples[i + 2] + 65) / 65)) : 0;
         data.footer = data.bandsValid ? "" : words.text("theme.noSignal");
+    }
+
+    private static void monitor(ThemeData data, ThemeData.Words words) {
+        data.begin(ThemeData.MONITOR, 4);
+        applyMonitor(data, HmiMonitorPage.latestSnapshot(), words);
+    }
+
+    static void applyMonitor(ThemeData data, HmiMonitorReadings.Snapshot snapshot, ThemeData.Words words) {
+        String[] keys = {"cpu", "memory", "storage", "heap"};
+        double[] values = {snapshot.cpu, snapshot.memory, snapshot.storage, snapshot.heap};
+        for (int i = 0; i < 4; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            cell.label = ThemeKit.up(words, "tile.monitor." + keys[i]);
+            cell.value = Double.isFinite(values[i]) ? values[i] : Double.NaN;
+            cell.text = Double.isFinite(values[i]) ? Long.toString(Math.round(values[i])) : "--";
+            cell.unit = Double.isFinite(values[i]) ? "%" : "";
+            cell.min = 0;
+            cell.max = 100;
+            if (Double.isFinite(values[i]) && values[i] >= 90) cell.color = ThemePalette.HOT;
+            else if (Double.isFinite(values[i]) && values[i] >= 75) cell.color = ThemePalette.WARN;
+            ThemeKit.normal(cell);
+        }
+        long s = snapshot.uptimeSeconds;
+        data.footer = s < 0 ? "" : words.text("tile.monitor.uptime") + "  " + String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     }
 }
