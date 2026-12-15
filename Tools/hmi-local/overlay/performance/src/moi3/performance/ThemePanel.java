@@ -10,6 +10,7 @@ import de.vw.mib.widgets.models.WidgetModel;
 import de.vw.mib.widgets.params.TextAreaParams;
 import de.vw.mib.widgets.ui.TextAreaUI;
 import java.util.List;
+import moi3.i18n.HmiLanguage;
 
 /**
  * Car adapter of one themed tile page: a canvas widget that draws the ThemeScene strips as GPU meshes and a pool of
@@ -129,9 +130,12 @@ final class ThemePanel {
         int w = itemWidth > 0 ? itemWidth : width, h = itemHeight > 0 ? itemHeight : ThemeFit.DESIGN_HEIGHT;
         if (ui.failed()) throw new IllegalStateException("canvas failed");
         // Nothing the scene depends on changed since the last build: keep what is on screen.
-        long signature = data.signature() * 31 + palette.accent;
-        signature = ((signature * 31 + (bars ? 1 : 0)) * 31 + w) * 31 + h;
-        signature = (signature * 31 + top) * 31 + display;
+        // The language revision is part of the signature: captions the builders resolve themselves (the "max" word, the g-meter
+        // axis names) are not in the data, and must change with a language change even when the readings do not.
+        long signature = ThemeData.mix(data.signature(), HmiLanguage.revision());
+        signature = ThemeData.mix(signature, palette.accent);
+        signature = ThemeData.mix(signature, (bars ? 1 : 0) + 2 * w + 0x10000L * h);
+        signature = ThemeData.mix(ThemeData.mix(signature, top), display);
         if (built && signature == lastSignature) return false;
         if (canvas.get_width() != w) canvas.set_width(w);
         if (canvas.get_height() != h) canvas.set_height(h);

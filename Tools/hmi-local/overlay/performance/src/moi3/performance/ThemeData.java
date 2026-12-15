@@ -41,23 +41,23 @@ final class ThemeData {
         }
 
         long signature() {
-            long h = label.hashCode();
-            h = h * 31 + text.hashCode();
-            h = h * 31 + unit.hashCode();
-            h = h * 31 + note.hashCode();
-            h = h * 31 + tag.hashCode();
-            h = h * 31 + minText.hashCode();
-            h = h * 31 + maxText.hashCode();
-            h = h * 31 + Double.hashCode(value);
-            h = h * 31 + Double.hashCode(min);
-            h = h * 31 + Double.hashCode(max);
-            h = h * 31 + Double.hashCode(peak);
-            h = h * 31 + Double.hashCode(mark);
-            h = h * 31 + Double.hashCode(idealLow);
-            h = h * 31 + Double.hashCode(idealHigh);
-            h = h * 31 + (signed ? 1 : 0) + (reversed ? 2 : 0) + (state ? 4 : 0);
-            h = h * 31 + color;
-            h = h * 31 + tagColor;
+            long h = mix(0x243F6A8885A308D3L, label);
+            h = mix(h, text);
+            h = mix(h, unit);
+            h = mix(h, note);
+            h = mix(h, tag);
+            h = mix(h, minText);
+            h = mix(h, maxText);
+            h = mix(h, value);
+            h = mix(h, min);
+            h = mix(h, max);
+            h = mix(h, peak);
+            h = mix(h, mark);
+            h = mix(h, idealLow);
+            h = mix(h, idealHigh);
+            h = mix(h, (signed ? 1 : 0) + (reversed ? 2 : 0) + (state ? 4 : 0));
+            h = mix(h, color);
+            h = mix(h, tagColor);
             return h;
         }
 
@@ -145,6 +145,29 @@ final class ThemeData {
         cue = "";
         available = true;
         peakLeft = peakRight = 0;
+    }
+
+    /**
+     * Folds one value into a 64-bit signature (multiply, xor-shift, multiply): every input bit reaches every output bit,
+     * so two different pages do not collide the way a plain x31 sum can.
+     */
+    static long mix(long h, long x) {
+        h ^= x * 0x9E3779B97F4A7C15L;
+        h ^= h >>> 29;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 32;
+        return h;
+    }
+
+    /** A 64-bit hash of the characters (FNV-1a), so two texts that share a 32-bit String hash still differ. */
+    static long mix(long h, String text) {
+        long t = 0xCBF29CE484222325L;
+        for (int i = 0, n = text.length(); i < n; i++) t = (t ^ text.charAt(i)) * 0x100000001B3L;
+        return mix(h, t ^ text.length());
+    }
+
+    static long mix(long h, double x) {
+        return mix(h, Double.doubleToLongBits(x));
     }
 
     static String fixed(double value, int decimals, String separator) {
