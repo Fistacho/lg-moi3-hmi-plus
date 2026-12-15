@@ -18,6 +18,9 @@ final class ThemeRing {
             case ThemeData.ROWS3:
                 rows(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
+            case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
+            case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
+            case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -132,5 +135,48 @@ final class ThemeRing {
             if (!c.note.isEmpty()) scene.text(c.note, x, cy + 50f, ThemeKit.fitSize(c.note, 26f, room), ThemeScene.LEFT, ThemePalette.DIM);
         }
         if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.DIM);
+    }
+
+    private static void gmeter(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float cx = width / 2f, cy = 256f, r = 118f;
+        float scale = r / 1.2f;
+        scene.arc(cx, cy, r - 3f, r + 3f, 0f, 360f, ThemePalette.TRACK);
+        scene.arc(cx, cy, r * 0.5f - 1.5f, r * 0.5f + 1.5f, 0f, 360f, ThemePalette.TRACK);
+        scene.rect(cx - 1f, cy - r, 2f, 2 * r, ThemePalette.TRACK);
+        scene.rect(cx - r, cy - 1f, 2 * r, 2f, ThemePalette.TRACK);
+        boolean has = Double.isFinite(data.lateral) && Double.isFinite(data.longitudinal);
+        if (has) {
+            float x = cx + (float) Math.max(-1.2, Math.min(1.2, data.lateral)) * scale;
+            float y = cy - (float) Math.max(-1.2, Math.min(1.2, data.longitudinal)) * scale;
+            scene.line(cx, cy, x, y, 4f, palette.mid);
+            scene.arc(x, y, 0f, 14f, 0f, 360f, palette.accent);
+            scene.arc(x, y, 0f, 6f, 0f, 360f, ThemePalette.TEXT);
+        }
+        scene.numberUnit(data.cell(0).text, data.cell(0).unit, cx, 448f, 72f, 28f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    private static void compass(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float cx = width / 2f;
+        boolean has = Double.isFinite(data.heading);
+        float turn = has ? (float) -data.heading : 0f;
+        scene.arc(cx, CY, RADIUS - 3f, RADIUS + 3f, 0f, 360f, ThemePalette.TRACK);
+        for (int i = 0; i < 72; i++) {
+            boolean big = i % 9 == 0, mid = i % 3 == 0;
+            scene.radial(cx, CY, turn + i * 5f, RADIUS - (big ? 26f : mid ? 18f : 12f), RADIUS - 4f, big ? 4f : 2f, big ? ThemePalette.TEXT : ThemePalette.FAINT);
+        }
+        // North: an accent triangle riding the ring, the fixed pointer at the top shows the heading.
+        double a = Math.toRadians(turn);
+        float s = (float) Math.sin(a), c = (float) -Math.cos(a), r0 = RADIUS + 12f, r1 = RADIUS + 34f;
+        scene.triangle(cx + r0 * s, CY + r0 * c, cx + r1 * s - 9f * c, CY + r1 * c + 9f * s, cx + r1 * s + 9f * c, CY + r1 * c - 9f * s, palette.accent);
+        scene.triangle(cx - 10f, CY - RADIUS - 30f, cx + 10f, CY - RADIUS - 30f, cx, CY - RADIUS - 12f, palette.light);
+        scene.numberUnit(data.headingText, has ? "\u00b0" : "", cx, CY + 22f, 88f, 36f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        if (has) scene.text(data.headingWord, cx, CY + 68f, 30f, ThemeScene.CENTER, palette.light);
+    }
+
+    private static void altitude(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell cell = data.cell(0);
+        float cx = width / 2f;
+        // Altitude has no scale, so there is nothing to draw but the figure and its unit (the same in Bars).
+        scene.numberUnit(cell.text, cell.unit, cx, CY + 32f, ThemeKit.fitSize(cell.text, 120f, 2 * RADIUS - 20f), 34f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
     }
 }

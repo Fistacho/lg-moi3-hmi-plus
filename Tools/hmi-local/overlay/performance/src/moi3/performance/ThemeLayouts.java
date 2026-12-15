@@ -13,10 +13,13 @@ final class ThemeLayouts {
     static int layoutOf(int kind) {
         switch (kind) {
             case 0: case 6: case 16: case 17: case 18: case PerformancePage.PICTURE_FRAME: case PerformancePage.SIGNAL_SCOPE:
-            case 8: case 10: case 12: case VehicleReadings.FUEL: case VehicleReadings.SHIFT_LIGHT: case PerformancePage.ANALOG_CLOCK: case PerformancePage.AUDIO_VU: case PerformancePage.AUDIO_SPECTRUM: case PerformancePage.HMI_MONITOR:
+            case VehicleReadings.FUEL: case VehicleReadings.SHIFT_LIGHT: case PerformancePage.ANALOG_CLOCK: case PerformancePage.AUDIO_VU: case PerformancePage.AUDIO_SPECTRUM: case PerformancePage.HMI_MONITOR:
                 return -1;
             case 2: return ThemeData.TYRES;
             case 3: case 4: case 5: return ThemeData.TEMPERATURE;
+            case 8: return ThemeData.GMETER;
+            case 10: return ThemeData.ALTITUDE;
+            case 12: return ThemeData.COMPASS;
             case PerformancePage.TEMPERATURE_SUMMARY: return ThemeData.ROWS3;
             default:
                 String gauge = ThemeRegistry.gauge(kind);

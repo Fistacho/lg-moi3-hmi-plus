@@ -19,6 +19,9 @@ final class ThemeBars {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
             case ThemeData.ROWS3: rows(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
+            case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
+            case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
+            case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -128,5 +131,67 @@ final class ThemeBars {
             ThemeKit.segments(scene, c, palette, x, baseline + 14f, cell, 16f, 14, 3f);
         }
         if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+    }
+
+    private static void gmeter(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float right = width - L, span = right - L, mid = L + span / 2f;
+        ThemeData.Cell total = data.cell(0);
+        boolean has = Double.isFinite(data.lateral) && Double.isFinite(data.longitudinal);
+        // The total is what matters at a glance; lateral and longitudinal are thin bars without numbers.
+        scene.numberUnit(total.text, total.unit, right, 250f, 120f, UNIT, ThemeScene.RIGHT, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        float height = 16f;
+        bar(scene, palette, ThemeKit.up(words, "instrument.lateral"), data.lateral, 316f, height, L, span, mid, true, data);
+        bar(scene, palette, ThemeKit.up(words, "instrument.longitudinalShort"), data.longitudinal, 392f, height, L, span, mid, false, data);
+    }
+
+    /** One thin g bar from the centre, to the side of the value; peaks as ticks for the lateral one. */
+    private static void bar(ThemeScene scene, ThemePalette palette, String caption, double value, float top, float height, float left, float span, float mid, boolean peaks, ThemeData data) {
+        boolean has = Double.isFinite(value);
+        scene.text(caption, left, top - 12f, 24f, ThemeScene.LEFT, ThemeKit.captionColor(has));
+        scene.rect(left, top, span, height, ThemePalette.TRACK);
+        if (has) {
+            float d = (float) Math.max(-1.2, Math.min(1.2, value)) / 1.2f * span / 2f;
+            scene.rect(Math.min(mid, mid + d), top, Math.abs(d), height, !peaks && d < 0f ? ThemePalette.WARN : palette.accent);
+        }
+        if (peaks && data.showMax) {
+            float l = (float) Math.min(1.2, data.peakLeft) / 1.2f * span / 2f, r = (float) Math.min(1.2, data.peakRight) / 1.2f * span / 2f;
+            if (l > 0.5f) scene.rect(mid - l - 1.5f, top - 6f, 3f, height + 12f, palette.light);
+            if (r > 0.5f) scene.rect(mid + r - 1.5f, top - 6f, 3f, height + 12f, palette.light);
+        }
+        scene.rect(mid - 1f, top - 8f, 2f, height + 16f, ThemePalette.DIM);
+    }
+
+    private static void compass(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float right = width - L, span = right - L, centre = width / 2f;
+        boolean has = Double.isFinite(data.heading);
+        double heading = has ? ((data.heading % 360) + 360) % 360 : 0;
+        scene.numberUnit(data.headingText, has ? "\u00b0" : "", right, 250f, 120f, 40f, ThemeScene.RIGHT, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        if (has) ThemeKit.tag(scene, data.headingWord, L, 200f, 30f, palette.light, ThemeScene.LEFT);
+        // A tape of 90 degrees around the heading with the cardinal marks passing under a fixed pointer.
+        float top = 290f, height = 64f, perDegree = span / 90f;
+        scene.rect(L, top, span, height, ThemePalette.TRACK);
+        if (has) {
+            for (int d = (int) Math.floor((heading - 45) / 5) * 5; d <= heading + 45; d += 5) {
+                float x = centre + (float) (d - heading) * perDegree;
+                if (x < L + 2 || x > right - 2) continue;
+                int wrapped = ((d % 360) + 360) % 360;
+                boolean cardinal = wrapped % 45 == 0;
+                scene.rect(x - 1f, top + (cardinal ? 8f : wrapped % 15 == 0 ? 20f : 34f), 2f, height - (cardinal ? 16f : wrapped % 15 == 0 ? 28f : 42f), cardinal ? ThemePalette.TEXT : ThemePalette.FAINT);
+                if (cardinal && wrapped % 90 == 0) scene.text(cardinalLetter(wrapped), x, top + height + 36f, 26f, ThemeScene.CENTER, wrapped == 0 ? palette.light : ThemePalette.DIM);
+            }
+        }
+        scene.triangle(centre - 9f, top - 14f, centre + 9f, top - 14f, centre, top - 1f, palette.accent);
+        scene.rect(centre - 2f, top, 4f, height, palette.accent);
+    }
+
+    static String cardinalLetter(int degrees) {
+        return degrees == 0 ? "N" : degrees == 90 ? "E" : degrees == 180 ? "S" : "W";
+    }
+
+    private static void altitude(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell cell = data.cell(0);
+        float right = width - L;
+        // Altitude has no scale, so there is only the figure and its unit (the same as in Ring).
+        scene.numberUnit(cell.text, cell.unit, right, 300f, figure(cell, 132f, right - L), 34f, ThemeScene.RIGHT, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
     }
 }

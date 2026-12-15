@@ -13,6 +13,7 @@ final class ThemeReadings {
     static final double[][] TEMP_IDEAL = {{90, 110}, {85, 105}, {75, 100}};
     private static final String[] TEMP_NAMES = {"instrument.oil", "instrument.coolant", "instrument.gearboxShort"};
     private static final String[] TEMP_SIGNALS = {"oil", "coolant", "gearbox"};
+    private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     private ThemeReadings() {
     }
@@ -59,6 +60,9 @@ final class ThemeReadings {
             case ThemeData.TEMPERATURE: temperature(kind, data, words, palette); return true;
             case ThemeData.ROWS3: temperatures(data, words, palette); return true;
             case ThemeData.TYRES: tyres(data, words); return true;
+            case ThemeData.GMETER: gmeter(feed, data, state, now); return true;
+            case ThemeData.COMPASS: compass(feed, data); return true;
+            case ThemeData.ALTITUDE: altitude(feed, data); return true;
             default: return false;
         }
     }
@@ -200,6 +204,52 @@ final class ThemeReadings {
     }
 
     // ---- g-meter, compass, altitude ----------------------------------------------------------------------------
+
+    private static void gmeter(Map<?, ?> feed, ThemeData data, State state, long now) {
+        data.begin(ThemeData.GMETER, 1);
+        DialTileReadings reading = DialTileReadings.read(feed, 8);
+        ThemeData.Cell cell = data.cell(0);
+        cell.text = reading.valid ? reading.text : "--";
+        cell.unit = reading.valid ? "g" : "";
+        cell.value = reading.valid ? reading.value : Double.NaN;
+        if (reading.valid) {
+            // The standard dial turns its pointer by the angle, positive to the right, 0 at the top (acceleration).
+            double a = Math.toRadians(reading.angle);
+            data.lateral = reading.value * Math.sin(a);
+            data.longitudinal = reading.value * Math.cos(a);
+            data.lateralText = ThemeData.fixed(data.lateral, 2, ".");
+            data.longitudinalText = ThemeData.fixed(data.longitudinal, 2, ".");
+            if (-data.lateral >= state.peakLeft || now - state.peakLeftAt > 2000) {
+                state.peakLeft = Math.max(0, -data.lateral);
+                state.peakLeftAt = now;
+            }
+            if (data.lateral >= state.peakRight || now - state.peakRightAt > 2000) {
+                state.peakRight = Math.max(0, data.lateral);
+                state.peakRightAt = now;
+            }
+        }
+        data.peakLeft = state.peakLeft;
+        data.peakRight = state.peakRight;
+    }
+
+    private static void compass(Map<?, ?> feed, ThemeData data) {
+        data.begin(ThemeData.COMPASS, 1);
+        DialTileReadings reading = DialTileReadings.read(feed, 12);
+        if (!reading.valid) return;
+        double heading = ((reading.value % 360) + 360) % 360;
+        data.heading = heading;
+        data.headingText = reading.text;
+        data.headingWord = COMPASS_WORDS[(int) Math.floor((heading + 22.5) / 45) % 8];
+    }
+
+    private static void altitude(Map<?, ?> feed, ThemeData data) {
+        data.begin(ThemeData.ALTITUDE, 1);
+        DialTileReadings reading = DialTileReadings.read(feed, 10);
+        ThemeData.Cell cell = data.cell(0);
+        cell.value = reading.valid ? reading.value : Double.NaN;
+        cell.text = reading.valid ? reading.text : "--";
+        cell.unit = reading.valid ? reading.unit : "";
+    }
 
     // ---- shift light, clock, audio, monitor --------------------------------------------------------------------
 }
