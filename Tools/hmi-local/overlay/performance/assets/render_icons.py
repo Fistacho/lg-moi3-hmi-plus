@@ -85,6 +85,11 @@ def render_instrument(background, kind):
                   fill=ink, width=12, joint='curve')
         draw.line((252, 270, 252, 303), fill=ink, width=12)
         draw.line((211, 303, 293, 303), fill=ink, width=12)
+    elif kind == 'launchtimer':
+        # Speedometer: open arc, needle swung to the right and the hub.
+        draw.arc((150, 140, 354, 344), 135, 405, fill=ink, width=12)
+        draw.line((252, 242, 311, 190), fill=ink, width=13, joint='curve')
+        draw.ellipse((232, 222, 272, 262), fill=ink)
     else:
         draw.line(((160, 153), (160, 296), (346, 296)), fill=ink, width=11, joint='curve')
         draw.line(((181, 226), (209, 226), (234, 177), (263, 249), (284, 199), (343, 199)),
@@ -115,7 +120,8 @@ if __name__ == '__main__':
     parser.add_argument('--instruments-only', action='store_true')
     args = parser.parse_args()
     if args.instruments_only:
-        for kind, badge in (('pictureframe', 'electrical'), ('hmimonitor', 'car'), ('signalscope', 'electrical')):
+        for kind, badge in (('pictureframe', 'electrical'), ('hmimonitor', 'car'), ('signalscope', 'electrical'),
+                            ('launchtimer', 'electrical')):
             path = HERE/(kind+'.png')
             render_instrument((HERE/'picker-source'/(badge+'-background.png')).read_bytes(), kind).save(path, optimize=True)
             print(path)

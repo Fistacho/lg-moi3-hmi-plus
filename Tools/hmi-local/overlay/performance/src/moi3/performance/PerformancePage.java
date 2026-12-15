@@ -82,6 +82,7 @@ final class PerformancePage {
     private static final String[] TEMPERATURE_SIGNALS={"gearbox","oil","coolant"};
     private static final List<String> MEASURED_TYRES=Arrays.asList("fl","fr","rl","rr");
     private static final String[] TEMPERATURE_ROW_LABELS={"tile.temperature.gearbox","tile.temperature.oil","tile.temperature.coolant"};
+    private static final String[] ENGINE_STATE_LABELS={"tile.temperature.engineCold","tile.temperature.engineWarming","tile.temperature.engineReady"};
     private static final String[] FUEL_ROW_LABELS={"tile.fuel","tile.battery"};
     static String title(int kind) { return TilePageVisibility.pageTitle(kind); }
 
@@ -178,6 +179,7 @@ final class PerformancePage {
         if(kind==11)return Arrays.asList("steeringWheelAngle");
         if(kind==12)return Arrays.asList("heading");
         if(kind==SIGNAL_SCOPE)return SignalScopePage.demand(TileThemeSettings.scopeSignal(true),TileThemeSettings.scopeSignal(false));
+        if(LaunchTimer.page(kind))return Arrays.asList("dsi.vehicleSpeed","gear.reverse");
         if(kind==ANALOG_CLOCK||visualizer(kind)||instrumentPage(kind))return Collections.emptyList();
         if(kind==VehicleReadings.ENGINE_SPEED)return Collections.singletonList("rpm");
         if(kind==VehicleReadings.SHIFT_LIGHT)return Arrays.asList("rpm","dsi.vehicleSpeed");
@@ -186,7 +188,7 @@ final class PerformancePage {
     }
 
     static boolean readingReady(int kind,PerformanceValues values,Map<?,?> feed){
-        if(visualizer(kind)||instrumentPage(kind))return true;
+        if(visualizer(kind)||instrumentPage(kind)||LaunchTimer.page(kind))return true;
         if(kind==2){
             for(int i=0;i<MEASURED_TYRES.size();i++)if(!"--".equals(values.tyre(i)))return true;
             return false;
@@ -213,7 +215,7 @@ final class PerformancePage {
     static boolean fastKind(int kind) {
         return kind==1||kind==7||kind==8||kind==9||kind==11||kind==15||kind==20||kind==21||kind==22||kind==25||kind==26||
             kind==VehicleReadings.GEAR||kind==VehicleReadings.REAL_SPEED||kind==VehicleReadings.CAR_TORQUE||
-            kind==VehicleReadings.ENGINE_SPEED||kind==VehicleReadings.SHIFT_LIGHT||kind==ANALOG_CLOCK||visualizer(kind)||kind==SIGNAL_SCOPE;
+            kind==VehicleReadings.ENGINE_SPEED||kind==VehicleReadings.SHIFT_LIGHT||kind==ANALOG_CLOCK||visualizer(kind)||kind==SIGNAL_SCOPE||LaunchTimer.page(kind);
     }
 
     /** Event-thread callback at ~10 Hz for visible pages, updating values, text and needles. */
@@ -551,6 +553,43 @@ final class PerformancePage {
                     if(i==1)performanceItem.showLevelRow(i,false);
                 }
             }
+            if(!fuel){
+                performanceItem.engineStatus=text("Engine_Status","",left+14,performanceItem.engineStatusY(textTop),width-28,44,factoryTextStyles.unit);
+                performanceItem.engineColor=performanceItem.engineStatus.get_colorForeground();
+                arrayList.add(performanceItem.engineStatus);
+            }
+        } else if(LaunchTimer.page(n)){
+            // Launch timer: time, status, one level bar between the segment speeds and the session best, in the rows of the overview pages.
+            LaunchTimer timer=LaunchTimer.forPage(n);
+            int[] bounds=ShiftLightLayout.bar(n2,staticImageModel.get_width(),dialShift,displayPosition);
+            // The best row sits lower than the overview rows: 6 px less width keep its value clear of the slanted right edge.
+            int left=bounds[0],width=bounds[1]-6;
+            performanceItem.launchTime=text("Launch_Time","--",left+14,textTop,width-28,130,factoryTextStyles.value);
+            sizeText(performanceItem.launchTime,96);
+            performanceItem.launchTime.set_alignmentVertical(1);
+            performanceItem.launchTime.set_baselineOffset(0);
+            performanceItem.launchStatus=text("Launch_Status","",left+14,textTop,width-28,44,factoryTextStyles.unit);
+            performanceItem.launchStatusColor=performanceItem.launchStatus.get_colorForeground();
+            performanceItem.launchTrack=ClusterPixelControl.image("Launch_Track",new Image(),Color.WHITE,left,textTop,width,20);
+            performanceItem.launchTrack.setUI(new ShiftLightUI(width,20,false));
+            performanceItem.launchStart=text("Launch_Start",Integer.toString((int)timer.from),left+14,textTop,140,44,factoryTextStyles.unit);
+            performanceItem.launchEnd=text("Launch_End",Integer.toString((int)timer.target),left+width-154,textTop,140,44,factoryTextStyles.unit);
+            performanceItem.launchEnd.set_alignmentHorizontal(2);
+            // The divider is the same bar widget as the level bar, 2 px high and never filled.
+            performanceItem.launchRule=ClusterPixelControl.image("Launch_Rule",new Image(),Color.WHITE,left,textTop,width,2);
+            performanceItem.launchRule.setUI(new ShiftLightUI(width,2,false));
+            performanceItem.launchBestLabel=text("Launch_Best_Label",TileText.text("tile.launch.best"),left+14,textTop,width-168,44,factoryTextStyles.value);
+            performanceItem.launchBest=text("Launch_Best","--",left+width-154,textTop,140,44,factoryTextStyles.value);
+            performanceItem.launchBest.set_alignmentHorizontal(2);
+            performanceItem.placeLaunch(textTop);
+            arrayList.add(performanceItem.launchTime);
+            arrayList.add(performanceItem.launchStatus);
+            arrayList.add(performanceItem.launchTrack);
+            arrayList.add(performanceItem.launchStart);
+            arrayList.add(performanceItem.launchEnd);
+            arrayList.add(performanceItem.launchRule);
+            arrayList.add(performanceItem.launchBestLabel);
+            arrayList.add(performanceItem.launchBest);
         } else if (n >= 16) {
             // Text pages: label/value rows, no dial. Unavailable rows show --.
             int rows=4;performanceItem.rowLabels=new TextArea[rows];performanceItem.rowValues=new TextArea[rows];
@@ -715,7 +754,7 @@ final class PerformancePage {
 
         void updateStartup(long now){
             if(startup.state()==TileStartup.State.READY)return;
-            if(dial!=null||kind==ANALOG_CLOCK||instrumentPage(kind)){
+            if(dial!=null||kind==ANALOG_CLOCK||instrumentPage(kind)||LaunchTimer.page(kind)){
                 // The dial face can render before its reading is available.
                 startup.observe(true,false,now);
                 return;
@@ -815,6 +854,12 @@ final class PerformancePage {
         TextArea tyreSharedUnit;
         TextArea[] rowLabels,rowValues;
         TextArea[] levelLabels,levelValues,levelAmounts;StaticImage[] levelTracks;
+        /** Launch pages: run time, status line, bar numbers and the best row. */
+        TextArea launchTime,launchStatus,launchStart,launchEnd,launchBestLabel,launchBest;
+        StaticImage launchTrack,launchRule;Color launchStatusColor;
+        private String launchNoteKey,launchNote="";private long launchNoteLanguage=-1;
+        /** Engine readiness line below the temperature rows. */
+        TextArea engineStatus;Color engineColor;
         TextArea[] scaleLabels;
         /** The five scale numbers of a scalar dial, placed on the theme's label radius. */
         TextArea[] dialLabels;
@@ -860,6 +905,8 @@ final class PerformancePage {
                 levelTracks[i].set_y(y+levelTrackOffset());
                 if(levelAmounts!=null)levelAmounts[i].set_y(y+92);
             }
+            if(engineStatus!=null)engineStatus.set_y(engineStatusY(top));
+            if(launchTime!=null)placeLaunch(top);
             if (tyreCar != null) {
                 int carTop = (get_height() - TYRE_CAR_HEIGHT) / 2 - TYRE_CAR_PADDING_OFFSET;
                 tyreCar.set_y(carTop);
@@ -990,6 +1037,7 @@ final class PerformancePage {
 
         private int levelPitch(){return kind==TEMPERATURE_SUMMARY?112:140;}
         private int levelTrackOffset(){return kind==TEMPERATURE_SUMMARY?38:42;}
+        private int engineStatusY(int top){return top+3*levelPitch()-24;}
 
         private void showLevelRow(int row,boolean visible){
             levelLabels[row].set_visible(visible);
@@ -1003,6 +1051,59 @@ final class PerformancePage {
             if(((ShiftLightUI)track.getUI()).updateLevel(fraction,accent))track.repaint();
         }
 
+        /** The status line of a launch page, rebuilt only when its key or the language changes. Only the "below" line is a message format. */
+        private String launchNote(LaunchTimer timer){
+            String noteKey=timer.noteKey();
+            long language=HmiLanguage.revision();
+            if(language!=launchNoteLanguage||!java.util.Objects.equals(noteKey,launchNoteKey)){
+                launchNoteLanguage=language;launchNoteKey=noteKey;
+                String text;
+                if(noteKey==null)text="";
+                else if(!"tile.launch.below".equals(noteKey))text=TileText.text(noteKey);
+                else try{text=TileText.format(noteKey,timer.noteArgument());}catch(IllegalArgumentException malformed){text=TileText.text(noteKey);}
+                launchNote=text;
+            }
+            return launchNote;
+        }
+
+        /** Launch pages: the run time, the state, a bar that fills with the speed between the segment ends and the session best. */
+        private void updateLaunch(){
+            Map<?,?> feed=LiveTileSource.dialFeed;
+            long now=System.nanoTime()/1000000;
+            double speed=VehicleReadings.speedKmh(feed);
+            // At the 1 Hz fallback refresh the start and finish cannot be timed honestly, so the page shows no data.
+            boolean valid=Double.isFinite(speed)&&!FastRefresh.disabled();
+            LaunchTimer timer=LaunchTimer.forPage(kind);
+            timer.update(now,valid,valid?speed:0,valid?VehicleReadings.speedSampleMs(feed,now):now,VehicleReadings.reverseGear(feed),
+                FastRefresh.disabled()?LaunchTimer.SLOW_GAP_MS:LaunchTimer.GAP_MS);
+            int tenths=timer.tenths(),best=timer.bestTenths(),accent=ShiftLightTheme.accentColor();
+            double progress=timer.progress();
+            boolean record=timer.record();
+            String time=tenths<0?"--":LaunchTimer.format(tenths)+" s",bestText=best<0?"--":LaunchTimer.format(best)+" s";
+            String note=launchNote(timer);
+            String key=time+"|"+note+"|"+bestText+"|"+ShiftLightUI.filledFraction(progress)+"|"+record+"|"+accent;
+            if(key.equals(lastText))return;
+            lastText=key;
+            launchTime.set_text(time);
+            launchStatus.set_text(note);
+            Color color=record?new Color(accent):launchStatusColor;
+            if(color!=null)launchStatus.set_colorForeground(color);
+            launchBest.set_text(bestText);
+            ((ShiftLightUI)launchTrack.getUI()).updateLevel(progress,accent);
+            launchTrack.repaint();
+            repaint();
+        }
+
+        /** Rows of a launch page below the title, as offsets from the first text row: time, status, bar, bar numbers, rule, best. */
+        void placeLaunch(int top){
+            launchTime.set_y(top-74);
+            launchStatus.set_y(top+88);
+            launchTrack.set_y(top+112);
+            launchStart.set_y(top+163);launchEnd.set_y(top+163);
+            launchRule.set_y(top+198);
+            launchBestLabel.set_y(top+245);launchBest.set_y(top+245);
+        }
+
         /** Energy/yaw dials (13-15) and text pages (16-18) from VehicleReadings; invalid parks the needle and shows --. */
         void updateVehicle() {
             if(kind==TEMPERATURE_SUMMARY){
@@ -1014,6 +1115,12 @@ final class PerformancePage {
                     updateLevel(i,"--".equals(reading)?reading:reading+" "+unit,
                         PerformanceValues.temperatureFraction(reading,values.temperatureRange(signal)),accent);
                 }
+                int engine=PerformanceValues.engineState(values.temperature(TEMPERATURE_SIGNALS[1]),unit);
+                String line=engine<0?"":TileText.text(ENGINE_STATE_LABELS[engine]);
+                if(!line.equals(engineStatus.get_text()))engineStatus.set_text(line);
+                // Only "Engine ready" takes the theme accent, the other states keep the text colour.
+                Color lineColor=engine==2?new Color(accent):engineColor;
+                if(lineColor!=null&&!lineColor.equals(engineStatus.get_colorForeground()))engineStatus.set_colorForeground(lineColor);
                 return;
             }
             if(kind==VehicleReadings.FUEL){
@@ -1032,6 +1139,7 @@ final class PerformancePage {
                 }
                 repaint();return;
             }
+            if(LaunchTimer.page(kind)){updateLaunch();return;}
             if(ThemeRegistry.gauge(kind)==null){
                 VehicleReadings.Text text=VehicleReadings.text(LiveTileSource.dialFeed,kind,(key,english)->HmiLanguage.text(TileText.MODULE,key,english));
                 StringBuilder key=new StringBuilder();for(String[] row:text.rows)key.append(row[0]).append('=').append(row[1]).append('|');
@@ -1075,6 +1183,7 @@ final class PerformancePage {
                     String[] keys=kind==TEMPERATURE_SUMMARY?TEMPERATURE_ROW_LABELS:FUEL_ROW_LABELS;
                     for(int i=0;i<keys.length;i++)levelLabels[i].set_text(TileText.text(keys[i]));
                 }
+                if(launchBestLabel!=null)launchBestLabel.set_text(TileText.text("tile.launch.best"));
                 if(tyreLabels!=null)for(int i=0;i<tyreLabels.length;i++)tyreLabels[i].set_text(tyrePosition(i));
                 if(labels!=null){
                     labels[0].set_text(TileText.text("tile.powerMeter"));

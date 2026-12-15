@@ -44,6 +44,7 @@ public final class PerformanceExtension {
             addInstalled(installed,"PictureFrame","PictureFrame");
             addInstalled(installed,"HmiMonitor","HmiMonitor");
             addInstalled(installed,"SignalScope","SignalScope");
+            addInstalled(installed,"LaunchTimer","LaunchTimer");
         }
         return installed;
     }

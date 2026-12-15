@@ -34,9 +34,11 @@ final class TileThemeSettings {
     private static int scopeWindow=1;
     private static boolean fixedPhoto;
     private static String photoId="";
+    /** Pages added after the first release that start hidden: the extra launch timer segments. */
+    private static final long LATER_HIDDEN_PAGES=(1L<<LaunchTimer.PAGE_0_60)|(1L<<LaunchTimer.PAGE_80_120);
     private static final long DEFAULT_HIDDEN_PAGES=(1L<<9)|(1L<<VehicleReadings.RSI_REL_BOOST)
-        |(1L<<VehicleReadings.RSI_ABS_BOOST)|(1L<<VehicleReadings.CAR_TORQUE);
-    private static long revision, hiddenPages;
+        |(1L<<VehicleReadings.RSI_ABS_BOOST)|(1L<<VehicleReadings.CAR_TORQUE)|LATER_HIDDEN_PAGES;
+    private static long revision, hiddenPages, defaultedPages=LATER_HIDDEN_PAGES;
     private static boolean loaded;
     private TileThemeSettings(){}
 
@@ -109,7 +111,7 @@ final class TileThemeSettings {
         catch(IOException failure){System.err.println("[TILE THEME] Reset failed: "+failure);return false;}
         dialId=DEFAULT_THEME;dialFace=DialFace.BLANK;background=1;
         showValues=true;showMinMax=true;hideTitles=false;customNeedle=false;
-        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;hiddenPages=DEFAULT_HIDDEN_PAGES;
+        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
         scopeFirst=SignalScopePage.DEFAULT_FIRST;scopeSecond=SignalScopePage.DEFAULT_SECOND;scopeWindow=1;
         fixedPhoto=false;photoId="";loaded=true;revision++;
         return true;
@@ -129,6 +131,12 @@ final class TileThemeSettings {
         if(existing)try(InputStream in=Files.newInputStream(path)){p.load(in);}catch(IOException error){System.err.println("[TILE THEME] Read failed: "+error);}
         try{hiddenPages=Long.parseLong(p.getProperty("hiddenPages",existing?"0":Long.toString(DEFAULT_HIDDEN_PAGES)));}
         catch(NumberFormatException invalid){hiddenPages=0;}
+        // Saved settings predate these pages: hide each of them once, then the user's choice stands.
+        long applied=0;
+        try{applied=Long.parseLong(p.getProperty("defaultedPages","0"));}catch(NumberFormatException invalid){applied=0;}
+        defaultedPages=applied|LATER_HIDDEN_PAGES;
+        boolean defaulted=existing&&(LATER_HIDDEN_PAGES&~applied)!=0;
+        if(defaulted)hiddenPages|=LATER_HIDDEN_PAGES&~applied;
         String id=p.getProperty("dialThemeId"),legacy=p.getProperty("dialTheme"),mapped;boolean migrate=false;
         if(id!=null){
             mapped=known(id);
@@ -156,7 +164,7 @@ final class TileThemeSettings {
         photoId=p.getProperty("picture.photo","");
         customNeedle=needle>0;
         if(needle==0){needle=DEFAULT_NEEDLE;if("0".equals(p.getProperty("needleColor")))migrate=true;}
-        if(migrate){write();System.err.println("[TILE THEME] Migrated dial theme to "+dialId);}
+        if(migrate||defaulted){write();System.err.println(migrate?"[TILE THEME] Migrated dial theme to "+dialId:"[TILE THEME] Added default page visibility");}
     }
     /** Maps current and legacy theme names onto current ids; null when the name is not a known legacy name. */
     private static String known(String name){
@@ -175,7 +183,7 @@ final class TileThemeSettings {
         p.setProperty("dialFace",dialFace.id);
         p.setProperty("showGaugeMinMax",String.valueOf(showMinMax));
         p.setProperty("hideTileTitles",Boolean.toString(hideTitles));
-        p.setProperty("hiddenPages",Long.toString(hiddenPages));
+        p.setProperty("hiddenPages",Long.toString(hiddenPages));p.setProperty("defaultedPages",Long.toString(defaultedPages));
         p.setProperty("scope.first",scopeFirst);p.setProperty("scope.second",scopeSecond);
         p.setProperty("scope.seconds",Integer.toString(SCOPE_WINDOWS[scopeWindow]));
         p.setProperty("picture.fixed",Boolean.toString(fixedPhoto));p.setProperty("picture.photo",photoId);

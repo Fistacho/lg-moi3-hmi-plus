@@ -25,6 +25,7 @@ final class VehicleReadings {
     static final int RPM_MAX=8000,RPM_REDLINE=6500;
     static final int SHORT_CONSUMPTION_PRIMARY=37,SHORT_CONSUMPTION_SECONDARY=38;
     static final int LONG_CONSUMPTION_PRIMARY=39,LONG_CONSUMPTION_SECONDARY=40;
+    static final int INSTANT_CONSUMPTION=48;
     static final String TORQUE_NM="drive.torque", NORMALIZED_TORQUE="drive.torque.normalized",
                         SAMPLED_TORQUE="drive.torque.sampled";
     private static final String[] NORMALIZED_TORQUE_SOURCES={NORMALIZED_TORQUE,SAMPLED_TORQUE};
@@ -125,6 +126,7 @@ final class VehicleReadings {
             case SHORT_CONSUMPTION_SECONDARY:return "consumption.short.secondary";
             case LONG_CONSUMPTION_PRIMARY:return "consumption.long.primary";
             case LONG_CONSUMPTION_SECONDARY:return "consumption.long.secondary";
+            case INSTANT_CONSUMPTION:return "consumption.current";
             default:throw new IllegalArgumentException("Consumption dial kind "+kind);
         }
     }
@@ -169,13 +171,30 @@ final class VehicleReadings {
         ConsumptionUnit unit;
         try{unit=ConsumptionUnit.valueOf(rawUnit);}
         catch(IllegalArgumentException unknown){
-            ConsumptionUnit fallback=kind==SHORT_CONSUMPTION_PRIMARY||kind==LONG_CONSUMPTION_PRIMARY?
+            ConsumptionUnit fallback=kind==SHORT_CONSUMPTION_PRIMARY||kind==LONG_CONSUMPTION_PRIMARY||kind==INSTANT_CONSUMPTION?
                 ConsumptionUnit.l_per_100km:ConsumptionUnit.kWh_per_100km;
             return none(fallback.label,fallback.min,fallback.max);
         }
         Double value=freshNumber(feed,id,rawUnit);
         return value==null||value<0&&unit.min>=0?none(unit.label,unit.min,unit.max):
             dial(value,unit.label,unit.min,unit.max,unit.decimals);
+    }
+
+    /** True vehicle speed in km/h, NaN unless the signal is fresh and in a known unit. */
+    static double speedKmh(Map<?,?> feed){
+        String unit=field(feed,"dsi.vehicleSpeed.unit");
+        boolean mph=unit.equals("mph");
+        if(!mph&&!unit.equals("km/h"))return Double.NaN;
+        Double speed=freshNumber(feed,"dsi.vehicleSpeed",unit);
+        return speed!=null&&speed>=0?(mph?speed*1.609344:speed):Double.NaN;
+    }
+    /** Arrival time of the latest speed sample on the clock of {@code now}. */
+    static long speedSampleMs(Map<?,?> feed,long now){
+        long sample=received(feed,"dsi.vehicleSpeed");
+        return sample>=0&&sample<=now+50?sample:now;
+    }
+    static boolean reverseGear(Map<?,?> feed){
+        return "VALID".equals(field(feed,"gear.reverse.state"))&&"active".equals(usable(feed,"gear.reverse"));
     }
 
     static boolean drivingDial(int kind){return kind>=RSI_REL_BOOST&&kind<=RSI_ABS_BOOST||kind==REAL_SPEED;}
@@ -273,7 +292,8 @@ final class VehicleReadings {
             case SHORT_CONSUMPTION_PRIMARY:
             case SHORT_CONSUMPTION_SECONDARY:
             case LONG_CONSUMPTION_PRIMARY:
-            case LONG_CONSUMPTION_SECONDARY:return consumption(feed,kind);
+            case LONG_CONSUMPTION_SECONDARY:
+            case INSTANT_CONSUMPTION:return consumption(feed,kind);
             default:throw new IllegalArgumentException("Dial kind "+kind);
         }
     }
@@ -296,7 +316,8 @@ final class VehicleReadings {
             case SHORT_CONSUMPTION_PRIMARY:
             case SHORT_CONSUMPTION_SECONDARY:
             case LONG_CONSUMPTION_PRIMARY:
-            case LONG_CONSUMPTION_SECONDARY:return Collections.singletonList(consumptionSignal(kind));
+            case LONG_CONSUMPTION_SECONDARY:
+            case INSTANT_CONSUMPTION:return Collections.singletonList(consumptionSignal(kind));
             case FUEL:return Arrays.asList("fuel","soc","fuel.remaining","battery.remainingEnergy");
             case STATUS:return Arrays.asList("lights","doors","climate");
             case GEAR:return Arrays.asList("gear.current","gear.recommended","gear.mode","gear.reverse");

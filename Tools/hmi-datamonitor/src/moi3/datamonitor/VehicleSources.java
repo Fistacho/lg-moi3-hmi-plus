@@ -18,6 +18,7 @@ final class VehicleSources {
     static final Class<?> OBSERVED_LISTENER=DSICarVehicleStatesListener.class;
     final SignalBook book;
     private final DrivingDynamics dynamics;
+    private final CurrentConsumptionSource currentConsumption;
     private volatile Set<String> wanted=Collections.emptySet();
     private DSIProxy proxy;private DSIProxyInterceptor interceptor;
     private CarOffroadAPI offroad;private CarTires tires;
@@ -43,9 +44,11 @@ final class VehicleSources {
             tyreStatus(ids[3],valid&&value!=null&&value.isRearRightSet(),value==null?null:value.getRearRight());
         }
     };
-    VehicleSources(SignalBook book){this.book=book;this.dynamics=new DrivingDynamics(book);}
+    VehicleSources(SignalBook book){this.book=book;this.dynamics=new DrivingDynamics(book);this.currentConsumption=new CurrentConsumptionSource(book);}
     static long now(){return System.nanoTime()/1000000;}
     void reconcile(Set<String> next) {
+        try{currentConsumption.reconcile(TileFeed.demand().contains(CurrentConsumptionSource.ID));}
+        catch(RuntimeException error){failure("current consumption",error);}
         Set<String> previous=wanted;
         if(!previous.equals(next)) {
             dynamics.demand(next);
