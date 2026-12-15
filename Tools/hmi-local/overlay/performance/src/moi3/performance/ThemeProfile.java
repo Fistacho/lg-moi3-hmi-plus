@@ -7,12 +7,22 @@ package moi3.performance;
 final class ThemeProfile {
     private static final float[] RING_L0 = {195.0f, 156.0f, 135.0f, 119.0f, 107.0f, 119.0f, 135.0f, 142.0f, 142.0f};
     private static final float[] RING_R0 = {195.0f, 156.0f, 135.0f, 119.0f, 107.0f, 119.0f, 135.0f, 140.0f, 140.0f};
+    private static final float[] RING_L1 = {214.0f, 160.0f, 133.0f, 130.0f, 129.0f, 130.0f, 142.0f, 163.0f, 163.0f};
+    private static final float[] RING_R1 = {194.0f, 151.0f, 129.0f, 126.0f, 129.0f, 127.0f, 142.0f, 156.0f, 156.0f};
+    private static final float[] RING_L3 = {Float.NaN, 73.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 55.0f, Float.NaN};
+    private static final float[] RING_R3 = {Float.NaN, 72.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 67.0f, Float.NaN};
     private static final float[] BARS_L0 = {12.0f, 17.0f, 25.0f, 34.0f, 36.0f, 35.0f, 31.0f, 36.0f, Float.NaN};
     private static final float[] BARS_R0 = {36.0f, 34.0f, 34.0f, 30.0f, 36.0f, 30.0f, 34.0f, 34.0f, Float.NaN};
+    private static final float[] BARS_L1 = {30.0f, 32.0f, 148.0f, 36.0f, 36.0f, 36.0f, 31.0f, 34.0f, Float.NaN};
+    private static final float[] BARS_R1 = {76.0f, 76.0f, 36.0f, 34.0f, 36.0f, 36.0f, 36.0f, 34.0f, Float.NaN};
+    private static final float[] BARS_L3 = {31.0f, 35.0f, 31.0f, 31.0f, 35.0f, 31.0f, 31.0f, 35.0f, 31.0f};
+    private static final float[] BARS_R3 = {36.0f, 34.0f, 70.0f, 36.0f, 34.0f, 70.0f, 36.0f, 34.0f, 421.0f};
 
     static float[] left(boolean bars, int layout) {
         switch (layout) {
             case 0: return bars ? BARS_L0 : RING_L0;
+            case 1: return bars ? BARS_L1 : RING_L1;
+            case 3: return bars ? BARS_L3 : RING_L3;
             default: return NONE;
         }
     }
@@ -20,6 +30,8 @@ final class ThemeProfile {
     static float[] right(boolean bars, int layout) {
         switch (layout) {
             case 0: return bars ? BARS_R0 : RING_R0;
+            case 1: return bars ? BARS_R1 : RING_R1;
+            case 3: return bars ? BARS_R3 : RING_R3;
             default: return NONE;
         }
     }

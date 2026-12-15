@@ -9,6 +9,10 @@ import java.util.Map;
  */
 final class ThemeReadings {
     /** Temperature axes and ideal bands in degrees C: engine oil, coolant, gearbox oil. */
+    static final double[][] TEMP_AXIS = {{20, 140}, {20, 130}, {20, 130}};
+    static final double[][] TEMP_IDEAL = {{90, 110}, {85, 105}, {75, 100}};
+    private static final String[] TEMP_NAMES = {"instrument.oil", "instrument.coolant", "instrument.gearboxShort"};
+    private static final String[] TEMP_SIGNALS = {"oil", "coolant", "gearbox"};
 
     private ThemeReadings() {
     }
@@ -52,6 +56,8 @@ final class ThemeReadings {
         data.showMax = TileThemeSettings.showMinMax();
         switch (ThemeLayouts.layoutOf(kind)) {
             case ThemeData.SCALAR: scalar(kind, feed, data); return true;
+            case ThemeData.TEMPERATURE: temperature(kind, data, words, palette); return true;
+            case ThemeData.ROWS3: temperatures(data, words, palette); return true;
             default: return false;
         }
     }
@@ -104,6 +110,66 @@ final class ThemeReadings {
                 cell.mark = cell.min + extrema[1] * (cell.max - cell.min);
                 cell.note = ThemeData.fixed(cell.mark, decimals(cell.text), ".");
             }
+        }
+    }
+
+    private static int tempState(double value, double low, double high, double margin) {
+        if (!Double.isFinite(value)) return -1;
+        if (value < low) return 0;
+        if (value <= high) return 1;
+        return value <= high + margin ? 2 : 3;
+    }
+
+    private static int stateColor(int state, ThemePalette palette) {
+        return state == 0 ? ThemePalette.COOL : state == 1 ? ThemePalette.OK : state == 2 ? ThemePalette.WARN : state == 3 ? ThemePalette.HOT : ThemePalette.DIM;
+    }
+
+    private static String stateKey(int state) {
+        return state == 0 ? "instrument.cold" : state == 1 ? "instrument.ideal" : state == 2 ? "instrument.hot" : state == 3 ? "instrument.excessive" : "instrument.waiting";
+    }
+
+    private static double toUnit(double celsius, boolean fahrenheit) {
+        return fahrenheit ? celsius * 1.8 + 32 : celsius;
+    }
+
+    /** One temperature cell: axis and ideal band of the signal (index into TEMP_*), reading as the standard page formats it. */
+    static void temperatureCell(ThemeData.Cell cell, int index, boolean fahrenheit, String reading, String unit, ThemeData.Words words, ThemePalette palette, boolean band) {
+        cell.value = number(reading);
+        cell.text = reading;
+        cell.unit = unit;
+        cell.min = toUnit(TEMP_AXIS[index][0], fahrenheit);
+        cell.max = toUnit(TEMP_AXIS[index][1], fahrenheit);
+        double low = toUnit(TEMP_IDEAL[index][0], fahrenheit), high = toUnit(TEMP_IDEAL[index][1], fahrenheit);
+        if (band) {
+            cell.idealLow = low;
+            cell.idealHigh = high;
+        }
+        int state = tempState(cell.value, low, high, fahrenheit ? 18 : 10);
+        cell.color = state < 0 ? 0 : stateColor(state, palette);
+        cell.tag = state < 0 ? "" : words.text(stateKey(state)).toUpperCase(java.util.Locale.ROOT);
+        cell.tagColor = state < 0 ? ThemePalette.DIM : stateColor(state, palette);
+        cell.minText = ThemeKit.scaleLabel(cell.min, ".");
+        cell.maxText = ThemeKit.scaleLabel(cell.max, ".");
+    }
+
+    private static void temperature(int kind, ThemeData data, ThemeData.Words words, ThemePalette palette) {
+        data.begin(ThemeData.TEMPERATURE, 1);
+        String signal = new String[] {"gearbox", "coolant", "oil"}[kind - 3];
+        int index = signal.equals("oil") ? 0 : signal.equals("coolant") ? 1 : 2;
+        String unit = PerformancePage.values.temperatureUnit();
+        temperatureCell(data.cell(0), index, "\u00b0F".equals(unit), PerformancePage.values.temperature(signal), unit, words, palette, true);
+    }
+
+    private static void temperatures(ThemeData data, ThemeData.Words words, ThemePalette palette) {
+        data.begin(ThemeData.ROWS3, 3);
+        String unit = PerformancePage.values.temperatureUnit();
+        String[] order = {"gearbox", "oil", "coolant"};
+        int[] index = {2, 0, 1};
+        for (int i = 0; i < 3; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            temperatureCell(cell, index[i], "\u00b0F".equals(unit), PerformancePage.values.temperature(order[i]), unit, words, palette, false);
+            cell.label = ThemeKit.up(words, TEMP_NAMES[index[i]]);
+            cell.note = cell.tag;
         }
     }
 

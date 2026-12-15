@@ -16,6 +16,8 @@ final class ThemeBars {
     static void build(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
         scene.reset();
         switch (data.layout) {
+            case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
+            case ThemeData.ROWS3: rows(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -58,5 +60,50 @@ final class ThemeBars {
     private static String mid(ThemeData.Cell cell, double fraction, String separator) {
         double f = cell.reversed ? 1 - fraction : fraction;
         return ThemeKit.scaleLabel(cell.min + (cell.max - cell.min) * f, separator);
+    }
+
+    private static void temperature(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell cell = data.cell(0);
+        float right = width - L, span = right - L;
+        boolean has = cell.present();
+        scene.numberUnit(cell.text, cell.unit, right, 246f, figure(cell, 120f, span), UNIT, ThemeScene.RIGHT, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        if (!cell.tag.isEmpty()) scene.text(cell.tag, L, 180f, 28f, ThemeScene.LEFT, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        float top = 280f, height = 64f;
+        ThemeKit.segments(scene, cell, palette, L, top, span, height, SEGMENTS, 4f);
+        // Ideal range: a 6 px band under the bar in the in-range green, the same colour whatever the state of the reading.
+        if (Double.isFinite(cell.idealLow)) {
+            float a = L + span * ThemeKit.fraction(cell.idealLow, cell.min, cell.max), b = L + span * ThemeKit.fraction(cell.idealHigh, cell.min, cell.max);
+            scene.rect(a, 352f, b - a, 6f, ThemePalette.OK);
+        }
+        if (data.showScale && !cell.minText.isEmpty()) {
+            scene.text(cell.minText, L, 410f, 24f, ThemeScene.LEFT, ThemeKit.captionColor(has));
+            scene.text(cell.maxText, right, 410f, 24f, ThemeScene.RIGHT, ThemeKit.captionColor(has));
+        }
+    }
+
+    /** Several gauges as rows: caption left, figure right, bar below, optional note line. */
+    private static void rows(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        int n = data.cellCount;
+        float right = width - L, span = right - L;
+        float footer = data.footer.isEmpty() ? 0f : 30f;
+        float pitch = (ThemeKit.BOTTOM - ThemeKit.TOP - footer) / n;
+        float size = n == 2 ? 64f : n == 3 ? 48f : 36f;
+        float caption = n == 2 ? 24f : 22f;
+        boolean note = n <= 3;
+        int segments = n == 4 ? 24 : 30;
+        for (int i = 0; i < n; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            float top = ThemeKit.TOP + i * pitch;
+            float baseline = top + size * 0.86f;
+            float valueWidth = ThemeScene.width(cell.text, size) + (cell.unit.isEmpty() ? 0f : ThemeScene.width(cell.unit, size * 0.4f) + 8f);
+            scene.text(cell.label, L, baseline, ThemeKit.fitSize(cell.label, caption, span - valueWidth - 16f), ThemeScene.LEFT, ThemePalette.DIM);
+            scene.numberUnit(cell.text, cell.unit, right, baseline, size, Math.max(22f, size * 0.4f), ThemeScene.RIGHT, ThemeKit.figureColor(cell), ThemePalette.DIM);
+            float barTop = top + size + 12f;
+            float barHeight = Math.max(12f, Math.min(34f, pitch - size - 26f - (note ? 26f : 0f)));
+            ThemeKit.segments(scene, cell, palette, L, barTop, span, barHeight, segments, n == 4 ? 3f : 4f);
+            String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
+            if (note && !line.isEmpty()) scene.text(line, L, barTop + barHeight + 28f, 22f, ThemeScene.LEFT, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        }
+        if (!data.footer.isEmpty()) scene.text(data.footer, right, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.RIGHT, ThemePalette.DIM);
     }
 }
