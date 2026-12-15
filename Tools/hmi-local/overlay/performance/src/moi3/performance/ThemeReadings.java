@@ -14,6 +14,8 @@ final class ThemeReadings {
     /** One short word per signal (the three mini rings side by side are narrow), so the captions keep a readable size. */
     private static final String[] TEMP_NAMES = {"theme.oilShort", "theme.coolantShort", "instrument.gearboxShort"};
     private static final String[] TEMP_SIGNALS = {"oil", "coolant", "gearbox"};
+    /** Top of the rev axis in thousand rpm, formatted once. */
+    private static final String RPM_TOP = Integer.toString(VehicleReadings.RPM_MAX / 1000);
     private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     private ThemeReadings() {
@@ -296,7 +298,7 @@ final class ThemeReadings {
         cell.min = 0;
         cell.max = VehicleReadings.RPM_MAX;
         cell.minText = "0";
-        cell.maxText = Integer.toString(VehicleReadings.RPM_MAX / 1000);
+        cell.maxText = RPM_TOP;
         data.speedText = speed.valid ? speed.text : "--";
         data.speedUnit = speed.valid ? speed.unit : "";
         data.redline = (double) VehicleReadings.RPM_REDLINE / VehicleReadings.RPM_MAX;

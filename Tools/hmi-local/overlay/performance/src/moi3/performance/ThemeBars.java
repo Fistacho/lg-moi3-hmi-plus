@@ -258,17 +258,21 @@ final class ThemeBars {
         scene.text("16k", width - L, 466f, 24f, ThemeScene.RIGHT, ThemePalette.DIM);
     }
 
+    /** Labels of the rev axis (thousand rpm); constants, so a refresh formats no numbers. */
+    private static final String[] RPM_TICKS = {"0", "1", "2", "3", "4", "5", "6", "7", "8"};
+
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
         ThemeData.Cell cell = data.cell(0);
         float right = width - L, span = right - L;
         int warn = data.stage == 2 ? ThemePalette.HOT : data.stage == 1 ? ThemePalette.WARN : 0;
-        scene.numberUnit(data.speedText, data.speedUnit, right, 396f, 132f, 32f, ThemeScene.RIGHT, ThemePalette.TEXT, ThemePalette.DIM);
+        // The speed is the figure; the rpm sits next to it on the same line, in the stage colour.
+        scene.numberUnit(data.speedText, data.speedUnit, right, 424f, 132f, 32f, ThemeScene.RIGHT, ThemePalette.TEXT, ThemePalette.DIM);
         cell.color = warn;
         scene.text(data.cue, right, 144f, 30f, ThemeScene.RIGHT, ThemePalette.HOT);
         ThemeKit.segments(scene, cell, palette, L, 160f, span, 56f, 32, 4f);
         float red = L + span * (float) data.redline;
         scene.rect(red, 150f, span + L - red, 4f, ThemePalette.HOT);
-        for (int i = 0; i <= 8; i++) scene.text(Integer.toString(i), L + span * i / 8f, 246f, 22f, i == 0 ? ThemeScene.LEFT : i == 8 ? ThemeScene.RIGHT : ThemeScene.CENTER, i * 1000 >= data.redline * 8000 ? ThemePalette.HOT : ThemePalette.DIM);
-        scene.numberUnit(cell.text, cell.unit, L, 468f, 34f, 22f, ThemeScene.LEFT, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
+        for (int i = 0; i <= 8; i++) scene.text(RPM_TICKS[i], L + span * i / 8f, 246f, 22f, i == 0 ? ThemeScene.LEFT : i == 8 ? ThemeScene.RIGHT : ThemeScene.CENTER, i * 1000 >= data.redline * 8000 ? ThemePalette.HOT : ThemePalette.DIM);
+        scene.numberUnit(cell.text, cell.unit, L, 424f, 34f, 22f, ThemeScene.LEFT, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
     }
 }
