@@ -26,6 +26,7 @@ final class ThemeLayouts {
             case PerformancePage.AUDIO_VU: return ThemeData.VU;
             case PerformancePage.AUDIO_SPECTRUM: return ThemeData.SPECTRUM;
             case PerformancePage.HMI_MONITOR: return ThemeData.MONITOR;
+            case LaunchTimer.PAGE_0_100: case LaunchTimer.PAGE_0_60: case LaunchTimer.PAGE_80_120: return ThemeData.LAUNCH;
             default:
                 String gauge = ThemeRegistry.gauge(kind);
                 if (gauge == null || kind < 0) return -1;

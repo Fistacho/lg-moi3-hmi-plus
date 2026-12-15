@@ -27,6 +27,7 @@ final class ThemeBars {
             case ThemeData.VU: vu(scene, data, palette, words, width); break;
             case ThemeData.SPECTRUM: spectrum(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
+            case ThemeData.LAUNCH: launch(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -120,7 +121,7 @@ final class ThemeBars {
             String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
             if (note && !line.isEmpty()) scene.text(line, L, barTop + barHeight + 28f, 22f, ThemeScene.LEFT, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
         }
-        if (!data.footer.isEmpty()) scene.text(data.footer, right, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.RIGHT, ThemePalette.DIM);
+        if (!data.footer.isEmpty()) scene.text(data.footer, right, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.RIGHT, data.footerColor != 0 ? data.footerColor : ThemePalette.DIM);
     }
 
     /** Four wheels as a 2 x 2 block keeping the car's layout: front row above rear row, left wheel left. */
@@ -285,5 +286,24 @@ final class ThemeBars {
         scene.rect(red, 150f, span + L - red, 4f, ThemePalette.HOT);
         for (int i = 0; i <= 8; i++) scene.text(RPM_TICKS[i], L + span * i / 8f, 246f, 22f, i == 0 ? ThemeScene.LEFT : i == 8 ? ThemeScene.RIGHT : ThemeScene.CENTER, i * 1000 >= data.redline * 8000 ? ThemePalette.HOT : ThemePalette.DIM);
         scene.numberUnit(cell.text, cell.unit, L, 424f, 34f, 22f, ThemeScene.LEFT, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    /**
+     * Launch timer: the run time big and right aligned, the status under it, one bar that fills from the segment's start
+     * speed to its end speed with both speeds under its ends, and the session best on a row of its own below a divider.
+     */
+    private static void launch(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell run = data.cell(0), best = data.cell(1);
+        float right = width - L, span = right - L;
+        boolean has = run.present();
+        scene.numberUnit(run.text, run.unit, right, 236f, figure(run, 112f, span), UNIT, ThemeScene.RIGHT, run.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
+        if (!run.tag.isEmpty()) scene.text(run.tag, L, 286f, ThemeKit.fitSize(run.tag, 28f, span), ThemeScene.LEFT, run.tagColor != 0 ? run.tagColor : ThemePalette.DIM);
+        ThemeKit.segments(scene, run, palette, L, 304f, span, 52f, SEGMENTS, 4f);
+        scene.text(run.minText, L, 396f, 24f, ThemeScene.LEFT, ThemePalette.DIM);
+        scene.text(run.maxText, right, 396f, 24f, ThemeScene.RIGHT, ThemePalette.DIM);
+        scene.rect(L, 414f, span, 2f, ThemePalette.TRACK);
+        float label = ThemeKit.fitSize(best.label, 24f, span - 160f);
+        scene.text(best.label, L, 462f, label, ThemeScene.LEFT, ThemePalette.DIM);
+        scene.numberUnit(best.text, best.unit, right, 462f, 40f, 24f, ThemeScene.RIGHT, best.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
     }
 }

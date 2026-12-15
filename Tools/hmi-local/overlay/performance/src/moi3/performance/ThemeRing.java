@@ -26,6 +26,7 @@ final class ThemeRing {
             case ThemeData.VU: vu(scene, data, palette, words, width); break;
             case ThemeData.SPECTRUM: spectrum(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
+            case ThemeData.LAUNCH: launch(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -60,13 +61,25 @@ final class ThemeRing {
         ThemeKit.ring(scene, cell, palette, cx, CY, RADIUS, WIDTH, true);
         ticks(scene, cx, CY, RADIUS + WIDTH / 2f, 18, 3);
         boolean has = cell.present();
-        float size = figure(cell.text, cell.unit, 28f, 88f);
-        scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, size, 28f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
-        if (data.showMax && Double.isFinite(cell.mark) && !cell.note.isEmpty())
-            scene.text(ThemeKit.up(words, "instrument.max") + " " + cell.note + (cell.unit.isEmpty() ? "" : " " + cell.unit), cx, CY + 62f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        // A long unit (L/100 km, kWh/100 km) would leave the figure small beside it: it gets a line of its own under the figure.
+        boolean stacked = cell.unit.length() > 4;
+        int figureColor = has ? ThemePalette.TEXT : ThemePalette.DIM;
+        if (stacked) {
+            scene.text(cell.text, cx, CY + 16f, ThemeKit.fitSize(cell.text, 88f, 2 * (RADIUS - WIDTH / 2f) - 28f), ThemeScene.CENTER, figureColor);
+            scene.text(cell.unit, cx, CY + 54f, ThemeKit.fitSize(cell.unit, 26f, 150f), ThemeScene.CENTER, ThemePalette.DIM);
+        } else {
+            float size = figure(cell.text, cell.unit, 28f, 88f);
+            scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, size, 28f, ThemeScene.CENTER, figureColor, ThemePalette.DIM);
+        }
+        // The line under the figure sits in the lower part of the ring, where the ring is narrow: the unit is not repeated when it has its own line.
+        float line = stacked ? CY + 88f : CY + 62f;
+        if (data.showMax && Double.isFinite(cell.mark) && !cell.note.isEmpty()) {
+            String max = ThemeKit.up(words, "instrument.max") + " " + cell.note + (cell.unit.isEmpty() || stacked ? "" : " " + cell.unit);
+            scene.text(max, cx, line, ThemeKit.fitSize(max, stacked ? 22f : 24f, 170f), ThemeScene.CENTER, ThemePalette.DIM);
+        }
         if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.reversed ? cell.maxText : cell.minText, cell.reversed ? cell.minText : cell.maxText, ThemeKit.captionColor(has));
         if (cell.signed && data.showScale) scene.text("0", cx, CY - RADIUS + WIDTH / 2f + 40f, 24f, ThemeScene.CENTER, ThemeKit.captionColor(has));
-        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, CY + 62f, 24f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, line, 24f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
     }
 
     private static void temperature(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -115,7 +128,7 @@ final class ThemeRing {
             String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
             if (!line.isEmpty() && !grid) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
         }
-        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.DIM);
+        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, data.footerColor != 0 ? data.footerColor : ThemePalette.DIM);
     }
 
     /**
@@ -257,5 +270,26 @@ final class ThemeRing {
         scene.text(data.cue, cx, CY - 56f, ThemeKit.fitSize(data.cue, 30f, 136f), ThemeScene.CENTER, ThemePalette.HOT);
         scene.numberUnit(cell.text, cell.unit, cx, CY + 62f, 32f, 24f, ThemeScene.CENTER, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
         if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.minText, cell.maxText, ThemePalette.DIM);
+    }
+
+    /**
+     * Launch timer: one ring that fills from the segment's start speed to its end speed with the run time inside it, the
+     * status under the time and, along the open bottom of the ring, the start speed, the session best and the end speed.
+     */
+    private static void launch(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        ThemeData.Cell run = data.cell(0), best = data.cell(1);
+        float cx = width / 2f;
+        boolean has = run.present();
+        ThemeKit.ring(scene, run, palette, cx, CY, RADIUS, WIDTH, false);
+        scene.numberUnit(run.text, run.unit, cx, CY + 22f, figure(run.text, run.unit, 28f, 88f), 28f, ThemeScene.CENTER, run.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
+        if (!run.tag.isEmpty()) scene.text(run.tag, cx, CY + 62f, ThemeKit.fitSize(run.tag, 24f, 2 * (RADIUS - WIDTH / 2f) - 40f), ThemeScene.CENTER, run.tagColor != 0 ? run.tagColor : ThemePalette.DIM);
+        scene.text(run.minText, cx - 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        scene.text(run.maxText, cx + 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        float label = ThemeKit.fitSize(best.label, 22f, 70f);
+        float gap = 8f, size = 28f;
+        float labelWidth = ThemeScene.width(best.label, label), valueWidth = ThemeScene.width(best.text, size) + (best.unit.isEmpty() ? 0f : ThemeScene.width(best.unit, 22f) + 9f);
+        float left = cx - (labelWidth + gap + valueWidth) / 2f;
+        scene.text(best.label, left, CY + 142f, label, ThemeScene.LEFT, ThemePalette.DIM);
+        scene.numberUnit(best.text, best.unit, left + labelWidth + gap, CY + 142f, size, 22f, ThemeScene.LEFT, best.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
     }
 }

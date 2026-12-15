@@ -10,8 +10,8 @@ import java.math.RoundingMode;
 final class ThemeData {
     // Layout ids. They are also the index into ThemeProfile.
     static final int SCALAR = 0, TEMPERATURE = 1, ROWS2 = 2, ROWS3 = 3, ROWS4 = 4, TYRES = 5, GMETER = 6, COMPASS = 7,
-        ALTITUDE = 8, CLOCK = 9, VU = 10, SPECTRUM = 11, SHIFT = 12, MONITOR = 13;
-    static final int LAYOUTS = 14;
+        ALTITUDE = 8, CLOCK = 9, VU = 10, SPECTRUM = 11, SHIFT = 12, MONITOR = 13, LAUNCH = 14;
+    static final int LAYOUTS = 15;
     static final int BANDS_COUNT = 12;
 
     /** Words of the tile-runtime catalogue (the car uses TileText, the preview a loaded catalogue). */
@@ -70,8 +70,9 @@ final class ThemeData {
     final Cell[] cells = {new Cell(), new Cell(), new Cell(), new Cell()};
     int cellCount;
     boolean showScale = true, showMax = true;
-    /** Line under the gauges (uptime, common unit). */
+    /** Line under the gauges (uptime, engine readiness) and its colour (0 = the caption colour). */
     String footer = "";
+    int footerColor;
     // G-meter: lateral (right positive on screen), longitudinal (acceleration positive), peaks to either side.
     double lateral = Double.NaN, longitudinal = Double.NaN, peakLeft, peakRight;
     String lateralText = "--", longitudinalText = "--", steeringText = "";
@@ -99,6 +100,7 @@ final class ThemeData {
         for (int i = 0; i < cellCount; i++) h = mix(h, cells[i].signature());
         h = mix(h, (showScale ? 1 : 0) + (showMax ? 2 : 0) + (bandsValid ? 4 : 0) + (available ? 8 : 0));
         h = mix(h, footer);
+        h = mix(h, footerColor);
         h = mix(h, lateral);
         h = mix(h, longitudinal);
         h = mix(h, peakLeft);
@@ -131,6 +133,7 @@ final class ThemeData {
         cellCount = count;
         for (Cell cell : cells) cell.clear();
         footer = "";
+        footerColor = 0;
         lateral = longitudinal = heading = Double.NaN;
         lateralText = longitudinalText = headingText = "--";
         steeringText = headingWord = "";

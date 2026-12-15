@@ -19,6 +19,7 @@ final class ThemeReadings {
     /** Catalogue keys of the tyre captions and of the monitor gauges, spelled out once instead of joined on every refresh. */
     private static final String[] TYRE_KEYS = {"tile.position.frontLeft", "tile.position.frontRight", "tile.position.rearLeft", "tile.position.rearRight"};
     private static final String[] MONITOR_KEYS = {"tile.monitor.cpu", "tile.monitor.memory", "tile.monitor.storage", "tile.monitor.heap"};
+    private static final String[] ENGINE_WORDS = {"tile.temperature.engineCold", "tile.temperature.engineWarming", "tile.temperature.engineReady"};
     private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     /** Signals of the three temperature pages by kind (3 gearbox, 4 coolant, 5 oil) and the order of the summary rows. */
     private static final String[] PAGE_SIGNALS = {"gearbox", "coolant", "oil"};
@@ -90,6 +91,7 @@ final class ThemeReadings {
             case ThemeData.VU: vu(data, words); return true;
             case ThemeData.SPECTRUM: spectrum(data, words); return true;
             case ThemeData.MONITOR: monitor(data, words); return true;
+            case ThemeData.LAUNCH: launch(item.advanceLaunch(), data, words, palette); return true;
             default: return false;
         }
     }
@@ -201,6 +203,68 @@ final class ThemeReadings {
             cell.label = ThemeKit.up(words, TEMP_NAMES[SUMMARY_INDEX[i]]);
             cell.note = cell.tag;
         }
+        applyEngine(data, PerformancePage.values.temperature("oil"), unit, words);
+    }
+
+    /** Engine readiness line under the temperature rows, from the oil reading as shown; ready takes the in-range colour, the other words stay plain. */
+    static void applyEngine(ThemeData data, String oilReading, String unit, ThemeData.Words words) {
+        int engine = PerformanceValues.engineState(oilReading, unit);
+        data.footer = engine < 0 ? "" : words.text(ENGINE_WORDS[engine]);
+        data.footerColor = engine == 2 ? ThemePalette.OK : 0;
+    }
+
+    // ---- launch timer ----------------------------------------------------------------------------------------------
+
+    /** Cell 0 is the run (time, status, progress between the segment speeds), cell 1 the best of the session. */
+    private static void launch(LaunchTimer timer, ThemeData data, ThemeData.Words words, ThemePalette palette) {
+        data.begin(ThemeData.LAUNCH, 2);
+        applyLaunch(data, timer.status(), timer.tenths(), timer.bestTenths(), timer.progress(), timer.record(), (int) Math.round(timer.from), (int) Math.round(timer.target), words, palette);
+    }
+
+    /** The launch pages' data from the timer's state (the PC tests feed it without a timer). */
+    static void applyLaunch(ThemeData data, LaunchTimer.Status status, int tenths, int bestTenths, double progress, boolean record, int from, int target, ThemeData.Words words, ThemePalette palette) {
+        ThemeData.Cell run = data.cell(0), best = data.cell(1);
+        boolean has = status != LaunchTimer.Status.NO_DATA;
+        run.text = tenths < 0 ? "--" : LaunchTimer.format(tenths);
+        run.unit = tenths < 0 ? "" : "s";
+        run.value = has ? progress : Double.NaN;
+        run.min = 0;
+        run.max = 1;
+        run.minText = ThemeKit.whole(from);
+        run.maxText = ThemeKit.whole(target);
+        switch (status) {
+            case NO_DATA: run.tag = words.text("tile.launch.noData"); run.tagColor = ThemePalette.DIM; break;
+            case REVERSE: run.tag = words.text("tile.launch.reverse"); run.tagColor = ThemePalette.WARN; break;
+            case STOP: run.tag = words.text("tile.launch.stop"); run.tagColor = ThemePalette.WARN; break;
+            case BELOW: run.tag = launchBelow(words, from); run.tagColor = ThemePalette.WARN; break;
+            case READY: run.tag = words.text("tile.launch.ready"); run.tagColor = ThemePalette.OK; break;
+            case DONE:
+                run.tag = words.text(record ? "tile.launch.newBest" : "tile.launch.done");
+                run.tagColor = record ? palette.accent : ThemePalette.TEXT;
+                break;
+            default: break;
+        }
+        best.label = ThemeKit.up(words, "tile.launch.best");
+        best.text = bestTenths < 0 ? "--" : LaunchTimer.format(bestTenths);
+        best.unit = bestTenths < 0 ? "" : "s";
+        best.value = Double.NaN;
+    }
+
+    /** The "below N first" line with the inputs it was built from: it is rebuilt when the language or the speed changes, not on every refresh. */
+    private static volatile Object[] lastBelow = {"", -1, ""};
+
+    private static String launchBelow(ThemeData.Words words, int from) {
+        String format = words.text("tile.launch.below");
+        Object[] last = lastBelow;
+        if ((Integer) last[1] == from && format.equals(last[0])) return (String) last[2];
+        String text;
+        try {
+            text = java.text.MessageFormat.format(format, Integer.toString(from));
+        } catch (IllegalArgumentException malformed) {
+            text = format;
+        }
+        lastBelow = new Object[] {format, from, text};
+        return text;
     }
 
     // ---- levels, tyres ------------------------------------------------------------------------------------------

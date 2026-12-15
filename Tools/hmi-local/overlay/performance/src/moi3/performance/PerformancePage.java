@@ -1080,8 +1080,8 @@ final class PerformancePage {
             return launchNote;
         }
 
-        /** Launch pages: the run time, the state, a bar that fills with the speed between the segment ends and the session best. */
-        private void updateLaunch(){
+        /** Gives the latest speed to the timer of this launch page and returns it; the standard and the themed look both read the timer. */
+        LaunchTimer advanceLaunch(){
             Map<?,?> feed=LiveTileSource.dialFeed;
             long now=System.nanoTime()/1000000;
             double speed=VehicleReadings.speedKmh(feed);
@@ -1090,6 +1090,12 @@ final class PerformancePage {
             LaunchTimer timer=LaunchTimer.forPage(kind);
             timer.update(now,valid,valid?speed:0,valid?VehicleReadings.speedSampleMs(feed,now):now,VehicleReadings.reverseGear(feed),
                 FastRefresh.disabled()?LaunchTimer.SLOW_GAP_MS:LaunchTimer.GAP_MS);
+            return timer;
+        }
+
+        /** Launch pages: the run time, the state, a bar that fills with the speed between the segment ends and the session best. */
+        private void updateLaunch(){
+            LaunchTimer timer=advanceLaunch();
             int tenths=timer.tenths(),best=timer.bestTenths(),accent=ShiftLightTheme.accentColor();
             double progress=timer.progress();
             boolean record=timer.record();
