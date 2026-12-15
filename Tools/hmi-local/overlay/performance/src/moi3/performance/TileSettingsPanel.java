@@ -23,7 +23,7 @@ final class TileSettingsPanel {
     private static final String PACKAGE="generated.de.vw.mib.appui.systemsettings.internal.view";
     private static final int DIAL=1,BACKGROUND=2,VALUES=3,NEEDLE=4,TICKS=5,MINMAX=6,APPEARANCE=7,POINTER_TYPE=8,DIAL_FACE=9,HIDE_TITLES=10;
     private static final int PICTURE=14,PHOTO_MODE=15,PHOTO_FILE=16,SCOPE=17,SCOPE_FIRST=18,SCOPE_SECOND=19,SCOPE_WINDOW=20;
-    private static final int RESET_TILES=21,TILE_THEME=22;
+    private static final int RESET_TILES=21,TILE_THEME=22,STATE_COLOURS=23;
     private static final int INFO_PADDING=16,INFO_MIN_HEIGHT=72;
     private static final Map<WidgetModel,State> STATES=new WeakHashMap<WidgetModel,State>();
     private static final Map<WidgetCloneFactory,Boolean> FACTORIES=new WeakHashMap<WidgetCloneFactory,Boolean>();
@@ -31,7 +31,7 @@ final class TileSettingsPanel {
     static boolean isNavigationSource(String pkg,String name){return PACKAGE.equals(pkg)&&name!=null&&(name.split("@",2)[0].equals("Ssm")||name.split("@",2)[0].equals("SYSTEM_SETUP_MAIN"));}
 
     static int[] activeKinds(){
-        int[] themes=ThemeRegistry.count()>1?new int[]{APPEARANCE,TILE_THEME,DIAL,BACKGROUND,DIAL_FACE,VALUES,POINTER_TYPE,NEEDLE,TICKS,MINMAX,HIDE_TITLES}:new int[]{APPEARANCE,TILE_THEME,BACKGROUND,DIAL_FACE,VALUES,POINTER_TYPE,NEEDLE,TICKS,MINMAX,HIDE_TITLES};
+        int[] themes=ThemeRegistry.count()>1?new int[]{APPEARANCE,TILE_THEME,STATE_COLOURS,DIAL,BACKGROUND,DIAL_FACE,VALUES,POINTER_TYPE,NEEDLE,TICKS,MINMAX,HIDE_TITLES}:new int[]{APPEARANCE,TILE_THEME,STATE_COLOURS,BACKGROUND,DIAL_FACE,VALUES,POINTER_TYPE,NEEDLE,TICKS,MINMAX,HIDE_TITLES};
         int[] controls=ShiftRpmSettings.appendRows(themes), instruments={PICTURE,PHOTO_MODE,PHOTO_FILE,SCOPE,SCOPE_FIRST,SCOPE_SECOND,SCOPE_WINDOW};
         int[] all=Arrays.copyOf(controls,controls.length+instruments.length);
         System.arraycopy(instruments,0,all,controls.length,instruments.length);
@@ -58,6 +58,7 @@ final class TileSettingsPanel {
         if(kind==RESET_TILES)return TileText.text(index==0?"tiles.reset.cancel":"tiles.reset.confirm");
         if(kind==DIAL)return choices(kind)[index];
         if(kind==TILE_THEME)return TileText.text("tiles.theme."+index);
+        if(kind==STATE_COLOURS)return TileText.text("tiles.stateColours."+index);
         if(kind==DIAL_FACE)return TileText.text("tiles.face."+DialFace.values()[index].id);
         if(kind==BACKGROUND)return TileText.text("tiles.background."+TileBackgrounds.idAt(index));
         return TileText.text((kind==NEEDLE?"tiles.colour.":kind==POINTER_TYPE?"tiles.pointer.":"tiles.ticks.")+index);
@@ -197,6 +198,7 @@ final class TileSettingsPanel {
         if(kind==POINTER_TYPE)return TileThemeSettings.POINTER_TYPE_LABELS;
         if(kind==DIAL_FACE)return TileThemeSettings.DIAL_FACE_LABELS;
         if(kind==TILE_THEME)return TileThemeSettings.THEME_LABELS;
+        if(kind==STATE_COLOURS)return TileThemeSettings.STATES_LABELS;
         return kind==DIAL?TileThemeSettings.DIAL_LABELS:kind==BACKGROUND?TileThemeSettings.BACKGROUND_LABELS:kind==NEEDLE?TileThemeSettings.NEEDLE_LABELS:TileThemeSettings.TICK_LABELS;
     }
     /** A solid surface keeps progress readable over the scrolling native rows. */
@@ -221,6 +223,7 @@ final class TileSettingsPanel {
         if(kind==PHOTO_MODE)return TileThemeSettings.fixedPhoto()?1:0;
         if(kind==POINTER_TYPE)return TileThemeSettings.pointerType();
         if(kind==TILE_THEME)return TileThemeSettings.tileTheme();
+        if(kind==STATE_COLOURS)return TileThemeSettings.stateColors();
         if(kind==DIAL_FACE)return TileThemeSettings.dialFace().ordinal();
         return kind==DIAL?TileThemeSettings.dial():kind==BACKGROUND?TileBackgrounds.indexOf(TileThemeSettings.background()):kind==NEEDLE?TileThemeSettings.needle()-1:TileThemeSettings.ticks();
     }
@@ -232,6 +235,7 @@ final class TileSettingsPanel {
         else if(kind==PHOTO_MODE){if(index==0||index==1)TileThemeSettings.setFixedPhoto(index==1);}
         else if(kind==POINTER_TYPE)TileThemeSettings.setPointerType(index);
         else if(kind==TILE_THEME)TileThemeSettings.setTileTheme(index);
+        else if(kind==STATE_COLOURS)TileThemeSettings.setStateColors(index);
         else if(kind==DIAL_FACE)TileThemeSettings.setDialFace(index);
         else if(kind==DIAL)TileThemeSettings.setDial(index);else if(kind==BACKGROUND)TileThemeSettings.setBackground(TileBackgrounds.idAt(index));
         else if(kind==NEEDLE){if(index>=0&&index<TileThemeSettings.NEEDLE_LABELS.length)TileThemeSettings.setNeedle(index+1);}else if(kind==TICKS)TileThemeSettings.setTicks(index);
@@ -255,6 +259,7 @@ final class TileSettingsPanel {
             case TilePageVisibility.HEADING:return TileText.text("tiles.pages");
             case APPEARANCE:return TileText.text("tiles.appearance");
             case TILE_THEME:return TileText.text("tiles.theme");
+            case STATE_COLOURS:return TileText.text("tiles.stateColours");
             case DIAL:return TileText.text("tiles.gaugeStyle");
             case BACKGROUND:return TileText.text("tiles.background");
             case DIAL_FACE:return TileText.text("tiles.dialFace");

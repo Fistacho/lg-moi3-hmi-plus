@@ -144,6 +144,7 @@ public final class NativePerformance {
                     else if("ticks".equals(setting))TileSettingsPanel.select(5,value);
                     else if("theme".equals(setting))TileSettingsPanel.select(1,value);
                     else if("tileTheme".equals(setting))TileSettingsPanel.select(22,value);
+                    else if("stateColours".equals(setting))TileSettingsPanel.select(23,value);
                     else throw new IllegalArgumentException("Unknown presentation setting: "+setting);
                     requestRevision=revision;
                 }
@@ -182,6 +183,7 @@ public final class NativePerformance {
             status.setProperty("settings.needle",Integer.toString(TileThemeSettings.needle()));
             status.setProperty("settings.ticks",Integer.toString(TileThemeSettings.ticks()));
             status.setProperty("settings.tileTheme",Integer.toString(TileThemeSettings.tileTheme()));
+            status.setProperty("settings.stateColours",Integer.toString(TileThemeSettings.stateColors()));
             status.setProperty("settings.revision",Long.toString(TileThemeSettings.revision()));
             status.setProperty("request",requestRevision);
             for(NativeTileSpec spec:NativeTileSpec.ALL)for(int slot=0;slot<9;slot++){
