@@ -30,6 +30,15 @@ public final class PerformanceValues {
             return new double[]{minimum,maximum};
         }catch(RuntimeException unavailable){return fallback;}
     }
+    /** Engine readiness from the displayed oil temperature: 2 ready from 90 °C, 1 warming up from 70 °C, 0 cold below, -1 when unknown. */
+    static int engineState(String oilReading,String unit){
+        try{
+            double oil=Double.parseDouble(oilReading);
+            if(!Double.isFinite(oil))return -1;
+            boolean fahrenheit=unit.equals("°F");
+            return oil>=(fahrenheit?194:90)?2:oil>=(fahrenheit?158:70)?1:0;
+        }catch(NumberFormatException unavailable){return -1;}
+    }
     static String scaleLabel(double value){return BigDecimal.valueOf(value).setScale(1,RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}
     static double temperatureFraction(String reading,double[] range){
         double span=range[1]-range[0];

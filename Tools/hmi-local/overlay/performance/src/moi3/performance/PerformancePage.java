@@ -82,6 +82,7 @@ final class PerformancePage {
     private static final String[] TEMPERATURE_SIGNALS={"gearbox","oil","coolant"};
     private static final List<String> MEASURED_TYRES=Arrays.asList("fl","fr","rl","rr");
     private static final String[] TEMPERATURE_ROW_LABELS={"tile.temperature.gearbox","tile.temperature.oil","tile.temperature.coolant"};
+    private static final String[] ENGINE_STATE_LABELS={"tile.temperature.engineCold","tile.temperature.engineWarming","tile.temperature.engineReady"};
     private static final String[] FUEL_ROW_LABELS={"tile.fuel","tile.battery"};
     static String title(int kind) { return TilePageVisibility.pageTitle(kind); }
 
@@ -551,6 +552,11 @@ final class PerformancePage {
                     if(i==1)performanceItem.showLevelRow(i,false);
                 }
             }
+            if(!fuel){
+                performanceItem.engineStatus=text("Engine_Status","",left+14,performanceItem.engineStatusY(textTop),width-28,44,factoryTextStyles.unit);
+                performanceItem.engineColor=performanceItem.engineStatus.get_colorForeground();
+                arrayList.add(performanceItem.engineStatus);
+            }
         } else if (n >= 16) {
             // Text pages: label/value rows, no dial. Unavailable rows show --.
             int rows=4;performanceItem.rowLabels=new TextArea[rows];performanceItem.rowValues=new TextArea[rows];
@@ -815,6 +821,8 @@ final class PerformancePage {
         TextArea tyreSharedUnit;
         TextArea[] rowLabels,rowValues;
         TextArea[] levelLabels,levelValues,levelAmounts;StaticImage[] levelTracks;
+        /** Engine readiness line below the temperature rows. */
+        TextArea engineStatus;Color engineColor;
         TextArea[] scaleLabels;
         /** The five scale numbers of a scalar dial, placed on the theme's label radius. */
         TextArea[] dialLabels;
@@ -860,6 +868,7 @@ final class PerformancePage {
                 levelTracks[i].set_y(y+levelTrackOffset());
                 if(levelAmounts!=null)levelAmounts[i].set_y(y+92);
             }
+            if(engineStatus!=null)engineStatus.set_y(engineStatusY(top));
             if (tyreCar != null) {
                 int carTop = (get_height() - TYRE_CAR_HEIGHT) / 2 - TYRE_CAR_PADDING_OFFSET;
                 tyreCar.set_y(carTop);
@@ -990,6 +999,7 @@ final class PerformancePage {
 
         private int levelPitch(){return kind==TEMPERATURE_SUMMARY?112:140;}
         private int levelTrackOffset(){return kind==TEMPERATURE_SUMMARY?38:42;}
+        private int engineStatusY(int top){return top+3*levelPitch()-24;}
 
         private void showLevelRow(int row,boolean visible){
             levelLabels[row].set_visible(visible);
@@ -1014,6 +1024,12 @@ final class PerformancePage {
                     updateLevel(i,"--".equals(reading)?reading:reading+" "+unit,
                         PerformanceValues.temperatureFraction(reading,values.temperatureRange(signal)),accent);
                 }
+                int engine=PerformanceValues.engineState(values.temperature(TEMPERATURE_SIGNALS[1]),unit);
+                String line=engine<0?"":TileText.text(ENGINE_STATE_LABELS[engine]);
+                if(!line.equals(engineStatus.get_text()))engineStatus.set_text(line);
+                // Only "Engine ready" takes the theme accent, the other states keep the text colour.
+                Color lineColor=engine==2?new Color(accent):engineColor;
+                if(lineColor!=null&&!lineColor.equals(engineStatus.get_colorForeground()))engineStatus.set_colorForeground(lineColor);
                 return;
             }
             if(kind==VehicleReadings.FUEL){
