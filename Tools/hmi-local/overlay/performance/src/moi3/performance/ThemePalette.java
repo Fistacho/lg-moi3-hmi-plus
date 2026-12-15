@@ -1,8 +1,8 @@
 package moi3.performance;
 
 /**
- * Colours of the optional tile theme: neutral text and track tones, state colours and a four-step ramp derived from
- * the accent colour the tiles already use (the pointer colour setting). The pages and the layouts name a state by one of
+ * Colours of the optional tile theme: neutral text and track tones, state colours and a four-step ramp selected by
+ * the resolved pointer colour. The pages and the layouts name a state by one of
  * four role colours: blue cold, green in range, amber warning, red too hot or critical. What is drawn for a role depends
  * on the "State colours" setting:
  * <ul>
@@ -10,8 +10,7 @@ package moi3.performance;
  * <li>Accent: "in range" is drawn in the accent colour, the warning in a more yellow amber ({@link #WARN_ACCENT}), the
  * alarm stays red and cold stays blue. The state word is always printed. An accent that cannot be told apart from the
  * other three states, that has too little contrast to the tile or that would hide the pointer mark is not used for "in
- * range": the Traffic light green ({@link #OK}) is used instead (red, orange, blue, yellow and white fall under this
- * rule; see {@link #accentOk(int)}).</li>
+ * range": the Traffic light green ({@link #OK}) is used instead. Some roles always use green ({@link #FIXED_OK}).</li>
  * </ul>
  */
 final class ThemePalette {
@@ -20,9 +19,11 @@ final class ThemePalette {
     static final int FAINT = 0xFF8A8A94;
     static final int TRACK = 0xFF30303A;
     static final int WARN = 0xFFFFC23D;
-    static final int HOT = 0xFFE5242B;
+    static final int HOT = 0xFFFF4D3D;
     static final int COOL = 0xFF5AA9FF;
     static final int OK = 0xFF6FCF97;
+    /** Role token resolved to opaque green in either state colour mode. */
+    static final int FIXED_OK = OK & 0xFFFFFF;
     /** Warning in Accent mode: more yellow than {@link #WARN}, clearly apart from the orange and Cupra pointer colours. */
     static final int WARN_ACCENT = 0xFFFFCB2E;
     /** Smallest CIE76 distance between "in range" and each of warning, alarm and cold. */
@@ -34,8 +35,10 @@ final class ThemePalette {
     int accent, light, mid, dark;
     /** What the roles "in range" and "warning" are drawn as; the roles themselves in Traffic light. Alarm and cold never change. */
     int ok = OK, warn = WARN;
+    /** Moderate consumption uses the safe accent or the neutral caption colour in either mode. */
+    int consumptionAccent = DIM;
     private boolean accentStates;
-    private int ramp;
+    private int pointer;
 
     ThemePalette() {
         set(0xFFFF8A00);
@@ -51,32 +54,62 @@ final class ThemePalette {
         return accentStates;
     }
 
-    /** Derives the ramp from one ARGB accent colour (the alpha is ignored) and selects the state colours. */
+    /** Selects a ramp for the resolved pointer colour (the alpha is ignored) and sets the state colours. */
     void set(int argb, boolean accentStates) {
-        if (ramp == (argb | 0xFF000000) && this.accentStates == accentStates) return;
-        ramp = argb | 0xFF000000;
+        int rgb = argb | 0xFF000000;
+        if (pointer == rgb && this.accentStates == accentStates) return;
+        pointer = rgb;
         this.accentStates = accentStates;
-        ok = accentStates ? accentOk(argb) : OK;
+        switch (pointer) {
+            case 0xFFFF140A: accent = 0xFFE5392F; light = 0xFFFF8F82; mid = 0xFF94241D; dark = 0xFF35120F; break;
+            case 0xFFF76120: accent = 0xFFF26A1B; light = 0xFFFFB27A; mid = 0xFF9A4412; dark = 0xFF361A08; break;
+            case 0xFFFFFFFF: accent = 0xFFE9E8E3; light = 0xFFFFFFFF; mid = 0xFF8F8F8C; dark = 0xFF2B2B2D; break;
+            case 0xFF2E8BFF: accent = 0xFF3F8CFF; light = 0xFF9CC8FF; mid = 0xFF2A5FB3; dark = 0xFF11203A; break;
+            case 0xFFB87333: accent = 0xFFCF7A3B; light = 0xFFF6BD8A; mid = 0xFF8D5226; dark = 0xFF2E1C10; break;
+            default:
+                accent = rgb;
+                light = mix(rgb, 0xFFFFFFFF, 0.55f);
+                mid = mix(rgb, 0xFF000000, 0.32f);
+                dark = mix(rgb, 0xFF000000, 0.78f);
+        }
+        accent = visible(accent, 0xFFFFFFFF);
+        light = visible(light, 0xFFFFFFFF);
+        mid = visible(mid, accent);
+        int safeAccent = accentOk(accent, 0);
+        ok = accentStates && safeAccent != 0 ? safeAccent : OK;
         warn = accentStates ? WARN_ACCENT : WARN;
-        int r = argb >> 16 & 0xFF, g = argb >> 8 & 0xFF, b = argb & 0xFF;
-        accent = 0xFF000000 | argb & 0xFFFFFF;
-        light = mix(r, g, b, 255, 0.55f);
-        mid = mix(r, g, b, 0, 0.32f);
-        dark = mix(r, g, b, 0, 0.78f);
+        consumptionAccent = safeAccent != 0 ? safeAccent : DIM;
     }
 
     /** What is drawn for a role colour; every other colour is drawn as it is. */
     int shown(int color) {
+        if (color == FIXED_OK) return OK;
         if (!accentStates) return color;
         return color == OK ? ok : color == WARN ? warn : color;
     }
 
     /** "In range" in Accent mode: the accent when it is usable, else the Traffic light green. */
     static int accentOk(int argb) {
+        return accentOk(argb, OK);
+    }
+
+    private static int accentOk(int argb, int fallback) {
         int rgb = 0xFF000000 | argb;
         boolean apart = distance(rgb, WARN_ACCENT) >= MIN_DISTANCE && distance(rgb, HOT) >= MIN_DISTANCE && distance(rgb, COOL) >= MIN_DISTANCE;
         boolean seen = contrast(rgb, TRACK) >= MIN_TRACK_CONTRAST && contrast(rgb, TEXT) >= MIN_MARK_CONTRAST;
-        return apart && seen ? rgb : OK;
+        return apart && seen ? rgb : fallback;
+    }
+
+    /** Lifts a fill just enough to stand out against the track. Only visible ramp steps need this. */
+    private static int visible(int color, int target) {
+        if (contrast(color, TRACK) >= MIN_TRACK_CONTRAST) return color;
+        float low = 0f, high = 1f;
+        for (int i = 0; i < 12; i++) {
+            float amount = (low + high) / 2f;
+            if (contrast(mix(color, target, amount), TRACK) >= MIN_TRACK_CONTRAST) high = amount;
+            else low = amount;
+        }
+        return mix(color, target, high);
     }
 
     /** CIE76 colour difference between two opaque sRGB colours. */
@@ -120,7 +153,14 @@ final class ThemePalette {
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
-    private static int mix(int r, int g, int b, int target, float amount) {
-        return 0xFF000000 | Math.round(r + (target - r) * amount) << 16 | Math.round(g + (target - g) * amount) << 8 | Math.round(b + (target - b) * amount);
+    private static int mix(int color, int target, float amount) {
+        int r = blend(color >> 16 & 0xFF, target >> 16 & 0xFF, amount);
+        int g = blend(color >> 8 & 0xFF, target >> 8 & 0xFF, amount);
+        int b = blend(color & 0xFF, target & 0xFF, amount);
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    private static int blend(int from, int to, float amount) {
+        return Math.round(from + (to - from) * amount);
     }
 }

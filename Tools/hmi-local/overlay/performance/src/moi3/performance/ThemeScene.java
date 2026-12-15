@@ -55,7 +55,8 @@ final class ThemeScene {
 
     /** The colour drawn for a colour a layout asks for. */
     int shown(int color) {
-        return roles == null ? color : roles.shown(color);
+        if (roles == null) return color == ThemePalette.FIXED_OK ? ThemePalette.OK : color; // never draw the fixed-green token transparent
+        return roles.shown(color);
     }
 
     void reset() {

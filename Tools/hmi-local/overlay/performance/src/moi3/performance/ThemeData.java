@@ -23,7 +23,7 @@ final class ThemeData {
     static final class Cell {
         String label = "", text = "--", unit = "", note = "", tag = "";
         double value = Double.NaN, min, max = 1, peak = Double.NaN, mark = Double.NaN, idealLow = Double.NaN, idealHigh = Double.NaN;
-        boolean signed, reversed;
+        boolean signed, reversed, consumptionBands;
         /** The gauge has a state (tyre pressure, level, temperature): its target mark and fill never use the accent colour. */
         boolean state;
         /** State colour of the fill (0 = the normal accent ramp) and of the tag text. */
@@ -36,7 +36,7 @@ final class ThemeData {
             value = peak = mark = idealLow = idealHigh = Double.NaN;
             min = 0;
             max = 1;
-            signed = reversed = state = false;
+            signed = reversed = state = consumptionBands = false;
             color = tagColor = 0;
         }
 
@@ -55,7 +55,7 @@ final class ThemeData {
             h = mix(h, mark);
             h = mix(h, idealLow);
             h = mix(h, idealHigh);
-            h = mix(h, (signed ? 1 : 0) + (reversed ? 2 : 0) + (state ? 4 : 0));
+            h = mix(h, (signed ? 1 : 0) + (reversed ? 2 : 0) + (state ? 4 : 0) + (consumptionBands ? 8 : 0));
             h = mix(h, color);
             h = mix(h, tagColor);
             return h;

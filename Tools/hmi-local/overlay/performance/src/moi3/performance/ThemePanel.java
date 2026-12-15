@@ -134,6 +134,8 @@ final class ThemePanel {
         // axis names) are not in the data, and must change with a language change even when the readings do not.
         long signature = ThemeData.mix(data.signature(), HmiLanguage.revision());
         signature = ThemeData.mix(signature, palette.accent);
+        signature = ThemeData.mix(signature, palette.light);
+        signature = ThemeData.mix(signature, palette.mid);
         signature = ThemeData.mix(signature, palette.accentStates() ? 1 : 0);
         signature = ThemeData.mix(signature, (bars ? 1 : 0) + 2 * w + 0x10000L * h);
         signature = ThemeData.mix(ThemeData.mix(signature, top), display);

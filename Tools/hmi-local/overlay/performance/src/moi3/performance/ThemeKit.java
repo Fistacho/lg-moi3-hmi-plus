@@ -7,6 +7,7 @@ final class ThemeKit {
     /** Side margin of the design tile and the first and last content rows. */
     static final float SIDE = 40f, TOP = 124f, BOTTOM = 480f, CENTER_Y = 302f;
     static final float RING_START = -135f, RING_SPAN = 270f;
+    private static final double EFFICIENT_END = 7, MODERATE_END = 12, WARNING_END = 20;
 
     private ThemeKit() {
     }
@@ -67,6 +68,12 @@ final class ThemeKit {
     }
 
     static int fill(ThemeData.Cell cell, ThemePalette palette, float f) {
+        if (cell.consumptionBands) {
+            double value = cell.min + (cell.max - cell.min) * f;
+            if (value < EFFICIENT_END) return ThemePalette.FIXED_OK;
+            if (value < MODERATE_END) return palette.consumptionAccent;
+            return value <= WARNING_END ? ThemePalette.WARN : ThemePalette.HOT;
+        }
         return cell.color != 0 ? cell.color : ramp(f, palette);
     }
 
@@ -146,6 +153,12 @@ final class ThemeKit {
             float zero = position(cell, 0.0);
             scene.arc(cx, cy, inner, outer, ringAngle(Math.min(at, zero)), ringAngle(Math.max(at, zero)), cell.color != 0 ? cell.color : palette.accent);
             scene.radial(cx, cy, ringAngle(zero), inner - 5f, outer + 5f, 2f, ThemePalette.DIM);
+        } else if (cell.consumptionBands) {
+            float efficient = position(cell, EFFICIENT_END), moderate = position(cell, MODERATE_END), warning = position(cell, WARNING_END);
+            scene.arc(cx, cy, inner, outer, RING_START, ringAngle(Math.min(at, efficient)), ThemePalette.FIXED_OK);
+            scene.arc(cx, cy, inner, outer, ringAngle(efficient), ringAngle(Math.min(at, moderate)), palette.consumptionAccent);
+            scene.arc(cx, cy, inner, outer, ringAngle(moderate), ringAngle(Math.min(at, warning)), ThemePalette.WARN);
+            scene.arc(cx, cy, inner, outer, ringAngle(warning), ringAngle(at), ThemePalette.HOT);
         } else if (cell.color != 0) {
             scene.arc(cx, cy, inner, outer, RING_START, ringAngle(at), cell.color);
         } else if (tiers) {

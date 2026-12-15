@@ -123,6 +123,10 @@ final class ThemeReadings {
             cell.min = dial.axisMin;
             cell.max = dial.axisMax;
             cell.signed = dial.axisMin < 0;
+            cell.consumptionBands = "L/100 km".equals(dial.unit)
+                && (kind == VehicleReadings.INSTANT_CONSUMPTION
+                    || kind >= VehicleReadings.SHORT_CONSUMPTION_PRIMARY && kind <= VehicleReadings.LONG_CONSUMPTION_SECONDARY);
+            if (cell.consumptionBands) cell.max = 50;
         }
         if (cell.signed) {
             // Signed axes carry their sign at both ends; the zero in the middle is labelled by the layouts.
@@ -133,7 +137,7 @@ final class ThemeReadings {
             cell.maxText = ThemeKit.scaleLabel(cell.max / 1000, ".");
         } else {
             cell.minText = ThemeKit.scaleLabel(cell.min, ".");
-            cell.maxText = ThemeKit.scaleLabel(cell.max, ".");
+            cell.maxText = cell.consumptionBands ? "50+" : ThemeKit.scaleLabel(cell.max, ".");
         }
         if (kind == VehicleReadings.ENGINE_SPEED) cell.unit = "rpm";
         // Session maximum, on the same axis as the value; only for plain scalar gauges.
@@ -232,6 +236,8 @@ final class ThemeReadings {
         run.max = 1;
         run.minText = ThemeKit.whole(from);
         run.maxText = ThemeKit.whole(target);
+        run.tag = "";
+        run.color = run.tagColor = 0;
         switch (status) {
             case NO_DATA: run.tag = words.text("tile.launch.noData"); run.tagColor = ThemePalette.DIM; break;
             case REVERSE: run.tag = words.text("tile.launch.reverse"); run.tagColor = ThemePalette.WARN; break;
@@ -240,7 +246,7 @@ final class ThemeReadings {
             case READY: run.tag = words.text("tile.launch.ready"); run.tagColor = ThemePalette.OK; break;
             case DONE:
                 run.tag = words.text(record ? "tile.launch.newBest" : "tile.launch.done");
-                run.tagColor = record ? palette.accent : ThemePalette.TEXT;
+                run.color = run.tagColor = ThemePalette.FIXED_OK;
                 break;
             default: break;
         }
@@ -290,6 +296,7 @@ final class ThemeReadings {
             cell.minText = "0";
             cell.maxText = "100";
             ThemeKit.normal(cell);
+            if (i == 0 && cell.color == ThemePalette.OK) cell.color = ThemePalette.FIXED_OK;
         }
     }
 
