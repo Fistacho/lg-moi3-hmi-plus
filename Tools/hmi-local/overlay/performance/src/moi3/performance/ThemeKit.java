@@ -106,11 +106,12 @@ final class ThemeKit {
             scene.rect(x + i * (segment + gap), y, segment, height, color);
         }
         if (cell.signed) scene.rect(x + width * zero - 1.5f, y - 6f, 3f, height + 12f, ThemePalette.DIM);
-        if (Double.isFinite(cell.mark)) {
+        // No data, no marks: the target and peak marks belong to a reading.
+        if (has && Double.isFinite(cell.mark)) {
             float mx = x + width * position(cell, cell.mark);
             scene.triangle(mx - 6f, y + height + 14f, mx + 6f, y + height + 14f, mx, y + height + 2f, cell.state ? ThemePalette.TEXT : palette.light);
         }
-        if (Double.isFinite(cell.peak)) scene.rect(x + width * position(cell, cell.peak) - 2f, y - 6f, 4f, height + 12f, ThemePalette.TEXT);
+        if (has && Double.isFinite(cell.peak)) scene.rect(x + width * position(cell, cell.peak) - 2f, y - 6f, 4f, height + 12f, ThemePalette.TEXT);
     }
 
     /** Full ring track plus fill for one gauge centred on cx, cy with mid radius r and stroke w. */

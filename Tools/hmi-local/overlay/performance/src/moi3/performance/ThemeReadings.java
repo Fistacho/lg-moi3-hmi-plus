@@ -259,8 +259,9 @@ final class ThemeReadings {
                 state.peakRightAt = now;
             }
         }
-        data.peakLeft = state.peakLeft;
-        data.peakRight = state.peakRight;
+        // Peaks belong to a reading: after the signal is lost there is nothing to hold (no data, no marks).
+        data.peakLeft = reading.valid ? state.peakLeft : 0;
+        data.peakRight = reading.valid ? state.peakRight : 0;
     }
 
     private static void compass(Map<?, ?> feed, ThemeData data) {

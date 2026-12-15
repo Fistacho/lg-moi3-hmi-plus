@@ -168,11 +168,14 @@ final class ThemeRing {
             boolean big = i % 9 == 0, mid = i % 3 == 0;
             scene.radial(cx, CY, turn + i * 5f, RADIUS - (big ? 26f : mid ? 18f : 12f), RADIUS - 4f, big ? 4f : 2f, big ? ThemePalette.TEXT : ThemePalette.FAINT);
         }
-        // North: an accent triangle riding the ring, the fixed pointer at the top shows the heading.
-        double a = Math.toRadians(turn);
-        float s = (float) Math.sin(a), c = (float) -Math.cos(a), r0 = RADIUS + 12f, r1 = RADIUS + 34f;
-        scene.triangle(cx + r0 * s, CY + r0 * c, cx + r1 * s - 9f * c, CY + r1 * c + 9f * s, cx + r1 * s + 9f * c, CY + r1 * c - 9f * s, palette.accent);
-        scene.triangle(cx - 10f, CY - RADIUS - 30f, cx + 10f, CY - RADIUS - 30f, cx, CY - RADIUS - 12f, palette.light);
+        // North: an accent triangle riding the ring, the fixed pointer at the top shows the heading. Without a heading there is
+        // nothing to point at, so neither is drawn (no data, no marks).
+        if (has) {
+            double a = Math.toRadians(turn);
+            float s = (float) Math.sin(a), c = (float) -Math.cos(a), r0 = RADIUS + 12f, r1 = RADIUS + 34f;
+            scene.triangle(cx + r0 * s, CY + r0 * c, cx + r1 * s - 9f * c, CY + r1 * c + 9f * s, cx + r1 * s + 9f * c, CY + r1 * c - 9f * s, palette.accent);
+            scene.triangle(cx - 10f, CY - RADIUS - 30f, cx + 10f, CY - RADIUS - 30f, cx, CY - RADIUS - 12f, palette.light);
+        }
         scene.numberUnit(data.headingText, has ? "\u00b0" : "", cx, CY + 22f, 88f, 36f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
         if (has) scene.text(data.headingWord, cx, CY + 68f, 30f, ThemeScene.CENTER, palette.light);
     }

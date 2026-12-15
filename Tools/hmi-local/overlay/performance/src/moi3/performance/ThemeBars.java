@@ -157,7 +157,7 @@ final class ThemeBars {
             float d = (float) Math.max(-1.2, Math.min(1.2, value)) / 1.2f * span / 2f;
             scene.rect(Math.min(mid, mid + d), top, Math.abs(d), height, !peaks && d < 0f ? ThemePalette.WARN : palette.accent);
         }
-        if (peaks && data.showMax) {
+        if (has && peaks && data.showMax) {
             float l = (float) Math.min(1.2, data.peakLeft) / 1.2f * span / 2f, r = (float) Math.min(1.2, data.peakRight) / 1.2f * span / 2f;
             if (l > 0.5f) scene.rect(mid - l - 1.5f, top - 6f, 3f, height + 12f, palette.light);
             if (r > 0.5f) scene.rect(mid + r - 1.5f, top - 6f, 3f, height + 12f, palette.light);
@@ -184,8 +184,11 @@ final class ThemeBars {
                 if (cardinal && wrapped % 90 == 0) scene.text(cardinalLetter(wrapped), x, top + height + 36f, 26f, ThemeScene.CENTER, wrapped == 0 ? palette.light : ThemePalette.DIM);
             }
         }
-        scene.triangle(centre - 9f, top - 14f, centre + 9f, top - 14f, centre, top - 1f, palette.accent);
-        scene.rect(centre - 2f, top, 4f, height, palette.accent);
+        // The pointer belongs to a heading: none without data.
+        if (has) {
+            scene.triangle(centre - 9f, top - 14f, centre + 9f, top - 14f, centre, top - 1f, palette.accent);
+            scene.rect(centre - 2f, top, 4f, height, palette.accent);
+        }
     }
 
     static String cardinalLetter(int degrees) {
