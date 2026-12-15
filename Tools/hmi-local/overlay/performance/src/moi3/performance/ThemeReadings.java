@@ -11,7 +11,8 @@ final class ThemeReadings {
     /** Temperature axes and ideal bands in degrees C: engine oil, coolant, gearbox oil. */
     static final double[][] TEMP_AXIS = {{20, 140}, {20, 130}, {20, 130}};
     static final double[][] TEMP_IDEAL = {{90, 110}, {85, 105}, {75, 100}};
-    private static final String[] TEMP_NAMES = {"instrument.oil", "instrument.coolant", "instrument.gearboxShort"};
+    /** One short word per signal (the three mini rings side by side are narrow), so the captions keep a readable size. */
+    private static final String[] TEMP_NAMES = {"theme.oilShort", "theme.coolantShort", "instrument.gearboxShort"};
     private static final String[] TEMP_SIGNALS = {"oil", "coolant", "gearbox"};
     private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 

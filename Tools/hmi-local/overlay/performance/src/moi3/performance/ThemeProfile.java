@@ -12,7 +12,7 @@ final class ThemeProfile {
     private static final float[] RING_L2 = {109.0f, 62.0f, 43.0f, 40.0f, 40.0f, 50.0f, 75.0f, 75.0f, 121.0f};
     private static final float[] RING_R2 = {109.0f, 60.0f, 43.0f, 40.0f, 40.0f, 50.0f, 78.0f, 78.0f, 115.0f};
     private static final float[] RING_L3 = {Float.NaN, 73.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 55.0f, Float.NaN};
-    private static final float[] RING_R3 = {Float.NaN, 72.0f, 43.0f, 38.0f, 39.0f, 38.0f, 38.0f, 67.0f, Float.NaN};
+    private static final float[] RING_R3 = {Float.NaN, 72.0f, 43.0f, 38.0f, 39.0f, 52.0f, 63.0f, 67.0f, Float.NaN};
     private static final float[] RING_L5 = {36.0f, 37.0f, 36.0f, 41.0f, 36.0f, 36.0f, 36.0f, 36.0f, 157.0f};
     private static final float[] RING_R5 = {35.0f, 35.0f, 35.0f, 84.0f, 47.0f, 47.0f, 35.0f, 35.0f, 84.0f};
     private static final float[] RING_L6 = {197.0f, 167.0f, 158.0f, 157.0f, 160.0f, 156.0f, 181.0f, 181.0f, 181.0f};
