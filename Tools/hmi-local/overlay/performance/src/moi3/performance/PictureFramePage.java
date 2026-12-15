@@ -1,5 +1,7 @@
 package moi3.performance;
 
+import de.vw.mib.graphics.Color;
+import de.vw.mib.graphics.font.FontAttribs;
 import de.vw.mib.graphics.image.Image;
 import de.vw.mib.widgets.AbstractWidget;
 import de.vw.mib.widgets.StaticImage;
@@ -137,7 +139,44 @@ final class PictureFramePage {
 
         StaticImage background() { return picture; }
 
+        private int look;
+        private Color baseColor;
+        private FontAttribs baseFont;
+
+        /**
+         * Chrome only: the photo is the content, so the theme changes just the empty-state and status message (a larger,
+         * brighter line; Ring centred as the standard, Bars slightly smaller). Standard restores the remembered style.
+         */
+        private void chrome() {
+            int next = TileTheme.chrome(PerformancePage.PICTURE_FRAME);
+            if (next == look) return;
+            try {
+                if (look == 0) {
+                    baseColor = status.get_colorForeground();
+                    baseFont = status.get_font();
+                }
+                if (next == 0) {
+                    status.set_colorForeground(baseColor);
+                    status.set_font(baseFont);
+                } else {
+                    status.set_colorForeground(new Color(ThemePalette.TEXT));
+                    status.set_font(new FontAttribs(ThemeScene.FONT, next == TileThemeSettings.THEME_RING ? 34 : 30, 0));
+                }
+                look = next;
+            } catch (RuntimeException | LinkageError failure) {
+                TileTheme.chromeFailed(PerformancePage.PICTURE_FRAME, failure);
+                look = 0;
+                try {
+                    if (baseColor != null) status.set_colorForeground(baseColor);
+                    if (baseFont != null) status.set_font(baseFont);
+                } catch (RuntimeException | LinkageError restoreFailure) {
+                    TileFailures.once("picture frame restore", "tile theme could not restore the picture frame status style", restoreFailure);
+                }
+            }
+        }
+
         void update() {
+            chrome();
             Frame frame = latest;
             long language = HmiLanguage.revision();
             String nextUri = frame.uri == null ? null : frame.uri + "-" + shape;

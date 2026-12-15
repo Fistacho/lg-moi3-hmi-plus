@@ -41,6 +41,25 @@ final class TileTheme {
         return run(item);
     }
 
+    /**
+     * Theme mode for the pages that keep their layout and only change their chrome (Signal Scope, Picture Frame):
+     * Standard (0) when the setting is Standard or the page already failed in a themed paint. Never throws.
+     */
+    static int chrome(int kind) {
+        try {
+            return failed(kind) ? TileThemeSettings.THEME_STANDARD : TileThemeSettings.tileTheme();
+        } catch (RuntimeException | LinkageError | OutOfMemoryError unreadable) {
+            return TileThemeSettings.THEME_STANDARD;
+        }
+    }
+
+    /** A chrome-only page failed while themed: latch it to Standard for the session and log once. */
+    static void chromeFailed(int kind, Throwable failure) {
+        TileFailures.check(failure);
+        if (kind >= 0 && kind < KINDS) failed.set(kind, 1);
+        TileFailures.once("chrome kind=" + kind, "tile theme chrome kind=" + kind + " fell back to the standard look", failure);
+    }
+
     static boolean failed(int kind) {
         return kind >= 0 && kind < KINDS && failed.get(kind) != 0;
     }
