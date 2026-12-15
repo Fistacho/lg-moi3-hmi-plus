@@ -97,10 +97,19 @@ final class ThemeCanvas extends AbstractWidgetUI {
             for (int i = 0; i < drawnLayers; i++) meshes[i].draw(g, alpha);
         } catch (GraphicsException error) {
             latch();
-            logDrawableError(new DrawableException(error));
-        } catch (RuntimeException | LinkageError error) {
+            try {
+                logDrawableError(new DrawableException(error));
+            } catch (RuntimeException | LinkageError | OutOfMemoryError logging) {
+                // Logging must not throw out of paint either.
+            }
+        } catch (RuntimeException | LinkageError | OutOfMemoryError error) {
+            // The framework paints without a safety net: nothing, an out of memory error included, may leave this method.
             latch();
-            TileFailures.once("canvas paint", "tile theme canvas disabled after a paint error", error);
+            try {
+                TileFailures.once("canvas paint", "tile theme canvas disabled after a paint error", error);
+            } catch (RuntimeException | LinkageError | OutOfMemoryError logging) {
+                // The failure is already latched; a second error while logging it is dropped.
+            }
         }
     }
 
