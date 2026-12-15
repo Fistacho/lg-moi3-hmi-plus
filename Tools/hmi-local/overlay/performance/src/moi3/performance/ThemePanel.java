@@ -1,0 +1,203 @@
+package moi3.performance;
+
+import de.vw.mib.graphics.Color;
+import de.vw.mib.graphics.font.FontAttribs;
+import de.vw.mib.graphics.image.Image;
+import de.vw.mib.widgets.StaticImage;
+import de.vw.mib.widgets.TextArea;
+import de.vw.mib.widgets.models.TextAreaModel;
+import de.vw.mib.widgets.models.WidgetModel;
+import de.vw.mib.widgets.params.TextAreaParams;
+import de.vw.mib.widgets.ui.TextAreaUI;
+import java.util.List;
+
+/**
+ * Car adapter of one themed tile page: a canvas widget that draws the ThemeScene strips as GPU meshes and a pool of
+ * text areas for the labels. Only constructed when a theme other than Standard is on.
+ */
+final class ThemePanel {
+    private static final int TEXT_BOX = 440;
+    final int kind, width, display;
+    final StaticImage canvas;
+    final TextArea[] texts = new TextArea[ThemeScene.MAX_LABELS];
+    final ThemeScene scene = new ThemeScene();
+    final ThemeData data = new ThemeData();
+    final ThemePalette palette = new ThemePalette();
+    final ThemeReadings.State state = new ThemeReadings.State();
+    private final ThemeCanvas ui = new ThemeCanvas();
+    private final String[] shownText = new String[ThemeScene.MAX_LABELS];
+    private final int[] shownSize = new int[ThemeScene.MAX_LABELS], shownColor = new int[ThemeScene.MAX_LABELS], shownAlign = new int[ThemeScene.MAX_LABELS];
+    private final int[] shownX = new int[ThemeScene.MAX_LABELS], shownY = new int[ThemeScene.MAX_LABELS];
+    private final boolean[] shownVisible = new boolean[ThemeScene.MAX_LABELS];
+    private final float[] fit = new float[4];
+    private boolean active, built;
+    private long lastSignature;
+
+    private ThemePanel(int kind, int width, int x, TextAreaModel labelStyle, int display) {
+        this.kind = kind;
+        this.width = width;
+        this.display = display;
+        canvas = ClusterPixelControl.image("Theme_Canvas", new Image(), Color.WHITE, x, 0, width, ThemeFit.DESIGN_HEIGHT);
+        canvas.setUI(ui);
+        canvas.set_visible(false);
+        for (int i = 0; i < texts.length; i++) {
+            TextAreaParams params = FactoryTextStyles.copy(labelStyle);
+            params.x = x;
+            params.y = 0;
+            params.width = TEXT_BOX;
+            params.height = 40;
+            params.text = "";
+            params.font = new FontAttribs(ThemeScene.FONT, 20, 0);
+            params.alignmentHorizontal = 0;
+            params.alignmentVertical = 1;
+            params.baselineOffset = 0;
+            params.shorten = false;
+            params.visible = false;
+            TextArea text = new TextArea();
+            text.init(params, "Theme_Text_" + i, 0);
+            text.setUI(new TextAreaUI());
+            texts[i] = text;
+            shownSize[i] = 20;
+            shownColor[i] = 1;
+            shownX[i] = Integer.MIN_VALUE;
+            shownY[i] = Integer.MIN_VALUE;
+        }
+    }
+
+    /** Builds the panel and adds its widgets (canvas first, then the label pool) to out. */
+    static ThemePanel create(int kind, int width, int x, TextAreaModel labelStyle, int display, List<WidgetModel> out) {
+        ThemePanel panel = new ThemePanel(kind, width, x, labelStyle, display);
+        out.add(panel.canvas);
+        for (TextArea text : panel.texts) out.add(text);
+        return panel;
+    }
+
+    boolean active() {
+        return active;
+    }
+
+    /** Widgets this panel adds to its page: the canvas and the label pool. */
+    int widgetCount() {
+        return 1 + texts.length;
+    }
+
+    /** Shows the canvas; the flag is set only once the canvas accepted it, so a failure leaves the panel inactive. */
+    void show() {
+        canvas.set_visible(true);
+        active = true;
+    }
+
+    /**
+     * Hides the canvas and every label, each in its own guard (one widget that refuses must not leave the others up),
+     * whatever this panel believes it showed. Never throws what the theme can survive.
+     */
+    void hideAll() {
+        active = false;
+        try {
+            canvas.set_visible(false);
+        } catch (RuntimeException | LinkageError failure) {
+            TileFailures.once("hide canvas", "tile theme canvas could not be hidden", failure);
+        }
+        for (int i = 0; i < texts.length; i++) {
+            try {
+                if (shownVisible[i] || texts[i].is_visible()) texts[i].set_visible(false);
+            } catch (RuntimeException | LinkageError failure) {
+                TileFailures.once("hide label", "tile theme label could not be hidden", failure);
+            }
+            shownVisible[i] = false;
+        }
+        built = false;
+    }
+
+    /** Frees what the panel holds on the GPU (out of memory recovery). */
+    void release() {
+        active = false;
+        built = false;
+        try {
+            ui.deInit();
+        } catch (RuntimeException | LinkageError failure) {
+            TileFailures.once("release canvas", "tile theme canvas could not be released", failure);
+        }
+    }
+
+    /**
+     * Draws the data into the scene, fits it into the leaning tile of this panel's display slot and updates the
+     * widgets. Throws when the scene is not usable (not finite, a label refused, outside the tile, canvas failed), so
+     * the caller falls back to the standard look.
+     */
+    boolean refresh(boolean bars, int itemWidth, int itemHeight, int top) {
+        int w = itemWidth > 0 ? itemWidth : width, h = itemHeight > 0 ? itemHeight : ThemeFit.DESIGN_HEIGHT;
+        if (ui.failed()) throw new IllegalStateException("canvas failed");
+        // Nothing the scene depends on changed since the last build: keep what is on screen.
+        long signature = data.signature() * 31 + palette.accent;
+        signature = ((signature * 31 + (bars ? 1 : 0)) * 31 + w) * 31 + h;
+        signature = (signature * 31 + top) * 31 + display;
+        if (built && signature == lastSignature) return false;
+        if (canvas.get_width() != w) canvas.set_width(w);
+        if (canvas.get_height() != h) canvas.set_height(h);
+        if (bars) ThemeBars.build(scene, data, palette, TileTheme.WORDS, w);
+        else ThemeRing.build(scene, data, palette, TileTheme.WORDS, w);
+        ThemeFit.compute(w, h, top, display, bars, data.layout, fit);
+        scene.transform(fit[0], fit[1], fit[2], fit[3]);
+        if (!scene.finite() || !scene.within(w, h, 40f)) throw new IllegalStateException("themed layout " + data.layout + " is not usable");
+        boolean changed = ui.publish(scene);
+        if (changed) canvas.repaint();
+        boolean labels = applyLabels();
+        lastSignature = signature;
+        built = true;
+        return labels || changed;
+    }
+
+    private boolean applyLabels() {
+        boolean changed = false;
+        int origin = canvas.get_x();
+        for (int i = 0; i < texts.length; i++) {
+            TextArea text = texts[i];
+            if (i < scene.labelCount) {
+                ThemeScene.Label label = scene.labels[i];
+                int height = ThemeScene.lineHeight(label.size);
+                float left = label.align == ThemeScene.RIGHT ? label.x - TEXT_BOX : label.align == ThemeScene.CENTER ? label.x - TEXT_BOX / 2f : label.x;
+                int x = origin + Math.round(left);
+                int y = Math.round(ThemeScene.lineCenter(label.base, label.size) - height / 2f);
+                if (!label.text.equals(shownText[i])) {
+                    text.set_text(label.text);
+                    shownText[i] = label.text;
+                    changed = true;
+                }
+                if (shownSize[i] != label.size) {
+                    text.set_font(new FontAttribs(ThemeScene.FONT, label.size, 0));
+                    text.set_height(height);
+                    shownSize[i] = label.size;
+                    changed = true;
+                }
+                if (shownColor[i] != label.argb) {
+                    text.set_colorForeground(new Color(label.argb));
+                    shownColor[i] = label.argb;
+                    changed = true;
+                }
+                if (shownAlign[i] != label.align) {
+                    text.set_alignmentHorizontal(label.align);
+                    shownAlign[i] = label.align;
+                    changed = true;
+                }
+                if (shownX[i] != x || shownY[i] != y) {
+                    text.set_x(x);
+                    text.set_y(y);
+                    shownX[i] = x;
+                    shownY[i] = y;
+                    changed = true;
+                }
+                if (!shownVisible[i]) {
+                    text.set_visible(true);
+                    shownVisible[i] = true;
+                    changed = true;
+                }
+            } else if (shownVisible[i]) {
+                text.set_visible(false);
+                shownVisible[i] = false;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+}

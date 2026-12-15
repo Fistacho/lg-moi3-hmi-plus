@@ -1,0 +1,29 @@
+package moi3.performance;
+
+/**
+ * Which themed layout a tile page uses. The theme is keyed by the page kind, and every dial kind whose gauge is a
+ * scalar or steering style gauge in ThemeRegistry gets the scalar layout without being listed here, so a new dial page
+ * that registers a gauge inherits the Ring and Bars treatment automatically.
+ */
+final class ThemeLayouts {
+    private ThemeLayouts() {
+    }
+
+    /** ThemeData layout id for a kind, or -1 when the kind keeps its look (text pages, chrome-only pages). */
+    static int layoutOf(int kind) {
+        switch (kind) {
+            case 0: case 6: case 16: case 17: case 18: case PerformancePage.PICTURE_FRAME: case PerformancePage.SIGNAL_SCOPE:
+            case 2: case 3: case 4: case 5: case 8: case 10: case 12: case VehicleReadings.FUEL: case VehicleReadings.SHIFT_LIGHT: case PerformancePage.ANALOG_CLOCK: case PerformancePage.TEMPERATURE_SUMMARY: case PerformancePage.AUDIO_VU: case PerformancePage.AUDIO_SPECTRUM: case PerformancePage.HMI_MONITOR:
+                return -1;
+            default:
+                String gauge = ThemeRegistry.gauge(kind);
+                if (gauge == null || kind < 0) return -1;
+                String type = VectorDial.classOf(gauge);
+                return "scalar".equals(type) || "steering".equals(type) ? ThemeData.SCALAR : -1;
+        }
+    }
+
+    static boolean supports(int kind) {
+        return layoutOf(kind) >= 0;
+    }
+}

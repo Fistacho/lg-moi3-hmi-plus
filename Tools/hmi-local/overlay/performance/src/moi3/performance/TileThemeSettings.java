@@ -29,6 +29,11 @@ final class TileThemeSettings {
     private static boolean hideTitles;
     private static boolean customNeedle;
     private static int needle,pointerType,ticks;
+    /** Tile theme: the optional alternative tile look. Standard is the default and draws exactly the original pages. */
+    static final int THEME_STANDARD=0,THEME_RING=1,THEME_BARS=2;
+    static final String[] THEME_KEYS={"standard","ring","bars"};
+    static final String[] THEME_LABELS={"Standard","Ring","Bars"};
+    private static int tileTheme;
     static final int[] SCOPE_WINDOWS={10,30,60,120};
     private static String scopeFirst=SignalScopePage.DEFAULT_FIRST,scopeSecond=SignalScopePage.DEFAULT_SECOND;
     private static int scopeWindow=1;
@@ -62,6 +67,9 @@ final class TileThemeSettings {
     static synchronized int selectedNeedle(){load();return customNeedle?needle:0;}
     static synchronized int pointerType(){load();return pointerType;}
     static synchronized int ticks(){load();return ticks;}
+    /** The chosen tile theme (THEME_*); anything unknown reads as Standard. */
+    static synchronized int tileTheme(){load();return tileTheme;}
+    static synchronized void setTileTheme(int value){load();if(value>=0&&value<THEME_KEYS.length&&tileTheme!=value){tileTheme=value;save();}}
     static synchronized String showValuesLabel(){return showValues()?"On":"Off";}
     static synchronized String needleLabel(){return NEEDLE_LABELS[needle()-1];}
     static synchronized String ticksLabel(){return TICK_LABELS[ticks()];}
@@ -111,7 +119,7 @@ final class TileThemeSettings {
         catch(IOException failure){System.err.println("[TILE THEME] Reset failed: "+failure);return false;}
         dialId=DEFAULT_THEME;dialFace=DialFace.BLANK;background=1;
         showValues=true;showMinMax=true;hideTitles=false;customNeedle=false;
-        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
+        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;tileTheme=THEME_STANDARD;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
         scopeFirst=SignalScopePage.DEFAULT_FIRST;scopeSecond=SignalScopePage.DEFAULT_SECOND;scopeWindow=1;
         fixedPhoto=false;photoId="";loaded=true;revision++;
         return true;
@@ -152,6 +160,7 @@ final class TileThemeSettings {
         if(!TileBackgrounds.isAvailable(background)){background=1;migrate=true;}
         showValues=!"false".equals(p.getProperty("showDialValues"));showMinMax=!"false".equals(p.getProperty("showGaugeMinMax"));needle=parse(p.getProperty("needleColor"),NEEDLE_LABELS.length+1);ticks=parse(p.getProperty("tickMode"),TICK_LABELS.length);
         pointerType=parse(p.getProperty("pointerType"),POINTER_TYPE_LABELS.length);
+        tileTheme=themeFromKey(p.getProperty("tileTheme"));
         hideTitles=Boolean.parseBoolean(p.getProperty("hideTileTitles"));
         String first=p.getProperty("scope.first",SignalScopePage.DEFAULT_FIRST);
         String second=p.getProperty("scope.second",SignalScopePage.DEFAULT_SECOND);
@@ -173,6 +182,11 @@ final class TileThemeSettings {
         return name.equals("hmi")||name.equals("oem")||ThemeRegistry.has(name)?name:null;
     }
     private static String[] labels(){List<String> ids=ThemeRegistry.ids();String[] result=new String[ids.size()];for(int i=0;i<result.length;i++)result[i]=ThemeRegistry.label(ids.get(i));return result;}
+    /** Stored key to theme; a missing, empty or unknown key is Standard. */
+    static int themeFromKey(String key){
+        if(key!=null)for(int i=1;i<THEME_KEYS.length;i++)if(THEME_KEYS[i].equals(key.trim().toLowerCase(java.util.Locale.ROOT)))return i;
+        return THEME_STANDARD;
+    }
     private static int parse(String value,int count){try{int result=Integer.parseInt(value);return result>=0&&result<count?result:0;}catch(RuntimeException invalid){return 0;}}
     private static void save(){revision++;write();}
     private static void write(){
@@ -180,6 +194,7 @@ final class TileThemeSettings {
         p.setProperty("showDialValues",String.valueOf(showValues));p.setProperty("tickMode",String.valueOf(ticks));
         if(customNeedle)p.setProperty("needleColor",String.valueOf(needle));
         p.setProperty("pointerType",String.valueOf(pointerType));
+        if(tileTheme!=THEME_STANDARD)p.setProperty("tileTheme",THEME_KEYS[tileTheme]);   // the default leaves the file as it was
         p.setProperty("dialFace",dialFace.id);
         p.setProperty("showGaugeMinMax",String.valueOf(showMinMax));
         p.setProperty("hideTileTitles",Boolean.toString(hideTitles));

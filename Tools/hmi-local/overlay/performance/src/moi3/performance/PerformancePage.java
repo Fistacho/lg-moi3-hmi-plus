@@ -692,6 +692,11 @@ final class PerformancePage {
             new WidgetModel[]{staticImage,performanceItem.title,content,loading}:
             new WidgetModel[]{staticImage,performanceItem.pictureFrame.background(),performanceItem.title,content,loading};
         performanceItem.setChildren(layers);
+        // Where the optional tile theme would put its panel; nothing is built here (Standard builds no theme objects).
+        performanceItem.themeWidth=n2;
+        performanceItem.themeX=dialShift-60-(displayPosition==0?18:0);
+        performanceItem.themeStyles=factoryTextStyles;
+        performanceItem.themeDisplay=displayPosition;
         performanceItem.applyTheme();
         performanceItem.updateStartup(-1);
         performanceItem.showLoading(false);
@@ -780,6 +785,14 @@ final class PerformancePage {
         HmiMonitorPage.Face hmiMonitor;
         SignalScopePage signalScope;
         boolean entranceSelected,entrancePending=true,entranceStarted;
+        // Optional tile theme (see TileTheme): all null/zero unless a theme other than Standard was ever shown on this page.
+        ThemePanel theme;
+        WidgetModel[] themeClassic;boolean[] themeShown;boolean themeHidden;
+        int themeWidth,themeX,themeDisplay;FactoryTextStyles themeStyles;
+        /** Shift light: the themed look still drives the cue stage and the warning background of the standard page. */
+        void themeTick(){if(shiftCue!=null)updateShiftLight();}
+        /** The standard look is back: make its next update rewrite everything it keeps in caches. */
+        void themeRestored(){lastText=null;lastValue=Integer.MIN_VALUE;lastPointer=-1;appliedTheme=-1;if(shiftCue!=null)shiftStage=null;repaint();}
         void prepareEntrance(boolean selected){
             this.selected=selected;
             showLoading(selected);
@@ -970,6 +983,7 @@ final class PerformancePage {
         private long lastVehicleReading=-1;
         /** Update the visible readings only when the presentation changes. */
         void updateReadings() {
+            if(TileTheme.fast(this))return;
             if(visualizer(kind)){repaint();return;}
             if(signalScope!=null){
                 signalScope.tick(LiveTileSource.dialFeed,TileThemeSettings.scopeSignal(true),TileThemeSettings.scopeSignal(false),
@@ -1030,7 +1044,7 @@ final class PerformancePage {
                 shiftBackgroundPhase=phase;
                 refreshShiftBackground();
             }
-            shiftUnavailable.set_visible(!Double.isFinite(rpm));
+            shiftUnavailable.set_visible(!Double.isFinite(rpm)&&!themeHidden);
             int accent=warning?0:ShiftLightTheme.accentColor();
             if(((ShiftLightUI)shiftTrack.getUI()).update(rpm,warning,accent))shiftTrack.repaint();
         }
@@ -1194,6 +1208,7 @@ final class PerformancePage {
             }
             layoutText();
             applyTheme();
+            if(TileTheme.update(this))return;
             if(isLoading()||visualizer(kind))return;
             if(pictureFrame!=null){pictureFrame.update();return;}
             if(hmiMonitor!=null){hmiMonitor.update();return;}
