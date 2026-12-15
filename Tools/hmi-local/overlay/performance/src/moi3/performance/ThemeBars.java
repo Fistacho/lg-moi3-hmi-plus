@@ -23,6 +23,8 @@ final class ThemeBars {
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
             case ThemeData.CLOCK: clock(scene, data, palette, words, width); break;
+            case ThemeData.VU: vu(scene, data, palette, words, width); break;
+            case ThemeData.SPECTRUM: spectrum(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
@@ -207,6 +209,50 @@ final class ThemeBars {
             for (int i = 0; i < 60; i++) scene.rect(L + i * (segment + 2f), 310f, segment, i % 5 == 0 ? 36f : 28f, i <= seconds ? palette.accent : ThemePalette.TRACK);
             scene.text(data.clockSeconds, right, 410f, 30f, ThemeScene.RIGHT, ThemePalette.DIM);
         }
+    }
+
+    private static void vu(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float right = width - L, span = right - L;
+        if (!data.available) {
+            noSignal(scene, data, width / 2f);
+            return;
+        }
+        for (int i = 0; i < 2; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            float top = 150f + i * 150f;
+            scene.text(cell.label, L, top + 28f, 32f, ThemeScene.LEFT, ThemePalette.TEXT);
+            ThemeKit.segments(scene, cell, palette, L, top + 44f, span, 60f, 30, 4f);
+            if (cell.present() && cell.value > cell.max - 4) {
+                float from = L + span * ThemeKit.fraction(cell.max - 4, cell.min, cell.max), to = L + span * ThemeKit.position(cell, cell.value);
+                scene.rect(from, top + 44f, Math.max(0f, to - from), 60f, ThemePalette.HOT);
+            }
+        }
+    }
+
+    /** The audio pages without a signal: no frame, only the words on the plain tile. */
+    private static void noSignal(ThemeScene scene, ThemeData data, float cx) {
+        scene.text(data.footer, cx, 312f, 36f, ThemeScene.CENTER, ThemePalette.TEXT);
+    }
+
+    private static void spectrum(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        if (!data.bandsValid) {
+            noSignal(scene, data, width / 2f);
+            return;
+        }
+        int n = ThemeData.BANDS_COUNT, steps = 14;
+        float span = width - 2 * L, pitch = span / n, bottom = 430f, stepHeight = (bottom - 140f) / steps;
+        for (int i = 0; i < n; i++) {
+            double level = Math.max(0.0, Math.min(1.0, data.bands[i]));
+            int lit = (int) Math.ceil(level * steps - 1e-9);
+            for (int s = 0; s < steps; s++) {
+                float y = bottom - (s + 1) * stepHeight + 3f;
+                scene.rect(L + i * pitch + 2f, y, pitch - 4f, stepHeight - 3f, s < lit ? (s >= steps - 2 ? palette.light : palette.accent) : ThemePalette.TRACK);
+            }
+        }
+        // Frequency axis as in the standard page.
+        scene.text("60", L, 466f, 24f, ThemeScene.LEFT, ThemePalette.DIM);
+        scene.text("1k", width / 2f, 466f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        scene.text("16k", width - L, 466f, 24f, ThemeScene.RIGHT, ThemePalette.DIM);
     }
 
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {

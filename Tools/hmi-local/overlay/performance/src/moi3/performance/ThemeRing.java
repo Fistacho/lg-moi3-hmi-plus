@@ -22,6 +22,8 @@ final class ThemeRing {
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
             case ThemeData.CLOCK: clock(scene, data, palette, words, width); break;
+            case ThemeData.VU: vu(scene, data, palette, words, width); break;
+            case ThemeData.SPECTRUM: spectrum(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
@@ -193,6 +195,49 @@ final class ThemeRing {
         if (has) scene.arc(cx, CY, RADIUS - 5f, RADIUS + 5f, 0f, Math.max(0.5f, (data.clockSecond % 60) * 6f), palette.accent);
         scene.text(data.clockText, cx, CY + 28f, ThemeKit.fitSize(data.clockText, 96f, 2 * RADIUS - 56f), ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM);
         if (has) scene.text(data.clockSeconds, cx, CY + 72f, 26f, ThemeScene.CENTER, ThemePalette.DIM);
+    }
+
+    private static void vu(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        if (!data.available) {
+            noSignal(scene, data, width / 2f, CY);
+            return;
+        }
+        float usable = width - 2 * ThemeKit.SIDE, r = Math.min(104f, usable / 4f - 10f), stroke = Math.max(12f, r * 0.24f), cy = ThemeKit.CENTER_Y - 18f;
+        for (int i = 0; i < 2; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            float cx = width / 2f + (i == 0 ? -1 : 1) * usable / 4f;
+            ThemeKit.ring(scene, cell, palette, cx, cy, r, stroke, true);
+            if (cell.present() && cell.value > cell.max - 4) scene.arc(cx, cy, r - stroke / 2f, r + stroke / 2f, ThemeKit.ringAngle(ThemeKit.fraction(cell.max - 4, cell.min, cell.max)), ThemeKit.ringAngle(ThemeKit.position(cell, cell.value)), ThemePalette.HOT);
+            scene.text(cell.label, cx, cy + r + stroke / 2f + 42f, 34f, ThemeScene.CENTER, ThemePalette.TEXT);
+        }
+    }
+
+    /** The audio pages without a signal: no frame, only the words on the plain tile. */
+    private static void noSignal(ThemeScene scene, ThemeData data, float cx, float cy) {
+        scene.text(data.footer, cx, cy + 10f, 36f, ThemeScene.CENTER, ThemePalette.TEXT);
+    }
+
+    private static void spectrum(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float cx = width / 2f, cy = CY - 10f, inner = 52f, reach = 84f;
+        if (!data.bandsValid) {
+            noSignal(scene, data, cx, cy);
+            return;
+        }
+        int n = ThemeData.BANDS_COUNT;
+        float step = 300f / n, startAngle = -150f;
+        for (int i = 0; i < n; i++) {
+            float a0 = startAngle + i * step + 3f, a1 = startAngle + (i + 1) * step - 3f;
+            double level = data.bands[i];
+            scene.arc(cx, cy, inner, inner + 5f, a0, a1, ThemePalette.TRACK);
+            float tip = inner + 5f + (float) (reach * Math.max(0.0, Math.min(1.0, level)));
+            if (level > 0.02) scene.arc(cx, cy, inner, tip, a0, a1, level > 0.85 ? palette.light : palette.accent);
+        }
+        // Frequency axis as in the standard page: 60 Hz at the start of the ring, 16 kHz at its end, 1 kHz between.
+        double a = Math.toRadians(-150);
+        float edge = inner + 5f + reach + 14f;
+        scene.text("60", cx + edge * (float) Math.sin(a) - 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.RIGHT, ThemePalette.DIM);
+        scene.text("16k", cx - edge * (float) Math.sin(a) + 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.LEFT, ThemePalette.DIM);
+        scene.text("1k", cx, cy + 9f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
     }
 
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {

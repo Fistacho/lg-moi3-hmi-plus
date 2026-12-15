@@ -66,6 +66,8 @@ final class ThemeReadings {
             case ThemeData.ALTITUDE: altitude(feed, data); return true;
             case ThemeData.SHIFT: shift(feed, item, data, words); return true;
             case ThemeData.CLOCK: clock(data, state, now); return true;
+            case ThemeData.VU: vu(data, words); return true;
+            case ThemeData.SPECTRUM: spectrum(data, words); return true;
             default: return false;
         }
     }
@@ -323,5 +325,37 @@ final class ThemeReadings {
         if (second < 0) return;
         data.clockText = String.format(java.util.Locale.ROOT, "%02d:%02d", second / 3600 % 24, second / 60 % 60);
         data.clockSeconds = String.format(java.util.Locale.ROOT, "%02d", second % 60);
+    }
+
+    private static void vu(ThemeData data, ThemeData.Words words) {
+        data.begin(ThemeData.VU, 2);
+        double[] samples = PlaybackFeed.latest();
+        data.available = samples != null;
+        applyVu(data, samples, words);
+    }
+
+    static void applyVu(ThemeData data, double[] samples, ThemeData.Words words) {
+        data.available = samples != null;
+        for (int i = 0; i < 2; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            cell.label = i == 0 ? "L" : "R";
+            cell.min = -40;
+            cell.max = 0;
+            cell.value = samples == null || !Double.isFinite(samples[i]) ? Double.NaN : Math.max(-40, Math.min(0, samples[i]));
+            cell.text = "";
+        }
+        data.footer = samples == null ? words.text("theme.noSignal") : "";
+    }
+
+    private static void spectrum(ThemeData data, ThemeData.Words words) {
+        data.begin(ThemeData.SPECTRUM, 0);
+        applySpectrum(data, PlaybackFeed.latest(), words);
+    }
+
+    static void applySpectrum(ThemeData data, double[] samples, ThemeData.Words words) {
+        data.bandsValid = samples != null && samples.length >= 2 + ThemeData.BANDS_COUNT;
+        for (int i = 0; i < ThemeData.BANDS_COUNT; i++)
+            data.bands[i] = data.bandsValid ? Math.max(0, Math.min(1, (samples[i + 2] + 65) / 65)) : 0;
+        data.footer = data.bandsValid ? "" : words.text("theme.noSignal");
     }
 }

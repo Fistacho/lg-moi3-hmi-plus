@@ -23,6 +23,10 @@ final class ThemeProfile {
     private static final float[] RING_R8 = {Float.NaN, Float.NaN, 178.0f, 174.0f, 134.0f, 134.0f, Float.NaN, Float.NaN, Float.NaN};
     private static final float[] RING_L9 = {196.0f, 164.0f, 137.0f, 129.0f, 116.0f, 129.0f, 137.0f, 164.0f, 196.0f};
     private static final float[] RING_R9 = {196.0f, 164.0f, 137.0f, 129.0f, 116.0f, 129.0f, 137.0f, 164.0f, 196.0f};
+    private static final float[] RING_L10 = {Float.NaN, 69.0f, 46.0f, 40.0f, 40.0f, 46.0f, 66.0f, 148.0f, 148.0f};
+    private static final float[] RING_R10 = {Float.NaN, 70.0f, 46.0f, 40.0f, 40.0f, 45.0f, 66.0f, 146.0f, 146.0f};
+    private static final float[] RING_L11 = {225.0f, 175.0f, 144.0f, 137.0f, 137.0f, 141.0f, 155.0f, 164.0f, 164.0f};
+    private static final float[] RING_R11 = {225.0f, 175.0f, 144.0f, 137.0f, 137.0f, 141.0f, 155.0f, 160.0f, 160.0f};
     private static final float[] RING_L12 = {277.0f, 180.0f, 128.0f, 128.0f, 143.0f, 119.0f, 155.0f, 162.0f, 170.0f};
     private static final float[] RING_R12 = {277.0f, 180.0f, 128.0f, 128.0f, 132.0f, 119.0f, 145.0f, 162.0f, 170.0f};
     private static final float[] BARS_L0 = {12.0f, 17.0f, 25.0f, 34.0f, 36.0f, 35.0f, 31.0f, 36.0f, Float.NaN};
@@ -43,6 +47,10 @@ final class ThemeProfile {
     private static final float[] BARS_R8 = {Float.NaN, 36.0f, 36.0f, 36.0f, 31.0f, 29.0f, Float.NaN, Float.NaN, Float.NaN};
     private static final float[] BARS_L9 = {76.0f, 81.0f, 90.0f, 98.0f, 36.0f, 36.0f, 473.0f, 477.0f, Float.NaN};
     private static final float[] BARS_R9 = {36.0f, 36.0f, 36.0f, 33.0f, 29.0f, 36.0f, 36.0f, 34.0f, Float.NaN};
+    private static final float[] BARS_L10 = {29.0f, 32.0f, 36.0f, 36.0f, 29.0f, 34.0f, 36.0f, 36.0f, Float.NaN};
+    private static final float[] BARS_R10 = {505.0f, 35.0f, 35.0f, 35.0f, 145.0f, 35.0f, 35.0f, 35.0f, Float.NaN};
+    private static final float[] BARS_L11 = {38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 31.0f};
+    private static final float[] BARS_R11 = {37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 34.0f};
     private static final float[] BARS_L12 = {36.0f, 36.0f, 31.0f, 35.0f, 200.0f, 208.0f, 217.0f, 29.0f, 30.0f};
     private static final float[] BARS_R12 = {34.0f, 36.0f, 36.0f, 34.0f, 36.0f, 36.0f, 34.0f, 29.0f, 378.0f};
 
@@ -57,6 +65,8 @@ final class ThemeProfile {
             case 7: return bars ? BARS_L7 : RING_L7;
             case 8: return bars ? BARS_L8 : RING_L8;
             case 9: return bars ? BARS_L9 : RING_L9;
+            case 10: return bars ? BARS_L10 : RING_L10;
+            case 11: return bars ? BARS_L11 : RING_L11;
             case 12: return bars ? BARS_L12 : RING_L12;
             default: return NONE;
         }
@@ -73,6 +83,8 @@ final class ThemeProfile {
             case 7: return bars ? BARS_R7 : RING_R7;
             case 8: return bars ? BARS_R8 : RING_R8;
             case 9: return bars ? BARS_R9 : RING_R9;
+            case 10: return bars ? BARS_R10 : RING_R10;
+            case 11: return bars ? BARS_R11 : RING_R11;
             case 12: return bars ? BARS_R12 : RING_R12;
             default: return NONE;
         }
