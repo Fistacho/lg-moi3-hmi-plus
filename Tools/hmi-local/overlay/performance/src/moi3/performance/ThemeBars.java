@@ -30,6 +30,13 @@ final class ThemeBars {
         }
     }
 
+    /** Size (down to min) at which the number and its unit together fit into room. */
+    private static float fitNumber(String text, String unit, float size, float unitSize, float room, float min) {
+        float unitWidth = unit.isEmpty() ? 0f : ThemeScene.width(unit, unitSize) + Math.max(4f, unitSize * 0.42f);
+        float need = ThemeScene.width(text, size);
+        return need > 0f && need + unitWidth > room ? Math.max(min, size * (room - unitWidth) / need) : size;
+    }
+
     /** Figure size that leaves room for the unit inside the given width. */
     private static float figure(ThemeData.Cell cell, float size, float room) {
         float unit = cell.unit.isEmpty() ? 0f : ThemeScene.width(cell.unit, UNIT) + Math.max(4f, UNIT * 0.42f);
@@ -266,7 +273,10 @@ final class ThemeBars {
         float right = width - L, span = right - L;
         int warn = data.stage == 2 ? ThemePalette.HOT : data.stage == 1 ? ThemePalette.WARN : 0;
         // The speed is the figure; the rpm sits next to it on the same line, in the stage colour.
-        scene.numberUnit(data.speedText, data.speedUnit, right, 424f, 132f, 32f, ThemeScene.RIGHT, ThemePalette.TEXT, ThemePalette.DIM);
+        // The speed gives way to the rpm block: its figure shrinks until at least 16 px stay free between the two.
+        float rpmBlock = ThemeScene.width(cell.text, 34f) + (cell.unit.isEmpty() ? 0f : ThemeScene.width(cell.unit, 22f) + Math.max(4f, 22f * 0.42f));
+        float speedSize = fitNumber(data.speedText, data.speedUnit, 132f, 32f, span - rpmBlock - 16f, 48f);
+        scene.numberUnit(data.speedText, data.speedUnit, right, 424f, speedSize, 32f, ThemeScene.RIGHT, ThemePalette.TEXT, ThemePalette.DIM);
         cell.color = warn;
         scene.text(data.cue, right, 144f, 30f, ThemeScene.RIGHT, ThemePalette.HOT);
         ThemeKit.segments(scene, cell, palette, L, 160f, span, 56f, 32, 4f);

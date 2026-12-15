@@ -53,7 +53,7 @@ final class ThemeProfile {
     private static final float[] BARS_R10 = {505.0f, 35.0f, 35.0f, 35.0f, 145.0f, 35.0f, 35.0f, 35.0f, Float.NaN};
     private static final float[] BARS_L11 = {38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 38.0f, 31.0f};
     private static final float[] BARS_R11 = {37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 37.0f, 34.0f};
-    private static final float[] BARS_L12 = {36.0f, 36.0f, 31.0f, 35.0f, 198.0f, 202.0f, 29.0f, 30.0f, 225.0f};
+    private static final float[] BARS_L12 = {36.0f, 36.0f, 31.0f, 35.0f, 165.0f, 169.0f, 29.0f, 30.0f, 192.0f};
     private static final float[] BARS_R12 = {34.0f, 36.0f, 36.0f, 34.0f, 36.0f, 36.0f, 36.0f, 32.0f, 29.0f};
     private static final float[] BARS_L13 = {31.0f, 36.0f, 31.0f, 35.0f, 31.0f, 33.0f, 31.0f, 31.0f, 36.0f};
     private static final float[] BARS_R13 = {34.0f, 36.0f, 34.0f, 34.0f, 35.0f, 34.0f, 35.0f, 34.0f, 35.0f};
