@@ -31,6 +31,13 @@ final class ThemeFit {
     static final float[] RIGHT_B = {-0.2175f, -0.2152f, -0.2174f, -0.2174f, -0.2152f, 0f};
     static final float[] DOTS_A = {545.4f, 612.4f, 580.4f, 580.4f, 612.4f, 527.0f};
     static final float[] DOTS_B = {-0.2217f, -0.2217f, -0.2217f, -0.2217f, -0.2217f, 0f};
+    /**
+     * The real screen edges in V per display, where they cut the art: the first display starts 8 px left of the screen, the
+     * screens after the first sit 46 px left of it (the page list is right aligned), so the leftmost tile of display 3 is
+     * cut there, and the last display ends at V 557. Nothing may reach past them.
+     */
+    static final float[] CLIP_LEFT = {8f, 0f, 0f, 46f, 0f, 0f};
+    static final float[] CLIP_RIGHT = {1e9f, 1e9f, 1e9f, 1e9f, 1e9f, 557f};
     /** Canvas origin in V (x of canvas pixel 0). */
     static final float[] ORIGIN = {-18f, 0f, 0f, 0f, 0f, 0f};
     /** Shear of Bars rows (px per px): the average lean of the slot's two edges. */
@@ -95,8 +102,8 @@ final class ThemeFit {
             for (int edge = 0; edge < 2; edge++) {
                 float y = DY0 + (i + edge) * band;
                 float yy = yc + s * (y - YC);
-                float min = LEFT_A[slot] + LEFT_B[slot] * yy - origin + MARGIN_LEFT;
-                float max = Math.min(RIGHT_A[slot] + RIGHT_B[slot] * yy - origin - MARGIN_RIGHT, DOTS_A[slot] + DOTS_B[slot] * yy - origin - MARGIN_DOTS);
+                float min = Math.max(LEFT_A[slot] + LEFT_B[slot] * yy, CLIP_LEFT[slot]) - origin + MARGIN_LEFT;
+                float max = Math.min(Math.min(RIGHT_A[slot] + RIGHT_B[slot] * yy, CLIP_RIGHT[slot]) - origin - MARGIN_RIGHT, DOTS_A[slot] + DOTS_B[slot] * yy - origin - MARGIN_DOTS);
                 float lean = s * shear * (YC - y);
                 lowest = Math.max(lowest, min - s * l - lean);
                 highest = Math.min(highest, max - s * r - lean);
