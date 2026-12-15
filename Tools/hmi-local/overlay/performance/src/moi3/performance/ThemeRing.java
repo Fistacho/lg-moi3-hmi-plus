@@ -13,6 +13,7 @@ final class ThemeRing {
 
     static void build(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
         scene.reset();
+        scene.roles(palette);
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
             case ThemeData.ROWS2: case ThemeData.ROWS3: case ThemeData.MONITOR:

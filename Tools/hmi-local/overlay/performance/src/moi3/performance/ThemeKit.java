@@ -82,7 +82,7 @@ final class ThemeKit {
         float left = align == ThemeScene.CENTER ? x - width / 2f : align == ThemeScene.RIGHT ? x - width : x;
         float top = baseline - ThemeScene.ASCENT * size - 4f;
         float height = (ThemeScene.ASCENT + ThemeScene.DESCENT) * size + 8f;
-        scene.rect(left, top, width, height, ThemePalette.tint(color, 0.2f));
+        scene.rect(left, top, width, height, ThemePalette.tint(scene.shown(color), 0.2f));
         scene.rect(left, top, 3f, height, color);
         scene.text(text, left + 3f + 9f, baseline, size, ThemeScene.LEFT, color);
         return width;

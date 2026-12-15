@@ -95,7 +95,7 @@ final class TileTheme {
             if (item.isLoading()) return true;
             item.themeTick();
             hideClassic(item);   // the shift light logic may show its prompt again
-            panel.palette.set(ShiftLightTheme.accentColor());
+            panel.palette.set(ShiftLightTheme.accentColor(), TileThemeSettings.stateColors() == TileThemeSettings.STATES_ACCENT);
             long now = System.nanoTime() / 1000000L;
             if (!ThemeReadings.fill(kind, item, panel.data, WORDS, panel.palette, panel.state, now))
                 throw new IllegalStateException("no themed layout for kind " + kind);

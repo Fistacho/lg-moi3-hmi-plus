@@ -42,9 +42,20 @@ final class ThemeScene {
     int labelCount;
     /** Labels refused because the pool was full (a layout must keep this at 0). */
     int dropped;
+    /** Maps the state role colours of the pages to what is drawn (Accent state colours); null draws them as they are. */
+    private ThemePalette roles;
 
     ThemeScene() {
         for (int i = 0; i < MAX_LABELS; i++) labels[i] = new Label();
+    }
+
+    void roles(ThemePalette palette) {
+        roles = palette;
+    }
+
+    /** The colour drawn for a colour a layout asks for. */
+    int shown(int color) {
+        return roles == null ? color : roles.shown(color);
     }
 
     void reset() {
@@ -101,7 +112,7 @@ final class ThemeScene {
         label.base = baseline;
         label.size = clampSize(size);
         label.align = align;
-        label.argb = argb;
+        label.argb = shown(argb);
     }
 
     /** A number with a smaller unit after it; the pair ends at x (RIGHT), starts at x (LEFT) or is centred on x. */
@@ -141,7 +152,8 @@ final class ThemeScene {
         floor = layers;
     }
 
-    private int layer(int color) {
+    private int layer(int role) {
+        int color = shown(role);
         for (int i = floor; i < layers; i++) if (colors[i] == color) return i;
         if (layers == MAX_LAYERS) return MAX_LAYERS - 1;
         int index = layers++;
