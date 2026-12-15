@@ -58,6 +58,7 @@ final class ThemeReadings {
             case ThemeData.SCALAR: scalar(kind, feed, data); return true;
             case ThemeData.TEMPERATURE: temperature(kind, data, words, palette); return true;
             case ThemeData.ROWS3: temperatures(data, words, palette); return true;
+            case ThemeData.TYRES: tyres(data, words); return true;
             default: return false;
         }
     }
@@ -174,6 +175,29 @@ final class ThemeReadings {
     }
 
     // ---- levels, tyres ------------------------------------------------------------------------------------------
+
+    private static void tyres(ThemeData data, ThemeData.Words words) {
+        data.begin(ThemeData.TYRES, 4);
+        PerformanceValues values = PerformancePage.values;
+        for (int i = 0; i < 4; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            String measured = values.tyre(i), target = values.tyreTarget(i);
+            cell.label = ThemeKit.up(words, "tile.position." + new String[] {"frontLeft", "frontRight", "rearLeft", "rearRight"}[i]);
+            cell.text = measured;
+            cell.value = number(measured);
+            double goal = number(target);
+            cell.min = 0;
+            cell.max = Double.isFinite(goal) && goal > 0 ? goal * 1.4 : Math.max(1, Double.isFinite(cell.value) ? cell.value * 1.4 : 1);
+            if (Double.isFinite(goal) && goal > 0) cell.mark = goal;
+            // Target as a small suffix after the figure ("2.1 / 2.4"); the unit stays next to the figure.
+            boolean known = Double.isFinite(goal) && goal > 0 && !"--".equals(measured);
+            cell.unit = "--".equals(measured) ? "" : values.tyreUnit(i);
+            cell.note = known ? "/ " + target : "";
+            if (values.tyrePressureWarning(i)) cell.color = ThemePalette.WARN;
+            ThemeKit.normal(cell);
+        }
+        data.footer = "";
+    }
 
     // ---- g-meter, compass, altitude ----------------------------------------------------------------------------
 

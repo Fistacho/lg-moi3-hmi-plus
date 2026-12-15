@@ -17,6 +17,7 @@ final class ThemeRing {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
             case ThemeData.ROWS3:
                 rows(scene, data, palette, words, width); break;
+            case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -105,6 +106,30 @@ final class ThemeRing {
             scene.text(cell.label, cx, cy + outer + caption + 4f, ThemeKit.fitSize(cell.label, caption, cellWidth), ThemeScene.CENTER, ThemePalette.DIM);
             String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
             if (!line.isEmpty() && !grid) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        }
+        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.DIM);
+    }
+
+    /**
+     * Four wheels in the car's layout (front row above rear row, left wheel left). Each quadrant has the label on top, a
+     * ring on its left (pressure against the target) and, to the right of the ring, the figure with its unit and below it
+     * the target. The figure is as large as in Bars.
+     */
+    private static void tyres(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float usable = width - 2 * ThemeKit.SIDE, gap = 16f, quadrant = (usable - gap) / 2f;
+        float r = 46f, stroke = 15f, outer = r + stroke / 2f;
+        float[] tops = {ThemeKit.TOP + 6f, ThemeKit.TOP + 6f + 180f};
+        for (int i = 0; i < 4; i++) {
+            ThemeData.Cell c = data.cell(i);
+            float x0 = ThemeKit.SIDE + (i % 2) * (quadrant + gap), top = tops[i / 2];
+            scene.text(c.label, x0, top + 20f, ThemeKit.fitSize(c.label, 22f, quadrant), ThemeScene.LEFT, ThemePalette.DIM);
+            float cy = top + 34f + outer;
+            ThemeKit.ring(scene, c, palette, x0 + outer, cy, r, stroke, false);
+            float x = x0 + 2 * outer + 14f, room = quadrant - 2 * outer - 14f;
+            float unitWidth = c.unit.isEmpty() ? 0f : ThemeScene.width(c.unit, 24f) + 10f;
+            float figure = ThemeKit.fitSize(c.text, 56f, room - unitWidth);
+            scene.numberUnit(c.text, c.unit, x, cy + 6f, figure, 24f, ThemeScene.LEFT, ThemeKit.figureColor(c), ThemePalette.DIM);
+            if (!c.note.isEmpty()) scene.text(c.note, x, cy + 50f, ThemeKit.fitSize(c.note, 26f, room), ThemeScene.LEFT, ThemePalette.DIM);
         }
         if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.DIM);
     }

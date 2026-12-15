@@ -18,6 +18,7 @@ final class ThemeBars {
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
             case ThemeData.ROWS3: rows(scene, data, palette, words, width); break;
+            case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
     }
@@ -105,5 +106,27 @@ final class ThemeBars {
             if (note && !line.isEmpty()) scene.text(line, L, barTop + barHeight + 28f, 22f, ThemeScene.LEFT, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
         }
         if (!data.footer.isEmpty()) scene.text(data.footer, right, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.RIGHT, ThemePalette.DIM);
+    }
+
+    /** Four wheels as a 2 x 2 block keeping the car's layout: front row above rear row, left wheel left. */
+    private static void tyres(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float usable = width - 2 * L, gap = 28f, cell = (usable - gap) / 2f;
+        float[] tops = {ThemeKit.TOP + 8f, ThemeKit.TOP + 8f + 176f};
+        for (int i = 0; i < 4; i++) {
+            ThemeData.Cell c = data.cell(i);
+            // Two upright columns (the fit does not shear this block), so both rows start at the same x.
+            float x = L + (i % 2) * (cell + gap), top = tops[i / 2];
+            scene.text(c.label, x, top + 22f, ThemeKit.fitSize(c.label, 24f, cell), ThemeScene.LEFT, ThemePalette.DIM);
+            float size = 56f, baseline = top + 22f + size;
+            float noteWidth = c.note.isEmpty() ? 0f : ThemeScene.width(c.note, 24f) + 10f, unitWidth = c.unit.isEmpty() ? 0f : ThemeScene.width(c.unit, 24f) + 8f;
+            // Figure, target suffix and unit form one line: "2.1 / 2.4 bar".
+            float figure = ThemeKit.fitSize(c.text, size, cell - noteWidth - unitWidth);
+            float figureWidth = ThemeScene.width(c.text, figure);
+            scene.text(c.text, x, baseline, figure, ThemeScene.LEFT, ThemeKit.figureColor(c));
+            if (!c.note.isEmpty()) scene.text(c.note, x + figureWidth + 10f, baseline, 24f, ThemeScene.LEFT, ThemePalette.DIM);
+            if (!c.unit.isEmpty()) scene.text(c.unit, x + figureWidth + noteWidth + 8f, baseline, 24f, ThemeScene.LEFT, ThemePalette.DIM);
+            ThemeKit.segments(scene, c, palette, x, baseline + 14f, cell, 16f, 14, 3f);
+        }
+        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
     }
 }
