@@ -13,7 +13,7 @@ public final class TileFeed {
     static {CORE.addAll(Arrays.asList("fuel","soc","boardnet.voltage","elec","yaw","gear.current","gear.recommended","gear.mode","gear.reverse","pdc","cta","lights","doors","climate",
         "rsi.engine.relativePressure","rsi.engine.maxPressure","rsi.engine.power","rsi.engine.absolutePressure",
         "consumption.short.primary","consumption.short.secondary","consumption.long.primary","consumption.long.secondary"));}
-    static {CORE.addAll(Arrays.asList("dsi.vehicleSpeed","dsi.esp.oversteer","dsi.esp.understeer","fuel.remaining","battery.remainingEnergy",SignalBook.NORMALIZED_TORQUE,SignalBook.SAMPLED_TORQUE));}
+    static {CORE.addAll(Arrays.asList("dsi.vehicleSpeed","dsi.esp.oversteer","dsi.esp.understeer","fuel.remaining","battery.remainingEnergy",SignalBook.NORMALIZED_TORQUE,SignalBook.SAMPLED_TORQUE,CurrentConsumptionSource.ID));}
     static {
         CORE.addAll(Arrays.asList(SignalBook.TYRE_TARGET_IDS));
         CORE.addAll(Arrays.asList(SignalBook.TYRE_STATUS_IDS));
