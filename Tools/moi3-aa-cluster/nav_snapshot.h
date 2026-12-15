@@ -137,7 +137,9 @@ static inline int nav_snapshot_update(struct cluster_navigation *nav, unsigned i
     nav_snapshot_copy(&next, nav);
     if (id == 0x8003) {
         unsigned long long state;
-        if (nav_find(payload, 1, 0, 0, &state) != 1 || state > 3) return 0;
+        /* 0 unavailable, 1 active, 2 inactive. 3 is rerouting: keep the current guidance
+         * (destination, ETA, maneuver) until the new route replaces it. */
+        if (nav_find(payload, 1, 0, 0, &state) != 1 || state > 2) return 0;
         cluster_nav_reset(&next);
         next.active = state == 1;
     } else {
