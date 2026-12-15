@@ -16,6 +16,9 @@ final class ThemeReadings {
     private static final String[] TEMP_SIGNALS = {"oil", "coolant", "gearbox"};
     /** Top of the rev axis in thousand rpm, formatted once. */
     private static final String RPM_TOP = Integer.toString(VehicleReadings.RPM_MAX / 1000);
+    /** Catalogue keys of the tyre captions and of the monitor gauges, spelled out once instead of joined on every refresh. */
+    private static final String[] TYRE_KEYS = {"tile.position.frontLeft", "tile.position.frontRight", "tile.position.rearLeft", "tile.position.rearRight"};
+    private static final String[] MONITOR_KEYS = {"tile.monitor.cpu", "tile.monitor.memory", "tile.monitor.storage", "tile.monitor.heap"};
     private static final String[] COMPASS_WORDS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
 
     private ThemeReadings() {
@@ -160,7 +163,7 @@ final class ThemeReadings {
         }
         int state = tempState(cell.value, low, high, fahrenheit ? 18 : 10);
         cell.color = state < 0 ? 0 : stateColor(state, palette);
-        cell.tag = state < 0 ? "" : words.text(stateKey(state)).toUpperCase(java.util.Locale.ROOT);
+        cell.tag = state < 0 ? "" : ThemeKit.up(words, stateKey(state));
         cell.tagColor = state < 0 ? ThemePalette.DIM : stateColor(state, palette);
         cell.minText = ThemeKit.scaleLabel(cell.min, ".");
         cell.maxText = ThemeKit.scaleLabel(cell.max, ".");
@@ -219,7 +222,7 @@ final class ThemeReadings {
         for (int i = 0; i < 4; i++) {
             ThemeData.Cell cell = data.cell(i);
             String measured = values.tyre(i), target = values.tyreTarget(i);
-            cell.label = ThemeKit.up(words, "tile.position." + new String[] {"frontLeft", "frontRight", "rearLeft", "rearRight"}[i]);
+            cell.label = ThemeKit.up(words, TYRE_KEYS[i]);
             cell.text = measured;
             cell.value = number(measured);
             double goal = number(target);
@@ -370,11 +373,10 @@ final class ThemeReadings {
     }
 
     static void applyMonitor(ThemeData data, HmiMonitorReadings.Snapshot snapshot, ThemeData.Words words) {
-        String[] keys = {"cpu", "memory", "storage", "heap"};
         double[] values = {snapshot.cpu, snapshot.memory, snapshot.storage, snapshot.heap};
         for (int i = 0; i < 4; i++) {
             ThemeData.Cell cell = data.cell(i);
-            cell.label = ThemeKit.up(words, "tile.monitor." + keys[i]);
+            cell.label = ThemeKit.up(words, MONITOR_KEYS[i]);
             cell.value = Double.isFinite(values[i]) ? values[i] : Double.NaN;
             cell.text = Double.isFinite(values[i]) ? Long.toString(Math.round(values[i])) : "--";
             cell.unit = Double.isFinite(values[i]) ? "%" : "";
