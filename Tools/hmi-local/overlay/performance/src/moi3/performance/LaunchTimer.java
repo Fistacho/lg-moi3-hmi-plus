@@ -173,6 +173,7 @@ final class LaunchTimer {
         if (!(elapsed >= (target - from) / MAX_KMH_PER_S)) {
             elapsed = Double.NaN;
             state = STOPPED;
+            restSince = belowSince = -1; // a standing start must rest again before it re-arms
             return;
         }
         last = elapsed;
