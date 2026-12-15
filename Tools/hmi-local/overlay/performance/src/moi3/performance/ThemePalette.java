@@ -10,8 +10,8 @@ package moi3.performance;
  * <li>Accent: "in range" is drawn in the accent colour, the warning in a more yellow amber ({@link #WARN_ACCENT}), the
  * alarm stays red and cold stays blue. The state word is always printed. An accent that cannot be told apart from the
  * other three states, that has too little contrast to the tile or that would hide the pointer mark is not used for "in
- * range": a neutral light grey ({@link #OK_NEUTRAL}) is used instead (red, orange, blue, yellow and white fall under
- * this rule; see {@link #accentOk(int)}).</li>
+ * range": the Traffic light green ({@link #OK}) is used instead (red, orange, blue, yellow and white fall under this
+ * rule; see {@link #accentOk(int)}).</li>
  * </ul>
  */
 final class ThemePalette {
@@ -25,8 +25,6 @@ final class ThemePalette {
     static final int OK = 0xFF6FCF97;
     /** Warning in Accent mode: more yellow than {@link #WARN}, clearly apart from the orange and Cupra pointer colours. */
     static final int WARN_ACCENT = 0xFFFFCB2E;
-    /** "In range" in Accent mode when the accent itself cannot be used. */
-    static final int OK_NEUTRAL = 0xFFB9BCC8;
     /** Smallest CIE76 distance between "in range" and each of warning, alarm and cold. */
     static final float MIN_DISTANCE = 30f;
     /** Smallest contrast ratios of "in range" to the track and to the pointer mark. */
@@ -73,12 +71,12 @@ final class ThemePalette {
         return color == OK ? ok : color == WARN ? warn : color;
     }
 
-    /** "In range" in Accent mode: the accent when it is usable, else the neutral grey. */
+    /** "In range" in Accent mode: the accent when it is usable, else the Traffic light green. */
     static int accentOk(int argb) {
         int rgb = 0xFF000000 | argb;
         boolean apart = distance(rgb, WARN_ACCENT) >= MIN_DISTANCE && distance(rgb, HOT) >= MIN_DISTANCE && distance(rgb, COOL) >= MIN_DISTANCE;
         boolean seen = contrast(rgb, TRACK) >= MIN_TRACK_CONTRAST && contrast(rgb, TEXT) >= MIN_MARK_CONTRAST;
-        return apart && seen ? rgb : OK_NEUTRAL;
+        return apart && seen ? rgb : OK;
     }
 
     /** CIE76 colour difference between two opaque sRGB colours. */
