@@ -21,6 +21,7 @@ final class ThemeRing {
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
+            case ThemeData.CLOCK: clock(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
@@ -179,6 +180,19 @@ final class ThemeRing {
         float cx = width / 2f;
         // Altitude has no scale, so there is nothing to draw but the figure and its unit (the same in Bars).
         scene.numberUnit(cell.text, cell.unit, cx, CY + 32f, ThemeKit.fitSize(cell.text, 120f, 2 * RADIUS - 20f), 34f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    private static void clock(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float cx = width / 2f;
+        boolean has = data.clockSecond >= 0;
+        scene.arc(cx, CY, RADIUS - 5f, RADIUS + 5f, 0f, 360f, ThemePalette.TRACK);
+        for (int i = 0; i < 60; i++) {
+            boolean hour = i % 5 == 0;
+            scene.radial(cx, CY, i * 6f, RADIUS + 12f, RADIUS + (hour ? 30f : 20f), hour ? 3f : 2f, hour ? ThemePalette.DIM : ThemePalette.FAINT);
+        }
+        if (has) scene.arc(cx, CY, RADIUS - 5f, RADIUS + 5f, 0f, Math.max(0.5f, (data.clockSecond % 60) * 6f), palette.accent);
+        scene.text(data.clockText, cx, CY + 28f, ThemeKit.fitSize(data.clockText, 96f, 2 * RADIUS - 56f), ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM);
+        if (has) scene.text(data.clockSeconds, cx, CY + 72f, 26f, ThemeScene.CENTER, ThemePalette.DIM);
     }
 
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {

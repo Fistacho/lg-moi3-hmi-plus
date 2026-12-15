@@ -65,6 +65,7 @@ final class ThemeReadings {
             case ThemeData.COMPASS: compass(feed, data); return true;
             case ThemeData.ALTITUDE: altitude(feed, data); return true;
             case ThemeData.SHIFT: shift(feed, item, data, words); return true;
+            case ThemeData.CLOCK: clock(data, state, now); return true;
             default: return false;
         }
     }
@@ -296,5 +297,31 @@ final class ThemeReadings {
         data.redline = (double) VehicleReadings.RPM_REDLINE / VehicleReadings.RPM_MAX;
         data.stage = item.shiftStage == ShiftCue.Stage.RED ? 2 : item.shiftStage == ShiftCue.Stage.YELLOW ? 1 : 0;
         if (data.stage == 2) data.cue = words.text("theme.shift");
+    }
+
+    private static void clock(ThemeData data, State state, long now) {
+        data.begin(ThemeData.CLOCK, 0);
+        if (state.clockPoll < 0 || now - state.clockPoll >= 1000) {
+            state.clockPoll = now;
+            state.clockSecond = NavTileGuidance.carClockSecond();
+        }
+        int second = state.clockSecond;
+        if (second != state.cachedSecond) {
+            applyClock(data, second);
+            state.cachedSecond = second;
+            state.cachedText = data.clockText;
+            state.cachedSeconds = data.clockSeconds;
+        } else {
+            data.clockSecond = second;
+            data.clockText = state.cachedText;
+            data.clockSeconds = state.cachedSeconds;
+        }
+    }
+
+    static void applyClock(ThemeData data, int second) {
+        data.clockSecond = second;
+        if (second < 0) return;
+        data.clockText = String.format(java.util.Locale.ROOT, "%02d:%02d", second / 3600 % 24, second / 60 % 60);
+        data.clockSeconds = String.format(java.util.Locale.ROOT, "%02d", second % 60);
     }
 }

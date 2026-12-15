@@ -22,6 +22,7 @@ final class ThemeBars {
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
             case ThemeData.ALTITUDE: altitude(scene, data, palette, words, width); break;
+            case ThemeData.CLOCK: clock(scene, data, palette, words, width); break;
             case ThemeData.SHIFT: shift(scene, data, palette, words, width); break;
             default: scalar(scene, data, palette, words, width);
         }
@@ -194,6 +195,18 @@ final class ThemeBars {
         float right = width - L;
         // Altitude has no scale, so there is only the figure and its unit (the same as in Ring).
         scene.numberUnit(cell.text, cell.unit, right, 300f, figure(cell, 132f, right - L), 34f, ThemeScene.RIGHT, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+    }
+
+    private static void clock(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        float right = width - L, span = right - L;
+        boolean has = data.clockSecond >= 0;
+        scene.text(data.clockText, right, 270f, ThemeKit.fitSize(data.clockText, 140f, span), ThemeScene.RIGHT, has ? ThemePalette.TEXT : ThemePalette.DIM);
+        if (has) {
+            int seconds = data.clockSecond % 60;
+            float segment = (span - 59 * 2f) / 60f;
+            for (int i = 0; i < 60; i++) scene.rect(L + i * (segment + 2f), 310f, segment, i % 5 == 0 ? 36f : 28f, i <= seconds ? palette.accent : ThemePalette.TRACK);
+            scene.text(data.clockSeconds, right, 410f, 30f, ThemeScene.RIGHT, ThemePalette.DIM);
+        }
     }
 
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
