@@ -127,6 +127,16 @@ final class ThemePanel {
      * the caller falls back to the standard look.
      */
     boolean refresh(boolean bars, int itemWidth, int itemHeight, int top) {
+        return refresh(bars, itemWidth, itemHeight, top, 0f, 0f, 0f);
+    }
+
+    /**
+     * Same, with the ring on a dial face when faceSize > 0: the ring is built on the dial (centre faceX, faceY and diameter
+     * faceSize, in the coordinates of the canvas) and not fitted into the leaning tile: the face is the standard dial, which
+     * already sits where the standard page puts it.
+     */
+    boolean refresh(boolean bars, int itemWidth, int itemHeight, int top, float faceSize, float faceX, float faceY) {
+        boolean face = faceSize > 0f && !bars;
         int w = itemWidth > 0 ? itemWidth : width, h = itemHeight > 0 ? itemHeight : ThemeFit.DESIGN_HEIGHT;
         if (ui.failed()) throw new IllegalStateException("canvas failed");
         // Nothing the scene depends on changed since the last build: keep what is on screen.
@@ -139,13 +149,23 @@ final class ThemePanel {
         signature = ThemeData.mix(signature, palette.accentStates() ? 1 : 0);
         signature = ThemeData.mix(signature, (bars ? 1 : 0) + 2 * w + 0x10000L * h);
         signature = ThemeData.mix(ThemeData.mix(signature, top), display);
+        if (face) {
+            signature = ThemeData.mix(signature, 0x46414345L);
+            signature = ThemeData.mix(signature, Float.floatToIntBits(faceSize));
+            signature = ThemeData.mix(signature, Float.floatToIntBits(faceX));
+            signature = ThemeData.mix(signature, Float.floatToIntBits(faceY));
+        }
         if (built && signature == lastSignature) return false;
         if (canvas.get_width() != w) canvas.set_width(w);
         if (canvas.get_height() != h) canvas.set_height(h);
-        if (bars) ThemeBars.build(scene, data, palette, TileTheme.WORDS, w);
-        else ThemeRing.build(scene, data, palette, TileTheme.WORDS, w);
-        ThemeFit.compute(w, h, top, display, bars, data.layout, fit);
-        scene.transform(fit[0], fit[1], fit[2], fit[3]);
+        if (face) {
+            ThemeRing.buildFace(scene, data, palette, TileTheme.WORDS, faceX, faceY, faceSize);   // no fit: the dial is where the standard page has it
+        } else {
+            if (bars) ThemeBars.build(scene, data, palette, TileTheme.WORDS, w);
+            else ThemeRing.build(scene, data, palette, TileTheme.WORDS, w);
+            ThemeFit.compute(w, h, top, display, bars, data.layout, fit);
+            scene.transform(fit[0], fit[1], fit[2], fit[3]);
+        }
         if (!scene.finite() || !scene.within(w, h, 40f)) throw new IllegalStateException("themed layout " + data.layout + " is not usable");
         boolean changed = ui.publish(scene);
         if (changed) canvas.repaint();

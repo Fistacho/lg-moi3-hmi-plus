@@ -1,5 +1,6 @@
 package moi3.performance;
 
+import de.vw.mib.widgets.TextArea;
 import de.vw.mib.widgets.models.ViewModel;
 import de.vw.mib.widgets.models.WidgetModel;
 import java.util.ArrayList;
@@ -89,23 +90,95 @@ final class TileTheme {
                 if (item.themeHidden) restore(item);
                 return false;
             }
+            boolean face = faceMode(item, mode);
             if (panel == null) panel = attach(item);
-            if (!item.themeHidden) activate(item, panel);
-            else hideClassic(item);
+            if (!item.themeHidden) activate(item, panel, face);
+            else hideClassic(item, face);
+            applyFace(item, face);
             if (item.isLoading()) return true;
             item.themeTick();
-            hideClassic(item);   // the shift light logic may show its prompt again
+            hideClassic(item, face);   // the shift light logic may show its prompt again
             panel.palette.set(ShiftLightTheme.accentColor(), TileThemeSettings.stateColors() == TileThemeSettings.STATES_ACCENT);
             long now = System.nanoTime() / 1000000L;
             if (!ThemeReadings.fill(kind, item, panel.data, WORDS, panel.palette, panel.state, now))
                 throw new IllegalStateException("no themed layout for kind " + kind);
+            boolean repaint = false;
+            float size = 0f, cx = 0f, cy = 0f;
+            if (face) {
+                // The ring and the scale numbers share the axis of the dial; the ring sits on the dial, in canvas coordinates.
+                ThemeReadings.faceAxis(kind, panel.data);
+                repaint = faceLabels(item, panel.data.cell(0));
+                size = item.dial.get_height();
+                // The canvas (themeX) and the dial carry the same display-0 shift of the gate, so the dial centre relative to the
+                // canvas is the page's own centring (DialLayout.x), whatever that shift is.
+                cx = DialLayout.x(item.themeWidth, Math.round(size)) + size / 2f;
+                cy = item.dial.get_y() + size / 2f;
+            }
             int top = item.title == null ? 0 : DialLayout.topBelowTitle(item.title.get_y(), item.title.get_height(), item.title.get_lineSpacing());
-            if (panel.refresh(mode == TileThemeSettings.THEME_BARS, item.get_width(), item.get_height(), top)) item.repaint();
+            if (panel.refresh(mode == TileThemeSettings.THEME_BARS, item.get_width(), item.get_height(), top, size, cx, cy)) repaint = true;
+            if (repaint) item.repaint();
             return true;
         } catch (Throwable failure) {
             giveUp(item, failure);
             return false;
         }
+    }
+
+    /** Ring on a dial face now: Ring theme, a face chosen in the settings and a single-value dial page (see ThemeLayouts.faceMode). */
+    private static boolean faceMode(PerformancePage.PerformanceItem item, int mode) {
+        return item.dial != null && ThemeLayouts.faceMode(mode, item.kind, TileThemeSettings.dialFace(), item.dial.getUI() instanceof VectorInstrumentsUI);
+    }
+
+    /** The widgets of the standard dial that the face mode keeps visible: the dial itself (the face) and its scale numbers. */
+    private static boolean faceWidget(PerformancePage.PerformanceItem item, WidgetModel widget) {
+        return widget == item.dial || isScaleLabel(item, widget);
+    }
+
+    /** One of the scale numbers of the standard dial. */
+    private static boolean isScaleLabel(PerformancePage.PerformanceItem item, WidgetModel widget) {
+        WidgetModel[] labels = item.dialLabels;
+        if (labels != null) for (int i = 0; i < labels.length; i++) if (labels[i] == widget) return true;
+        return false;
+    }
+
+    /**
+     * Puts the standard dial in or out of face-only mode. In: the dial draws its face and marks (nothing else) and shows, with
+     * its scale numbers when Show values is on; out: the dial goes back to its full look (it is hidden by hideClassic, or restored).
+     */
+    private static void applyFace(PerformancePage.PerformanceItem item, boolean face) {
+        if (face) {
+            if (!item.dial.is_visible()) item.dial.set_visible(true);
+            boolean show = TileThemeSettings.showValues();
+            WidgetModel[] labels = item.dialLabels;
+            if (labels != null) for (int i = 0; i < labels.length; i++) if (labels[i].is_visible() != show) labels[i].set_visible(show);
+            if (((VectorInstrumentsUI) item.dial.getUI()).setFaceOnly(true)) item.dial.repaint();
+            item.themeFace = true;
+        } else if (item.themeFace) {
+            item.themeFace = false;
+            item.themeAxisMin = item.themeAxisMax = Double.NaN;
+            if (item.dial != null && item.dial.getUI() instanceof VectorInstrumentsUI && ((VectorInstrumentsUI) item.dial.getUI()).setFaceOnly(false)) item.dial.repaint();
+        }
+    }
+
+    /** Writes the five scale numbers from the axis of the themed cell, only when the axis (and so the text) changes; returns whether it did. */
+    static boolean faceLabels(PerformancePage.PerformanceItem item, ThemeData.Cell cell) {
+        TextArea[] labels = item.dialLabels;
+        if (labels == null || (item.themeAxisMin == cell.min && item.themeAxisMax == cell.max && item.themeAxisBands == cell.consumptionBands)) return false;
+        item.themeAxisMin = cell.min;
+        item.themeAxisMax = cell.max;
+        item.themeAxisBands = cell.consumptionBands;
+        boolean changed = false;
+        for (int i = 0; i < labels.length; i++) {
+            double value = cell.min + (cell.max - cell.min) * i / (labels.length - 1);
+            if (item.kind == VehicleReadings.ENGINE_SPEED) value /= 1000;   // the tachometer scale is in thousands of rpm
+            String text = ThemeKit.faceScale(value);
+            if (cell.consumptionBands && i == labels.length - 1) text += "+";
+            if (!text.equals(labels[i].get_text())) {
+                labels[i].set_text(text);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /** Builds the themed widgets once and adds them to the page; a page that is already shown gets them initialised and activated like upstream late additions. */
@@ -130,19 +203,22 @@ final class TileTheme {
         return panel;
     }
 
-    /** Remembers which standard widgets are shown, hides them all and shows the themed panel. */
-    private static void activate(PerformancePage.PerformanceItem item, ThemePanel panel) {
+    /**
+     * Remembers which standard widgets are shown, hides them and shows the themed panel. Ring on a dial face (face) keeps two
+     * widgets of the standard dial visible: the dial itself, which is the face, and its scale numbers.
+     */
+    private static void activate(PerformancePage.PerformanceItem item, ThemePanel panel, boolean face) {
         WidgetModel[] classic = item.themeClassic;
         for (int i = 0; i < classic.length; i++) item.themeShown[i] = classic[i].is_visible();
         item.themeHidden = true;   // from here on a failure restores the standard widgets
-        for (int i = 0; i < classic.length; i++) classic[i].set_visible(false);
+        for (int i = 0; i < classic.length; i++) if (!face || !faceWidget(item, classic[i])) classic[i].set_visible(false);
         panel.show();
     }
 
-    /** The standard code paths may show a widget again (scale labels, level rows); keep them hidden while themed. */
-    private static void hideClassic(PerformancePage.PerformanceItem item) {
+    /** The standard code paths may show a widget again (scale labels, level rows); keep them hidden while themed (on a dial face: all but the dial and its scale numbers). */
+    private static void hideClassic(PerformancePage.PerformanceItem item, boolean face) {
         WidgetModel[] classic = item.themeClassic;
-        for (int i = 0; i < classic.length; i++) if (classic[i].is_visible()) classic[i].set_visible(false);
+        for (int i = 0; i < classic.length; i++) if (classic[i].is_visible() && (!face || !faceWidget(item, classic[i]))) classic[i].set_visible(false);
     }
 
     /**
@@ -150,10 +226,28 @@ final class TileTheme {
      * panel is hidden, then the page's caches are reset. Safe to call at any point and more than once.
      */
     private static void restore(PerformancePage.PerformanceItem item) {
+        try {
+            // The dial leaves its face-only mode first, so the standard look draws its needle and arc again.
+            item.themeFace = false;
+            if (item.dial != null && item.dial.getUI() instanceof VectorInstrumentsUI && ((VectorInstrumentsUI) item.dial.getUI()).setFaceOnly(false)) item.dial.repaint();
+        } catch (Throwable failure) {
+            TileFailures.check(failure);
+            TileFailures.once("restore dial", "tile theme could not leave the face-only dial", failure);
+        }
         WidgetModel[] classic = item.themeClassic;
         boolean[] shown = item.themeShown;
         if (classic != null && shown != null) {
             for (int i = 0; i < classic.length && i < shown.length; i++) {
+                if (isScaleLabel(item, classic[i])) {
+                    // A scale number is shown by the Show values setting as it is now, not as it was when the theme took over.
+                    try {
+                        classic[i].set_visible(TileThemeSettings.showValues());
+                    } catch (Throwable failure) {
+                        TileFailures.check(failure);
+                        TileFailures.once("restore scale number", "tile theme could not set a scale number again", failure);
+                    }
+                    continue;
+                }
                 if (!shown[i]) continue;
                 try {
                     classic[i].set_visible(true);

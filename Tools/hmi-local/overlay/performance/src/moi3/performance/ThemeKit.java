@@ -7,7 +7,7 @@ final class ThemeKit {
     /** Side margin of the design tile and the first and last content rows. */
     static final float SIDE = 40f, TOP = 124f, BOTTOM = 480f, CENTER_Y = 302f;
     static final float RING_START = -135f, RING_SPAN = 270f;
-    private static final double EFFICIENT_END = 7, MODERATE_END = 12, WARNING_END = 20;
+    static final double EFFICIENT_END = 7, MODERATE_END = 12, WARNING_END = 20;
 
     private ThemeKit() {
     }
@@ -99,6 +99,15 @@ final class ThemeKit {
         double rounded = Math.rint(value);
         if (Math.abs(value - rounded) >= 1e-6) return ThemeData.fixed(value, 1, separator);
         return whole((long) rounded);
+    }
+
+    /**
+     * Scale number of a dial on its face: whole numbers and one decimal as the standard scale numbers (PerformanceValues.scaleLabel),
+     * two decimals below 10 so the quarter steps of a 0..3 axis read 0.75 and 2.25 as on the standard boost dial.
+     */
+    static String faceScale(double value) {
+        if (Math.abs(value) >= 10 || Math.abs(value - Math.rint(value)) < 1e-6) return PerformanceValues.scaleLabel(value);
+        return java.math.BigDecimal.valueOf(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     /** Axis end with its sign ("+800"); the text of a whole axis end is kept, so a steady axis builds nothing per refresh. */

@@ -31,6 +31,156 @@ final class ThemeRing {
         }
     }
 
+    // ---- Ring on a dial face ---------------------------------------------------------------------------------------
+
+    /** The face the ring sits on is drawn at a reference size of 362 px; the ring is 125.5 px (outer edge) by 20 px there, inside the printed ticks, and everything scales with size / 362. */
+    static final float FACE_REF = 362f, FACE_OUTER = 125.5f, FACE_WIDTH = 20f;
+    /**
+     * Colours the face ring needs, as opaque equivalents over the face's #222222 (the alpha of a mesh or a text area is not trusted
+     * in the car): track 0xA63C3C3C -> 0x333333, unit 0xB3FFFFFF -> 0xBDBDBD and the MAX line 0x99FFFFFF -> 0xA7A7A7.
+     */
+    static final int FACE_TRACK = 0xFF333333, FACE_UNIT = 0xFFBDBDBD, FACE_MAX = 0xFFA7A7A7;
+    /** Smallest visible sweep (degrees) of a reading above the minimum, and the width of the brighter cap at the end of the fill. */
+    static final float FACE_MIN_SWEEP = 12f, FACE_CAP = 3.2f;
+
+    /** The colour moved towards white by amount (opaque). */
+    private static int lighter(int argb, float amount) {
+        int r = argb >> 16 & 0xFF, g = argb >> 8 & 0xFF, b = argb & 0xFF;
+        r += Math.round((255 - r) * amount);
+        g += Math.round((255 - g) * amount);
+        b += Math.round((255 - b) * amount);
+        return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    /**
+     * Ring on a dial face (Ring theme with a face chosen in the settings): the single reading of a scalar or temperature dial
+     * as a ring inside the printed ticks of the face, centred on cx, cy and sized from the face's diameter. The face itself
+     * (art, ticks, scale numbers) is the standard dial and is not part of the scene.
+     */
+    static void buildFace(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, float cx, float cy, float size) {
+        scene.reset();
+        scene.roles(palette);
+        float k = size / FACE_REF, outer = FACE_OUTER * k, w = FACE_WIDTH * k, rad = outer - w / 2f, inner = rad - w / 2f;
+        ThemeData.Cell cell = data.cell(0);
+        boolean has = cell.present();
+        faceRing(scene, cell, palette, cx, cy, rad, w, k, data.layout != ThemeData.TEMPERATURE, data.showMax);
+        if (!has) {
+            scene.text(cell.text.isEmpty() ? "--" : cell.text, cx, cy + 20f * k, faceFigure(cell.text, "", 0f, 85f * k, inner, k), ThemeScene.CENTER, ThemePalette.DIM);
+            return;
+        }
+        if (data.layout == ThemeData.TEMPERATURE) {
+            // Ideal range: a band hugging the inside of the ring (the outside belongs to the peak marker and the ticks).
+            if (Double.isFinite(cell.idealLow))
+                scene.arc(cx, cy, inner - 9f * k, inner - 4f * k, ThemeKit.ringAngle(ThemeKit.fraction(cell.idealLow, cell.min, cell.max)),
+                    ThemeKit.ringAngle(ThemeKit.fraction(cell.idealHigh, cell.min, cell.max)), ThemePalette.OK);
+            scene.radial(cx, cy, ThemeKit.ringAngle(ThemeKit.position(cell, cell.value)), inner - 13f * k, outer + 3f * k, 5f * k, ThemePalette.TEXT);
+            float unit = 26f * k;
+            scene.numberUnit(cell.text, cell.unit, cx, cy + 20f * k, faceFigure(cell.text, cell.unit, unit, 85f * k, inner, k), unit, ThemeScene.CENTER, ThemePalette.TEXT, FACE_UNIT);
+            if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, cy + 66f * k, faceFit(cell.tag, 24f * k, 150f * k, k), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : FACE_MAX);
+            return;
+        }
+        // A long unit (L/100 km, kWh/100 km) gets a line of its own under the figure.
+        boolean stacked = cell.unit.length() > 4;
+        if (stacked) {
+            scene.text(cell.text, cx, cy + 14f * k, faceFit(cell.text, 92f * k, 2 * inner - 28f * k, k), ThemeScene.CENTER, ThemePalette.TEXT);
+            scene.text(cell.unit, cx, cy + 50f * k, faceFit(cell.unit, 26f * k, 150f * k, k), ThemeScene.CENTER, FACE_UNIT);
+        } else {
+            float unit = 28f * k;
+            scene.numberUnit(cell.text, cell.unit, cx, cy + 20f * k, faceFigure(cell.text, cell.unit, unit, 85f * k, inner, k), unit, ThemeScene.CENTER, ThemePalette.TEXT, FACE_UNIT);
+        }
+        float line = stacked ? cy + 88f * k : cy + 64f * k;
+        if (data.showMax && Double.isFinite(cell.mark) && !cell.note.isEmpty()) {
+            String max = ThemeKit.up(words, "instrument.max") + " " + cell.note + (cell.unit.isEmpty() || stacked ? "" : " " + cell.unit);
+            scene.text(max, cx, line, faceFit(max, 22f * k, 150f * k, k), ThemeScene.CENTER, FACE_MAX);
+        } else if (!cell.tag.isEmpty()) {
+            scene.text(cell.tag, cx, line, faceFit(cell.tag, 24f * k, 150f * k, k), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : FACE_MAX);
+        }
+    }
+
+    /** ThemeKit.fitSize with the smallest size scaled with the face (16 px on the 362 px reference face), so a smaller face keeps its text inside the ring. */
+    private static float faceFit(String text, float size, float maxWidth, float k) {
+        float width = ThemeScene.width(text, size);
+        return width > maxWidth ? Math.max(16f * k, size * maxWidth / width) : size;
+    }
+
+    /** The figure and its unit side by side must fit inside the ring (inner = inner radius): the figure shrinks by what the unit takes. */
+    private static float faceFigure(String text, String unit, float unitSize, float size, float inner, float k) {
+        float room = 2 * inner - 28f * k;
+        float unitWidth = unit == null || unit.isEmpty() ? 0f : ThemeScene.width(unit, unitSize) + Math.max(4f, unitSize * 0.42f);
+        return faceFit(text, size, room - unitWidth, k);
+    }
+
+    /**
+     * The face ring: neutral track, a brighter end cap and, with showMax, the target (peak) marker outside the ring. A scalar dial
+     * (tiers) has the colour tiers and a minimum sweep, kept short of the peak mark so the fill never passes the peak; the
+     * temperature pages have no minimum sweep, their needle marks the value.
+     */
+    private static void faceRing(ThemeScene scene, ThemeData.Cell cell, ThemePalette palette, float cx, float cy, float r, float w, float k, boolean tiers, boolean showMax) {
+        float inner = r - w / 2f, outer = r + w / 2f;
+        scene.arc(cx, cy, inner, outer, ThemeKit.RING_START, ThemeKit.RING_START + ThemeKit.RING_SPAN, FACE_TRACK);
+        if (!cell.present()) return;
+        int last;
+        float at = ThemeKit.position(cell, cell.value);
+        float capFrom, capTo;
+        if (cell.signed) {
+            // Signed axes (power, energy flow) fill from the zero mark to the reading.
+            float zero = ThemeKit.position(cell, 0.0);
+            int color = cell.color != 0 ? cell.color : palette.accent;
+            scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(Math.min(at, zero)), ThemeKit.ringAngle(Math.max(at, zero)), color);
+            scene.radial(cx, cy, ThemeKit.ringAngle(zero), inner - 3f * k, outer + 3f * k, 2f * k, ThemePalette.DIM);
+            last = color;
+            float end = ThemeKit.ringAngle(at);
+            float zeroAngle = ThemeKit.ringAngle(zero);
+            // The cap stays between the zero mark and the reading: a reading close to zero gets a shorter cap, never one across zero.
+            capFrom = at < zero ? end : Math.max(zeroAngle, end - FACE_CAP);
+            capTo = at < zero ? Math.min(zeroAngle, end + FACE_CAP) : end;
+            if (Math.abs(at - zero) * ThemeKit.RING_SPAN < 1f) capTo = capFrom;   // at zero there is no fill to cap
+        } else {
+            if (tiers) {
+                // A reading just above the minimum still shows a few degrees of fill, but never more than the real position
+                // needs once the peak is known: the sweep stops at the peak mark (the reading never exceeds its own peak).
+                float sweep = cell.value > cell.min ? FACE_MIN_SWEEP / ThemeKit.RING_SPAN : 0f;
+                if (Double.isFinite(cell.mark)) sweep = Math.min(sweep, ThemeKit.position(cell, cell.mark));
+                at = Math.max(at, sweep);
+            }
+            if (cell.consumptionBands) {
+                float efficient = ThemeKit.position(cell, ThemeKit.EFFICIENT_END), moderate = ThemeKit.position(cell, ThemeKit.MODERATE_END), warning = ThemeKit.position(cell, ThemeKit.WARNING_END);
+                scene.arc(cx, cy, inner, outer, ThemeKit.RING_START, ThemeKit.ringAngle(Math.min(at, efficient)), ThemePalette.FIXED_OK);
+                scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(efficient), ThemeKit.ringAngle(Math.min(at, moderate)), palette.consumptionAccent);
+                scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(moderate), ThemeKit.ringAngle(Math.min(at, warning)), ThemePalette.WARN);
+                scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(warning), ThemeKit.ringAngle(at), ThemePalette.HOT);
+                // The cap takes the colour of the last band painted with some length: on a band limit that is the band below it.
+                last = at <= efficient ? ThemePalette.FIXED_OK : at <= moderate ? palette.consumptionAccent : at <= warning ? ThemePalette.WARN : ThemePalette.HOT;
+            } else if (cell.color != 0) {
+                scene.arc(cx, cy, inner, outer, ThemeKit.RING_START, ThemeKit.ringAngle(at), cell.color);
+                last = cell.color;
+            } else {
+                scene.arc(cx, cy, inner, outer, ThemeKit.RING_START, ThemeKit.ringAngle(Math.min(at, 0.66f)), palette.accent);
+                last = palette.accent;
+                if (tiers && at > 0.66f) {
+                    scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(0.66f), ThemeKit.ringAngle(Math.min(at, 0.83f)), palette.light);
+                    last = palette.light;
+                }
+                if (tiers && at > 0.83f) {
+                    scene.arc(cx, cy, inner, outer, ThemeKit.ringAngle(0.83f), ThemeKit.ringAngle(at), ThemePalette.TEXT);
+                    last = ThemePalette.TEXT;
+                }
+            }
+            float end = ThemeKit.ringAngle(at);
+            capFrom = Math.max(ThemeKit.RING_START, end - FACE_CAP);
+            capTo = end;
+        }
+        // Brighter cap on the last degrees of the fill, so even a short fill ends on a clear mark.
+        scene.arc(cx, cy, inner, outer, capFrom, capTo, lighter(scene.shown(last), 0.5f));
+        if (showMax && Double.isFinite(cell.mark)) {
+            double a = Math.toRadians(ThemeKit.ringAngle(ThemeKit.position(cell, cell.mark)));
+            float s = (float) Math.sin(a), c = (float) -Math.cos(a);
+            float r0 = outer + 1.5f * k, r1 = r0 + 14.5f * k, half = 8f * k;
+            scene.triangle(cx + r0 * s, cy + r0 * c, cx + r1 * s - half * c, cy + r1 * c + half * s, cx + r1 * s + half * c, cy + r1 * c - half * s,
+                cell.state ? ThemePalette.TEXT : palette.light);
+        }
+    }
+
     private static void ticks(ThemeScene scene, float cx, float cy, float outer, int count, int major) {
         for (int i = 0; i <= count; i++) {
             boolean big = i % major == 0;

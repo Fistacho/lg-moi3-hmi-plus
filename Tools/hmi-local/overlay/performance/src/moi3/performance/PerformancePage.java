@@ -380,6 +380,14 @@ final class PerformancePage {
         Instruments result=new Instruments();result.init(ip,"DialTile_Instrument",0);result.setUI(new VectorInstrumentsUI(gauge));return result;
     }
 
+    /** Scale number i (0..4) a dial page starts with: the temperature pages, the boost page and the power page have a fixed scale; the others are written from their reading. */
+    static String initialScaleLabel(int n,int i){
+        if(n>=3&&n<=5)return String.valueOf(-20+200*i/4);
+        if(n==7)return i==0?"0":i==4?"3":String.valueOf(3*i/4.0);
+        if(n==9)return String.valueOf(DialTileReadings.POWER_AXIS_MAX*i/4);
+        return "";
+    }
+
     /** Theme or option change: the vector UI notices the new style revision on its next paint and rebuilds. */
     private static void styleInstrument(Instruments dial) {
         dial.repaint();
@@ -436,10 +444,7 @@ final class PerformancePage {
                 performanceItem.dialLabels=new TextArea[5];
                 for(int i=0;i<performanceItem.dialLabels.length;i++){
                     int step=i*4;
-                    String initial="";
-                    if(temperatureScale)initial=String.valueOf(-20+200*i/4);
-                    if(n==7)initial=i==0?"0":i==4?"3":String.valueOf(3*i/4.0);
-                    if(n==9)initial=String.valueOf(DialTileReadings.POWER_AXIS_MAX*i/4);
+                    String initial=initialScaleLabel(n,i);
                     TextArea label=PerformancePage.text("Performance_Dial_Scale_"+step,initial,0,0,100,44,factoryTextStyles.unit);
                     label.set_alignmentHorizontal(1);arrayList.add(label);
                     performanceItem.dialLabels[i]=label;
@@ -785,14 +790,16 @@ final class PerformancePage {
         HmiMonitorPage.Face hmiMonitor;
         SignalScopePage signalScope;
         boolean entranceSelected,entrancePending=true,entranceStarted;
-        // Optional tile theme (see TileTheme): all null/zero unless a theme other than Standard was ever shown on this page.
+        // Optional tile theme (see TileTheme): null, zero or NaN (the axis last written) unless a theme other than Standard was ever shown on this page.
         ThemePanel theme;
         WidgetModel[] themeClassic;boolean[] themeShown;boolean themeHidden;
+        /** Ring on a dial face: the standard dial is kept as the face (see TileTheme), and the axis its scale numbers were last written for. */
+        boolean themeFace,themeAxisBands;double themeAxisMin=Double.NaN,themeAxisMax=Double.NaN;
         int themeWidth,themeX,themeDisplay;FactoryTextStyles themeStyles;
         /** Shift light: the themed look still drives the cue stage and the warning background of the standard page. */
         void themeTick(){if(shiftCue!=null)updateShiftLight();}
         /** The standard look is back: make its next update rewrite everything it keeps in caches. */
-        void themeRestored(){lastText=null;lastValue=Integer.MIN_VALUE;lastPointer=-1;appliedTheme=-1;if(shiftCue!=null)shiftStage=null;repaint();}
+        void themeRestored(){lastText=null;lastValue=Integer.MIN_VALUE;lastPointer=-1;appliedTheme=-1;displayedAxisMin=displayedAxisMax=Double.NaN;themeAxisMin=themeAxisMax=Double.NaN;restoreScaleLabels();if(shiftCue!=null)shiftStage=null;repaint();}
         void prepareEntrance(boolean selected){
             this.selected=selected;
             showLoading(selected);
@@ -891,15 +898,46 @@ final class PerformancePage {
             }
         }
 
+        /**
+         * The standard look is back: the scale numbers the face mode wrote return to the axis of the standard page now, not at its
+         * next axis change. The fixed scales (boost, power) get their own numbers back; the vehicle dials are written from their
+         * reading. Each of the five writes is guarded on its own: a number that refuses is logged once and does not stop the rest of
+         * the restore. displayedAxis* is set to the restored axis whether or not every write worked, so the standard path does not
+         * repeat a failed write, unguarded, on every tick.
+         */
+        private void restoreScaleLabels(){
+            if(dialLabels==null)return;
+            if(kind==7||kind==9){
+                for(int i=0;i<dialLabels.length;i++){
+                    try{dialLabels[i].set_text(initialScaleLabel(kind,i));}
+                    catch(Throwable failure){TileFailures.check(failure);TileFailures.once("restore scale "+kind+"/"+i,"tile theme could not restore a scale number",failure);}
+                }
+            }else if(kind==1||kind>=VehicleReadings.SOC){
+                VehicleReadings.Dial reading=null;
+                try{reading=VehicleReadings.dial(LiveTileSource.dialFeed,kind);}
+                catch(Throwable failure){TileFailures.check(failure);TileFailures.once("restore scale "+kind,"tile theme could not read the axis for the scale numbers",failure);}
+                if(reading!=null){
+                    displayedAxisMin=reading.axisMin;
+                    displayedAxisMax=reading.axisMax;
+                    for(int i=0;i<dialLabels.length;i++){
+                        try{dialLabels[i].set_text(scaleLabelText(reading,i));}
+                        catch(Throwable failure){TileFailures.check(failure);TileFailures.once("restore scale "+kind+"/"+i,"tile theme could not restore a scale number",failure);}
+                    }
+                }
+            }
+        }
+
         private void updateScaleLabels(VehicleReadings.Dial reading){
             if(dialLabels==null||(displayedAxisMin==reading.axisMin&&displayedAxisMax==reading.axisMax))return;
             displayedAxisMin=reading.axisMin;
             displayedAxisMax=reading.axisMax;
-            for(int i=0;i<dialLabels.length;i++){
-                double value=reading.axisMin+(reading.axisMax-reading.axisMin)*i/(dialLabels.length-1);
-                if(kind==VehicleReadings.ENGINE_SPEED)value/=1000; // Tachometer scale is labelled in thousands of RPM.
-                dialLabels[i].set_text(PerformanceValues.scaleLabel(value));
-            }
+            for(int i=0;i<dialLabels.length;i++)dialLabels[i].set_text(scaleLabelText(reading,i));
+        }
+
+        private String scaleLabelText(VehicleReadings.Dial reading,int i){
+            double value=reading.axisMin+(reading.axisMax-reading.axisMin)*i/(dialLabels.length-1);
+            if(kind==VehicleReadings.ENGINE_SPEED)value/=1000; // Tachometer scale is labelled in thousands of RPM.
+            return PerformanceValues.scaleLabel(value);
         }
         volatile long painted = -1L;
         long appliedTheme=-1;

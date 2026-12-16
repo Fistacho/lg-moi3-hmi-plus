@@ -96,6 +96,19 @@ final class ThemeReadings {
         }
     }
 
+    /**
+     * Ring on a dial face: the ring and the scale numbers of the face share the axis of the standard dial. The temperature
+     * pages use the range of the standard dial (PerformancePage.values.temperatureRange, normally -20..180) and not the tighter
+     * axis of the plain Ring; the band of the ideal range and the states stay as they are.
+     */
+    static void faceAxis(int kind, ThemeData data) {
+        if (data.layout != ThemeData.TEMPERATURE || kind < 3 || kind > 5) return;
+        ThemeData.Cell cell = data.cell(0);
+        double[] range = PerformancePage.values.temperatureRange(PAGE_SIGNALS[kind - 3]);
+        cell.min = range[0];
+        cell.max = range[1];
+    }
+
     // ---- dials ---------------------------------------------------------------------------------------------------
 
     private static void scalar(int kind, Map<?, ?> feed, ThemeData data) {
