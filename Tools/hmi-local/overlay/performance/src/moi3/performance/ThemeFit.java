@@ -56,6 +56,14 @@ final class ThemeFit {
      * Non-positive sizes fall back to the design tile.
      */
     static void compute(int width, int height, int top, int display, boolean bars, int layout, float[] out) {
+        compute(width, height, top, display, bars, layout, true, out);
+    }
+
+    /**
+     * Same, with pageDots telling whether the tile shows page dots (more than one visible page; the dots appear when a hand
+     * approaches). The dot column is reserved only when the tile shows dots, in any position: a one-page tile uses that room.
+     */
+    static void compute(int width, int height, int top, int display, boolean bars, int layout, boolean pageDots, float[] out) {
         int slot = slot(display);
         float w = width > 0 ? width : 570f;
         float h = height > 0 ? height : DESIGN_HEIGHT;
@@ -70,16 +78,16 @@ final class ThemeFit {
         float band = (DY1 - DY0) / BANDS;
         // Largest scale in [MIN_SCALE, maxScale] with a feasible horizontal offset (feasibility only shrinks as the scale grows).
         float low = MIN_SCALE, high = maxScale;
-        if (feasible(high, yc, shear, slot, w, left, right, band, out)) {
+        if (feasible(high, yc, shear, slot, w, left, right, band, pageDots, out)) {
             low = high;
         } else {
             for (int i = 0; i < 18; i++) {
                 float mid = (low + high) / 2f;
-                if (feasible(mid, yc, shear, slot, w, left, right, band, out)) low = mid;
+                if (feasible(mid, yc, shear, slot, w, left, right, band, pageDots, out)) low = mid;
                 else high = mid;
             }
         }
-        feasible(low, yc, shear, slot, w, left, right, band, out);
+        feasible(low, yc, shear, slot, w, left, right, band, pageDots, out);
         float offset = (out[0] + out[1]) / 2f;
         float scale = low;
         out[0] = scale;
@@ -91,9 +99,9 @@ final class ThemeFit {
     /**
      * Feasible horizontal offsets for the scale (out[0] = lowest, out[1] = highest). The scene point (x, y) maps to
      * x' = s * (x + shear * (YC - y)) + tx, y' = yc + s * (y - YC) and must satisfy
-     * left(y') + margin <= x' <= min(right(y') - margin, dots(y') - margin).
+     * left(y') + margin <= x' <= min(right(y') - margin, dots(y') - margin), the dots term only when they are reserved.
      */
-    private static boolean feasible(float s, float yc, float shear, int slot, float w, float[] left, float[] right, float band, float[] out) {
+    private static boolean feasible(float s, float yc, float shear, int slot, float w, float[] left, float[] right, float band, boolean pageDots, float[] out) {
         float lowest = -1e9f, highest = 1e9f, origin = ORIGIN[slot];
         for (int i = 0; i < BANDS; i++) {
             float l = left[i];
@@ -103,7 +111,8 @@ final class ThemeFit {
                 float y = DY0 + (i + edge) * band;
                 float yy = yc + s * (y - YC);
                 float min = Math.max(LEFT_A[slot] + LEFT_B[slot] * yy, CLIP_LEFT[slot]) - origin + MARGIN_LEFT;
-                float max = Math.min(Math.min(RIGHT_A[slot] + RIGHT_B[slot] * yy, CLIP_RIGHT[slot]) - origin - MARGIN_RIGHT, DOTS_A[slot] + DOTS_B[slot] * yy - origin - MARGIN_DOTS);
+                float screen = Math.min(RIGHT_A[slot] + RIGHT_B[slot] * yy, CLIP_RIGHT[slot]) - origin - MARGIN_RIGHT;
+                float max = pageDots ? Math.min(screen, DOTS_A[slot] + DOTS_B[slot] * yy - origin - MARGIN_DOTS) : screen;
                 float lean = s * shear * (YC - y);
                 lowest = Math.max(lowest, min - s * l - lean);
                 highest = Math.min(highest, max - s * r - lean);

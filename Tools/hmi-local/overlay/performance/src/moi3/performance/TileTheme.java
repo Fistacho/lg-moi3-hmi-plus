@@ -115,7 +115,7 @@ final class TileTheme {
                 cy = item.dial.get_y() + size / 2f;
             }
             int top = item.title == null ? 0 : DialLayout.topBelowTitle(item.title.get_y(), item.title.get_height(), item.title.get_lineSpacing());
-            if (panel.refresh(mode == TileThemeSettings.THEME_BARS, item.get_width(), item.get_height(), top, size, cx, cy)) repaint = true;
+            if (panel.refresh(mode == TileThemeSettings.THEME_BARS, item.get_width(), item.get_height(), top, size, cx, cy, item.pageDots)) repaint = true;
             if (repaint) item.repaint();
             return true;
         } catch (Throwable failure) {

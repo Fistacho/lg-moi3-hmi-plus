@@ -939,6 +939,8 @@ final class PerformancePage {
             if(kind==VehicleReadings.ENGINE_SPEED)value/=1000; // Tachometer scale is labelled in thousands of RPM.
             return PerformanceValues.scaleLabel(value);
         }
+        /** Set by the hosting tile: it shows page dots (more than one visible page). True (the column is reserved) until the tile says otherwise. */
+        volatile boolean pageDots = true;
         volatile long painted = -1L;
         long appliedTheme=-1;
         int appliedIndicatorColor=Integer.MIN_VALUE;

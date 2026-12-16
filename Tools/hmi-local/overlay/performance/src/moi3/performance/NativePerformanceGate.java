@@ -338,6 +338,10 @@ public final class NativePerformanceGate implements AppUIGate {
             StaticImageModel surface=kind==VehicleReadings.SHIFT_LIGHT?shiftBackground:background;
             PerformancePage.PerformanceItem item=PerformancePage.makeNative(kind,contentWidth,500,styles,surface,shift,displayPosition,p,
                 loadingParams,startup.computeIfAbsent(kind,key->new TileStartup()));
+            // First thing once the page exists: makeNative cannot take the flag (its signature stays) and has already run the page's first
+            // update(). If that pass is themed it reserves the page-dot column (the default of pageDots); the next refresh, whose
+            // signature includes the flag, fits the page again.
+            item.pageDots=visiblePages.length>1;
             item.entrances=entrances;
             item.title.set_visible(kind!=PerformancePage.PICTURE_FRAME&&titlesVisible);
             int selected=flow.get_absSelectedIndex();
@@ -389,6 +393,8 @@ public final class NativePerformanceGate implements AppUIGate {
                 dots.set_stepValues(count);
             }
         }
+        /** Tells every page whether this tile shows page dots (more than one visible page), so a themed page keeps the dot column clear only when needed. */
+        private void markPageDots(){boolean dots=visiblePages.length>1;for(PerformancePage.PerformanceItem item:items)item.pageDots=dots;}
         private void updateProximityVisibility(){
             approximated=common.getGlobalAslDatapool().getBoolean(APPROXIMATED,false);
             if(dotsContainer!=null)dotsContainer.set_visible(visiblePages.length>1&&approximated);
@@ -409,6 +415,7 @@ public final class NativePerformanceGate implements AppUIGate {
             restoring=true;
             try{
                 visiblePages=pages;
+                markPageDots();
                 entrancePage=-1;
                 updateMasters();
                 flow.invalidateList();
