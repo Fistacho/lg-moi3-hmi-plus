@@ -15,6 +15,22 @@ body:
         - label: I have read the README before opening this issue.
           required: true
 
+  - type: checkboxes
+    id: faq
+    attributes:
+      label: FAQ confirmation
+      options:
+        - label: I have read the [HMI+ FAQ](https://github.com/jilleb/lg-moi3-hmi-plus/blob/HEAD/FAQ.md) before opening this issue.
+          required: true
+
+  - type: checkboxes
+    id: duplicate-check
+    attributes:
+      label: Duplicate issue check
+      options:
+        - label: I have searched the issues to make sure I'm not posting a duplicate issue
+          required: true
+
   - type: dropdown
     id: brand
     attributes:
