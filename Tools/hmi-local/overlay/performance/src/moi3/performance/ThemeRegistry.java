@@ -10,11 +10,11 @@ import java.util.*;
  */
 final class ThemeRegistry {
     /** Gauge kinds drawn as dials. Kinds 0, 2 and 6 are text-only and have no dial. */
-    static final int[] GAUGES={1,3,4,5,7,8,9,10,11,12,13,14,15,20,21,22,24,25,26,27,28,29,30,33,VehicleReadings.ENGINE_SPEED,37,38,39,40};
+    static final int[] GAUGES={1,3,4,5,7,8,9,10,11,12,13,14,15,20,21,22,24,25,26,27,28,29,30,33,VehicleReadings.ENGINE_SPEED,37,38,39,40,VehicleReadings.INSTANT_CONSUMPTION};
     static final int G_METER=8;
     private static final String[] NAMES={"voltage","gearbox_temp","coolant_temp","oil_temp","boost","gmeter","power","altitude","steering","compass","soc","electric","yaw","wheel_angle","brake_pressure","accelerator","outside_temp","drive_torque","generator_load",
         "rsi_relative_boost","rsi_max_boost","rsi_engine_power","rsi_absolute_boost","real_speed","engine_speed",
-        "short_consumption_primary","short_consumption_secondary","long_consumption_primary","long_consumption_secondary"};
+        "short_consumption_primary","short_consumption_secondary","long_consumption_primary","long_consumption_secondary","instant_consumption"};
     private static final List<String> IDS=new ArrayList<String>();
     private static final Map<String,String> LABELS=new HashMap<String,String>();
     private static final Map<String,ThemeStyle> STYLES=new HashMap<String,ThemeStyle>();

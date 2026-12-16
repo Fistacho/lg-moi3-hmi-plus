@@ -12,12 +12,13 @@ final class NativeTileSpec {
         new NativeTileSpec("Offroad",10,11,12,15,20),
         new NativeTileSpec("Vehicle","Car",RETIRED,RETIRED,19,RETIRED,33,VehicleReadings.CAR_TORQUE,
             VehicleReadings.SHORT_CONSUMPTION_PRIMARY,VehicleReadings.SHORT_CONSUMPTION_SECONDARY,
-            VehicleReadings.LONG_CONSUMPTION_PRIMARY,VehicleReadings.LONG_CONSUMPTION_SECONDARY),
+            VehicleReadings.LONG_CONSUMPTION_PRIMARY,VehicleReadings.LONG_CONSUMPTION_SECONDARY,VehicleReadings.INSTANT_CONSUMPTION),
         new NativeTileSpec("Time",PerformancePage.ANALOG_CLOCK),
         new NativeTileSpec("Visualizer",PerformancePage.AUDIO_VU,PerformancePage.AUDIO_SPECTRUM),
         new NativeTileSpec("PictureFrame","Picture Frame",PerformancePage.PICTURE_FRAME),
         new NativeTileSpec("HmiMonitor","HMI Monitor",PerformancePage.HMI_MONITOR),
-        new NativeTileSpec("SignalScope","Signal Scope",PerformancePage.SIGNAL_SCOPE)
+        new NativeTileSpec("SignalScope","Signal Scope",PerformancePage.SIGNAL_SCOPE),
+        new NativeTileSpec("LaunchTimer","Launch timer",LaunchTimer.PAGE_0_100,LaunchTimer.PAGE_0_60,LaunchTimer.PAGE_80_120)
     };
     // label/app are released identities; title can change without changing stored CIO IDs.
     final String label,title,app;private final int[] pages;
