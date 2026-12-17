@@ -63,7 +63,7 @@ body:
     validations:
       required: true
 
-        - type: input
+   - type: input
     id: hmiplus-version
     attributes:
       label: Current HMI+ version
