@@ -48,7 +48,7 @@ final class ThemeKit {
 
     /** Colour of a figure: the state colour when the gauge is in a warning or critical state, else the normal text colour. */
     static int figureColor(ThemeData.Cell cell) {
-        if (!cell.present()) return ThemePalette.DIM;
+        if (!cell.present()) return ThemePalette.CAPTION;
         return cell.color == ThemePalette.HOT || cell.color == ThemePalette.WARN ? cell.color : ThemePalette.TEXT;
     }
 
@@ -64,7 +64,7 @@ final class ThemeKit {
 
     /** Colour of an axis or caption text: dimmer still when the gauge has no data. */
     static int captionColor(boolean has) {
-        return has ? ThemePalette.DIM : ThemePalette.FAINT;
+        return has ? ThemePalette.CAPTION : ThemePalette.CAPTION_NO_DATA;
     }
 
     static int fill(ThemeData.Cell cell, ThemePalette palette, float f) {

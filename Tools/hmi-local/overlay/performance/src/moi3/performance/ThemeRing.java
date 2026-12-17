@@ -37,9 +37,9 @@ final class ThemeRing {
     static final float FACE_REF = 362f, FACE_OUTER = 125.5f, FACE_WIDTH = 20f;
     /**
      * Colours the face ring needs, as opaque equivalents over the face's #222222 (the alpha of a mesh or a text area is not trusted
-     * in the car): track 0xA63C3C3C -> 0x333333, unit 0xB3FFFFFF -> 0xBDBDBD and the MAX line 0x99FFFFFF -> 0xA7A7A7.
+     * in the car): track 0xA63C3C3C -> 0x333333, unit 0xB3FFFFFF -> 0xBDBDBD and the MAX line 0x99FFFFFF -> 0xA7A7A7, lifted to 0xB0B0B0 to read at 7:1.
      */
-    static final int FACE_TRACK = 0xFF333333, FACE_UNIT = 0xFFBDBDBD, FACE_MAX = 0xFFA7A7A7;
+    static final int FACE_TRACK = 0xFF333333, FACE_UNIT = 0xFFBDBDBD, FACE_MAX = 0xFFB0B0B0;
     /** Smallest visible sweep (degrees) of a reading above the minimum, and the width of the brighter cap at the end of the fill. */
     static final float FACE_MIN_SWEEP = 12f, FACE_CAP = 3.2f;
 
@@ -65,7 +65,7 @@ final class ThemeRing {
         boolean has = cell.present();
         faceRing(scene, cell, palette, cx, cy, rad, w, k, data.layout != ThemeData.TEMPERATURE, data.showMax);
         if (!has) {
-            scene.text(cell.text.isEmpty() ? "--" : cell.text, cx, cy + 20f * k, faceFigure(cell.text, "", 0f, 85f * k, inner, k), ThemeScene.CENTER, ThemePalette.DIM);
+            scene.text(cell.text.isEmpty() ? "--" : cell.text, cx, cy + 20f * k, faceFigure(cell.text, "", 0f, 85f * k, inner, k), ThemeScene.CENTER, ThemePalette.CAPTION);
             return;
         }
         if (data.layout == ThemeData.TEMPERATURE) {
@@ -213,23 +213,23 @@ final class ThemeRing {
         boolean has = cell.present();
         // A long unit (L/100 km, kWh/100 km) would leave the figure small beside it: it gets a line of its own under the figure.
         boolean stacked = cell.unit.length() > 4;
-        int figureColor = has ? ThemePalette.TEXT : ThemePalette.DIM;
+        int figureColor = has ? ThemePalette.TEXT : ThemePalette.CAPTION;
         if (stacked) {
             scene.text(cell.text, cx, CY + 16f, ThemeKit.fitSize(cell.text, 88f, 2 * (RADIUS - WIDTH / 2f) - 28f), ThemeScene.CENTER, figureColor);
-            scene.text(cell.unit, cx, CY + 54f, ThemeKit.fitSize(cell.unit, 26f, 150f), ThemeScene.CENTER, ThemePalette.DIM);
+            scene.text(cell.unit, cx, CY + 54f, ThemeKit.fitSize(cell.unit, 26f, 150f), ThemeScene.CENTER, ThemePalette.CAPTION);
         } else {
             float size = figure(cell.text, cell.unit, 28f, 88f);
-            scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, size, 28f, ThemeScene.CENTER, figureColor, ThemePalette.DIM);
+            scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, size, 28f, ThemeScene.CENTER, figureColor, ThemePalette.CAPTION);
         }
         // The line under the figure sits in the lower part of the ring, where the ring is narrow: the unit is not repeated when it has its own line.
         float line = stacked ? CY + 88f : CY + 62f;
         if (data.showMax && Double.isFinite(cell.mark) && !cell.note.isEmpty()) {
             String max = ThemeKit.up(words, "instrument.max") + " " + cell.note + (cell.unit.isEmpty() || stacked ? "" : " " + cell.unit);
-            scene.text(max, cx, line, ThemeKit.fitSize(max, stacked ? 22f : 24f, 170f), ThemeScene.CENTER, ThemePalette.DIM);
+            scene.text(max, cx, line, ThemeKit.fitSize(max, stacked ? 22f : 24f, 170f), ThemeScene.CENTER, ThemePalette.CAPTION);
         }
         if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.reversed ? cell.maxText : cell.minText, cell.reversed ? cell.minText : cell.maxText, ThemeKit.captionColor(has));
         if (cell.signed && data.showScale) scene.text("0", cx, CY - RADIUS + WIDTH / 2f + 40f, 24f, ThemeScene.CENTER, ThemeKit.captionColor(has));
-        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, line, 24f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, line, 24f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.CAPTION);
     }
 
     private static void temperature(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -241,8 +241,8 @@ final class ThemeRing {
             scene.arc(cx, CY, outer + 3f, outer + 9f, ThemeKit.ringAngle(ThemeKit.fraction(cell.idealLow, cell.min, cell.max)),
                 ThemeKit.ringAngle(ThemeKit.fraction(cell.idealHigh, cell.min, cell.max)), ThemePalette.OK);
         if (cell.present()) scene.radial(cx, CY, ThemeKit.ringAngle(ThemeKit.position(cell, cell.value)), RADIUS - WIDTH / 2f - 8f, outer + 8f, 5f, ThemePalette.TEXT);
-        scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, figure(cell.text, cell.unit, 30f, 88f), 30f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
-        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, CY + 66f, 28f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+        scene.numberUnit(cell.text, cell.unit, cx, CY + 22f, figure(cell.text, cell.unit, 30f, 88f), 30f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.CAPTION, ThemePalette.CAPTION);
+        if (!cell.tag.isEmpty()) scene.text(cell.tag, cx, CY + 66f, 28f, ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.CAPTION);
         if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.minText, cell.maxText, ThemeKit.captionColor(cell.present()));
     }
 
@@ -272,13 +272,13 @@ final class ThemeRing {
             ThemeKit.ring(scene, cell, palette, cx, cy, r, stroke, false);
             boolean has = cell.present();
             scene.numberUnit(cell.text, cell.unit, cx, cy + valueSize * 0.34f, ThemeKit.fitSize(cell.text, valueSize, 2 * (r - stroke / 2f) - 14f), unitSize, ThemeScene.CENTER,
-                ThemeKit.figureColor(cell), ThemePalette.DIM);
+                ThemeKit.figureColor(cell), ThemePalette.CAPTION);
             float cellWidth = grid ? Math.min(usable / 2f - 10f, 230f) : usable / n - 8f;
-            scene.text(cell.label, cx, cy + outer + caption + 4f, ThemeKit.fitSize(cell.label, caption, cellWidth), ThemeScene.CENTER, ThemePalette.DIM);
+            scene.text(cell.label, cx, cy + outer + caption + 4f, ThemeKit.fitSize(cell.label, caption, cellWidth), ThemeScene.CENTER, ThemePalette.CAPTION);
             String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
-            if (!line.isEmpty() && !grid) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.DIM);
+            if (!line.isEmpty() && !grid) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.CAPTION);
         }
-        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, data.footerColor != 0 ? data.footerColor : ThemePalette.DIM);
+        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, data.footerColor != 0 ? data.footerColor : ThemePalette.CAPTION);
     }
 
     /**
@@ -293,16 +293,16 @@ final class ThemeRing {
         for (int i = 0; i < 4; i++) {
             ThemeData.Cell c = data.cell(i);
             float x0 = ThemeKit.SIDE + (i % 2) * (quadrant + gap), top = tops[i / 2];
-            scene.text(c.label, x0, top + 20f, ThemeKit.fitSize(c.label, 22f, quadrant), ThemeScene.LEFT, ThemePalette.DIM);
+            scene.text(c.label, x0, top + 20f, ThemeKit.fitSize(c.label, 22f, quadrant), ThemeScene.LEFT, ThemePalette.CAPTION);
             float cy = top + 34f + outer;
             ThemeKit.ring(scene, c, palette, x0 + outer, cy, r, stroke, false);
             float x = x0 + 2 * outer + 14f, room = quadrant - 2 * outer - 14f;
             float unitWidth = c.unit.isEmpty() ? 0f : ThemeScene.width(c.unit, 24f) + 10f;
             float figure = ThemeKit.fitSize(c.text, 56f, room - unitWidth);
-            scene.numberUnit(c.text, c.unit, x, cy + 6f, figure, 24f, ThemeScene.LEFT, ThemeKit.figureColor(c), ThemePalette.DIM);
-            if (!c.note.isEmpty()) scene.text(c.note, x, cy + 50f, ThemeKit.fitSize(c.note, 26f, room), ThemeScene.LEFT, ThemePalette.DIM);
+            scene.numberUnit(c.text, c.unit, x, cy + 6f, figure, 24f, ThemeScene.LEFT, ThemeKit.figureColor(c), ThemePalette.CAPTION);
+            if (!c.note.isEmpty()) scene.text(c.note, x, cy + 50f, ThemeKit.fitSize(c.note, 26f, room), ThemeScene.LEFT, ThemePalette.CAPTION);
         }
-        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.DIM);
+        if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, ThemePalette.CAPTION);
     }
 
     private static void gmeter(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -320,7 +320,7 @@ final class ThemeRing {
             scene.arc(x, y, 0f, 14f, 0f, 360f, palette.accent);
             scene.arc(x, y, 0f, 6f, 0f, 360f, ThemePalette.TEXT);
         }
-        scene.numberUnit(data.cell(0).text, data.cell(0).unit, cx, 448f, 72f, 28f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        scene.numberUnit(data.cell(0).text, data.cell(0).unit, cx, 448f, 72f, 28f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.CAPTION, ThemePalette.CAPTION);
     }
 
     private static void compass(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -340,7 +340,7 @@ final class ThemeRing {
             scene.triangle(cx + r0 * s, CY + r0 * c, cx + r1 * s - 9f * c, CY + r1 * c + 9f * s, cx + r1 * s + 9f * c, CY + r1 * c - 9f * s, palette.accent);
             scene.triangle(cx - 10f, CY - RADIUS - 30f, cx + 10f, CY - RADIUS - 30f, cx, CY - RADIUS - 12f, palette.light);
         }
-        scene.numberUnit(data.headingText, has ? "\u00b0" : "", cx, CY + 22f, 88f, 36f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        scene.numberUnit(data.headingText, has ? "\u00b0" : "", cx, CY + 22f, 88f, 36f, ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.CAPTION, ThemePalette.CAPTION);
         if (has) scene.text(data.headingWord, cx, CY + 68f, 30f, ThemeScene.CENTER, palette.light);
     }
 
@@ -348,7 +348,7 @@ final class ThemeRing {
         ThemeData.Cell cell = data.cell(0);
         float cx = width / 2f;
         // Altitude has no scale, so there is nothing to draw but the figure and its unit (the same in Bars).
-        scene.numberUnit(cell.text, cell.unit, cx, CY + 32f, ThemeKit.fitSize(cell.text, 120f, 2 * RADIUS - 20f), 34f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.DIM, ThemePalette.DIM);
+        scene.numberUnit(cell.text, cell.unit, cx, CY + 32f, ThemeKit.fitSize(cell.text, 120f, 2 * RADIUS - 20f), 34f, ThemeScene.CENTER, cell.present() ? ThemePalette.TEXT : ThemePalette.CAPTION, ThemePalette.CAPTION);
     }
 
     private static void clock(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -360,8 +360,8 @@ final class ThemeRing {
             scene.radial(cx, CY, i * 6f, RADIUS + 12f, RADIUS + (hour ? 30f : 20f), hour ? 3f : 2f, hour ? ThemePalette.DIM : ThemePalette.FAINT);
         }
         if (has) scene.arc(cx, CY, RADIUS - 5f, RADIUS + 5f, 0f, Math.max(0.5f, (data.clockSecond % 60) * 6f), palette.accent);
-        scene.text(data.clockText, cx, CY + 28f, ThemeKit.fitSize(data.clockText, 96f, 2 * RADIUS - 56f), ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.DIM);
-        if (has) scene.text(data.clockSeconds, cx, CY + 72f, 26f, ThemeScene.CENTER, ThemePalette.DIM);
+        scene.text(data.clockText, cx, CY + 28f, ThemeKit.fitSize(data.clockText, 96f, 2 * RADIUS - 56f), ThemeScene.CENTER, has ? ThemePalette.TEXT : ThemePalette.CAPTION);
+        if (has) scene.text(data.clockSeconds, cx, CY + 72f, 26f, ThemeScene.CENTER, ThemePalette.CAPTION);
     }
 
     private static void vu(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -402,9 +402,9 @@ final class ThemeRing {
         // Frequency axis as in the standard page: 60 Hz at the start of the ring, 16 kHz at its end, 1 kHz between.
         double a = Math.toRadians(-150);
         float edge = inner + 5f + reach + 14f;
-        scene.text("60", cx + edge * (float) Math.sin(a) - 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.RIGHT, ThemePalette.DIM);
-        scene.text("16k", cx - edge * (float) Math.sin(a) + 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.LEFT, ThemePalette.DIM);
-        scene.text("1k", cx, cy + 9f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        scene.text("60", cx + edge * (float) Math.sin(a) - 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.RIGHT, ThemePalette.CAPTION);
+        scene.text("16k", cx - edge * (float) Math.sin(a) + 4f, cy - edge * (float) Math.cos(a) + 24f, 24f, ThemeScene.LEFT, ThemePalette.CAPTION);
+        scene.text("1k", cx, cy + 9f, 24f, ThemeScene.CENTER, ThemePalette.CAPTION);
     }
 
     private static void shift(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
@@ -416,10 +416,10 @@ final class ThemeRing {
         float redStart = ThemeKit.ringAngle((float) data.redline);
         scene.arc(cx, CY, outer + 5f, outer + 11f, redStart, ThemeKit.ringAngle(1f), ThemePalette.HOT);
         ticks(scene, cx, CY, outer + 5f, 8, 1);
-        scene.numberUnit(data.speedText, data.speedUnit, cx, CY + 22f, figure(data.speedText, data.speedUnit, 26f, 88f, r, w), 26f, ThemeScene.CENTER, ThemePalette.TEXT, ThemePalette.DIM);
+        scene.numberUnit(data.speedText, data.speedUnit, cx, CY + 22f, figure(data.speedText, data.speedUnit, 26f, 88f, r, w), 26f, ThemeScene.CENTER, ThemePalette.TEXT, ThemePalette.CAPTION);
         scene.text(data.cue, cx, CY - 56f, ThemeKit.fitSize(data.cue, 30f, 136f), ThemeScene.CENTER, ThemePalette.HOT);
-        scene.numberUnit(cell.text, cell.unit, cx, CY + 62f, 32f, 24f, ThemeScene.CENTER, warn != 0 ? warn : ThemePalette.DIM, ThemePalette.DIM);
-        if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.minText, cell.maxText, ThemePalette.DIM);
+        scene.numberUnit(cell.text, cell.unit, cx, CY + 62f, 32f, 24f, ThemeScene.CENTER, warn != 0 ? warn : ThemePalette.CAPTION, ThemePalette.CAPTION);
+        if (data.showScale && !cell.minText.isEmpty()) endLabels(scene, cx, cell.minText, cell.maxText, ThemePalette.CAPTION);
     }
 
     /**
@@ -431,15 +431,15 @@ final class ThemeRing {
         float cx = width / 2f;
         boolean has = run.present();
         ThemeKit.ring(scene, run, palette, cx, CY, RADIUS, WIDTH, false);
-        scene.numberUnit(run.text, run.unit, cx, CY + 22f, figure(run.text, run.unit, 28f, 88f), 28f, ThemeScene.CENTER, run.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
-        if (!run.tag.isEmpty()) scene.text(run.tag, cx, CY + 62f, ThemeKit.fitSize(run.tag, 24f, 2 * (RADIUS - WIDTH / 2f) - 40f), ThemeScene.CENTER, run.tagColor != 0 ? run.tagColor : ThemePalette.DIM);
-        scene.text(run.minText, cx - 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
-        scene.text(run.maxText, cx + 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.DIM);
+        scene.numberUnit(run.text, run.unit, cx, CY + 22f, figure(run.text, run.unit, 28f, 88f), 28f, ThemeScene.CENTER, run.text.equals("--") ? ThemePalette.CAPTION : ThemePalette.TEXT, ThemePalette.CAPTION);
+        if (!run.tag.isEmpty()) scene.text(run.tag, cx, CY + 62f, ThemeKit.fitSize(run.tag, 24f, 2 * (RADIUS - WIDTH / 2f) - 40f), ThemeScene.CENTER, run.tagColor != 0 ? run.tagColor : ThemePalette.CAPTION);
+        scene.text(run.minText, cx - 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.CAPTION);
+        scene.text(run.maxText, cx + 116f, CY + 142f, 24f, ThemeScene.CENTER, ThemePalette.CAPTION);
         float label = ThemeKit.fitSize(best.label, 22f, 70f);
         float gap = 8f, size = 28f;
         float labelWidth = ThemeScene.width(best.label, label), valueWidth = ThemeScene.width(best.text, size) + (best.unit.isEmpty() ? 0f : ThemeScene.width(best.unit, 22f) + 9f);
         float left = cx - (labelWidth + gap + valueWidth) / 2f;
-        scene.text(best.label, left, CY + 142f, label, ThemeScene.LEFT, ThemePalette.DIM);
-        scene.numberUnit(best.text, best.unit, left + labelWidth + gap, CY + 142f, size, 22f, ThemeScene.LEFT, best.text.equals("--") ? ThemePalette.DIM : ThemePalette.TEXT, ThemePalette.DIM);
+        scene.text(best.label, left, CY + 142f, label, ThemeScene.LEFT, ThemePalette.CAPTION);
+        scene.numberUnit(best.text, best.unit, left + labelWidth + gap, CY + 142f, size, 22f, ThemeScene.LEFT, best.text.equals("--") ? ThemePalette.CAPTION : ThemePalette.TEXT, ThemePalette.CAPTION);
     }
 }

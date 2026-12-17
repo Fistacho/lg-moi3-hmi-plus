@@ -15,8 +15,13 @@ package moi3.performance;
  */
 final class ThemePalette {
     static final int TEXT = 0xFFECEBE6;
+    /** Neutral fill and mark colour (zero marks, hour ticks, the moderate consumption band without an accent). Not for text: see {@link #CAPTION}. */
     static final int DIM = 0xFF8D8D96;
     static final int FAINT = 0xFF8A8A94;
+    /** Secondary text (labels, units, captions, axis ends): at least 7:1 on the tile, still clearly below {@link #TEXT}. */
+    static final int CAPTION = 0xFFB8B8C2;
+    /** The same text of a gauge without a reading: one step dimmer, still at least 7:1 on the tile. */
+    static final int CAPTION_NO_DATA = 0xFFA8A8B2;
     static final int TRACK = 0xFF30303A;
     static final int WARN = 0xFFFFC23D;
     static final int HOT = 0xFFFF4D3D;
@@ -35,7 +40,7 @@ final class ThemePalette {
     int accent, light, mid, dark;
     /** What the roles "in range" and "warning" are drawn as; the roles themselves in Traffic light. Alarm and cold never change. */
     int ok = OK, warn = WARN;
-    /** Moderate consumption uses the safe accent or the neutral caption colour in either mode. */
+    /** Moderate consumption uses the safe accent or the neutral fill colour in either mode. */
     int consumptionAccent = DIM;
     private boolean accentStates;
     private int pointer;

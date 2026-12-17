@@ -172,7 +172,7 @@ final class ThemeReadings {
     }
 
     private static int stateColor(int state, ThemePalette palette) {
-        return state == 0 ? ThemePalette.COOL : state == 1 ? ThemePalette.OK : state == 2 ? ThemePalette.WARN : state == 3 ? ThemePalette.HOT : ThemePalette.DIM;
+        return state == 0 ? ThemePalette.COOL : state == 1 ? ThemePalette.OK : state == 2 ? ThemePalette.WARN : state == 3 ? ThemePalette.HOT : ThemePalette.CAPTION;
     }
 
     private static String stateKey(int state) {
@@ -198,7 +198,7 @@ final class ThemeReadings {
         int state = tempState(cell.value, low, high, fahrenheit ? 18 : 10);
         cell.color = state < 0 ? 0 : stateColor(state, palette);
         cell.tag = state < 0 ? "" : ThemeKit.up(words, stateKey(state));
-        cell.tagColor = state < 0 ? ThemePalette.DIM : stateColor(state, palette);
+        cell.tagColor = state < 0 ? ThemePalette.CAPTION : stateColor(state, palette);
         cell.minText = ThemeKit.scaleLabel(cell.min, ".");
         cell.maxText = ThemeKit.scaleLabel(cell.max, ".");
     }
@@ -252,7 +252,7 @@ final class ThemeReadings {
         run.tag = "";
         run.color = run.tagColor = 0;
         switch (status) {
-            case NO_DATA: run.tag = words.text("tile.launch.noData"); run.tagColor = ThemePalette.DIM; break;
+            case NO_DATA: run.tag = words.text("tile.launch.noData"); run.tagColor = ThemePalette.CAPTION; break;
             case REVERSE: run.tag = words.text("tile.launch.reverse"); run.tagColor = ThemePalette.WARN; break;
             case STOP: run.tag = words.text("tile.launch.stop"); run.tagColor = ThemePalette.WARN; break;
             case BELOW: run.tag = launchBelow(words, from); run.tagColor = ThemePalette.WARN; break;
