@@ -67,9 +67,15 @@ final class ThemeReadings {
         return i < n && text.charAt(i) >= '0' && text.charAt(i) <= '9';
     }
 
+    /** Decimals of the reading as shown, with either separator ("1.42" and "1,42" both give 2). */
     private static int decimals(String text) {
-        int dot = text.indexOf('.');
+        int dot = Math.max(text.indexOf('.'), text.indexOf(','));
         return dot < 0 ? 0 : text.length() - dot - 1;
+    }
+
+    /** Decimal separator of the reading as shown, so axis labels and the max match it ("1,42" gives ","). */
+    static String separator(String text) {
+        return text != null && text.indexOf(',') >= 0 ? "," : ".";
     }
 
     /** Fills data for the kind. now is System.nanoTime() / 1e6. Returns false when the kind has no themed layout. */
@@ -143,14 +149,14 @@ final class ThemeReadings {
         }
         if (cell.signed) {
             // Signed axes carry their sign at both ends; the zero in the middle is labelled by the layouts.
-            cell.minText = ThemeKit.scaleLabel(cell.min, ".");
+            cell.minText = ThemeKit.scaleLabel(cell.min, separator(cell.text));
             cell.maxText = ThemeKit.signedScaleLabel(cell.max);
         } else if (kind == VehicleReadings.ENGINE_SPEED) {
             cell.minText = "0";
-            cell.maxText = ThemeKit.scaleLabel(cell.max / 1000, ".");
+            cell.maxText = ThemeKit.scaleLabel(cell.max / 1000, separator(cell.text));
         } else {
-            cell.minText = ThemeKit.scaleLabel(cell.min, ".");
-            cell.maxText = cell.consumptionBands ? "50+" : ThemeKit.scaleLabel(cell.max, ".");
+            cell.minText = ThemeKit.scaleLabel(cell.min, separator(cell.text));
+            cell.maxText = cell.consumptionBands ? "50+" : ThemeKit.scaleLabel(cell.max, separator(cell.text));
         }
         if (kind == VehicleReadings.ENGINE_SPEED) cell.unit = "rpm";
         // Session maximum, on the same axis as the value; only for plain scalar gauges.
@@ -159,7 +165,7 @@ final class ThemeReadings {
             double[] extrema = VehicleReadings.drivingDial(kind) ? VehicleReadings.drivingExtrema(feed, kind) : GaugeExtrema.fractions(feed, gauge);
             if (extrema != null && extrema.length > 1 && Double.isFinite(extrema[1]) && extrema[1] > 0) {
                 cell.mark = cell.min + extrema[1] * (cell.max - cell.min);
-                cell.note = ThemeData.fixed(cell.mark, decimals(cell.text), ".");
+                cell.note = ThemeData.fixed(cell.mark, decimals(cell.text), separator(cell.text));
             }
         }
     }

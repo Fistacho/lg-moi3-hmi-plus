@@ -49,7 +49,7 @@ final class ThemeBars {
     private static void scalar(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
         ThemeData.Cell cell = data.cell(0);
         float right = width - L, span = right - L;
-        String separator = ".";
+        String separator = ThemeReadings.separator(cell.text);
         boolean showMax = data.showMax && Double.isFinite(cell.mark) && !cell.note.isEmpty();
         float valueRight = showMax ? L + span * 0.64f : right;
         boolean has = cell.present();
