@@ -29,8 +29,8 @@ final class ThemeProfile {
     private static final float[] RING_R11 = {225.0f, 175.0f, 144.0f, 137.0f, 137.0f, 141.0f, 155.0f, 160.0f, 160.0f};
     private static final float[] RING_L12 = {277.0f, 180.0f, 128.0f, 128.0f, 143.0f, 119.0f, 155.0f, 162.0f, 170.0f};
     private static final float[] RING_R12 = {277.0f, 180.0f, 128.0f, 128.0f, 132.0f, 119.0f, 145.0f, 162.0f, 170.0f};
-    private static final float[] RING_L13 = {97.0f, 92.0f, 92.0f, 102.0f, 100.0f, 92.0f, 92.0f, 58.0f, 58.0f};
-    private static final float[] RING_R13 = {97.0f, 92.0f, 92.0f, 63.0f, 63.0f, 92.0f, 92.0f, 39.0f, 39.0f};
+    private static final float[] RING_L13 = {138.0f, 130.0f, 130.0f, 148.0f, 133.0f, 111.0f, 110.0f, 115.0f, 97.0f};
+    private static final float[] RING_R13 = {118.0f, 110.0f, 110.0f, 95.0f, 95.0f, 131.0f, 130.0f, 135.0f, 114.0f};
     private static final float[] RING_L14 = {214.0f, 160.0f, 138.0f, 130.0f, 129.0f, 130.0f, 142.0f, 146.0f, 146.0f};
     private static final float[] RING_R14 = {213.0f, 162.0f, 139.0f, 130.0f, 129.0f, 130.0f, 140.0f, 141.0f, 141.0f};
     private static final float[] BARS_L0 = {11.0f, 17.0f, 25.0f, 34.0f, 36.0f, 35.0f, 31.0f, 36.0f, Float.NaN};

@@ -16,8 +16,9 @@ final class ThemeRing {
         scene.roles(palette);
         switch (data.layout) {
             case ThemeData.TEMPERATURE: temperature(scene, data, palette, words, width); break;
-            case ThemeData.ROWS2: case ThemeData.ROWS3: case ThemeData.MONITOR:
+            case ThemeData.ROWS2: case ThemeData.ROWS3:
                 rows(scene, data, palette, words, width); break;
+            case ThemeData.MONITOR: monitor(scene, data, palette, words, width); break;
             case ThemeData.TYRES: tyres(scene, data, palette, words, width); break;
             case ThemeData.GMETER: gmeter(scene, data, palette, words, width); break;
             case ThemeData.COMPASS: compass(scene, data, palette, words, width); break;
@@ -250,35 +251,53 @@ final class ThemeRing {
     private static void rows(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
         int n = data.cellCount;
         float usable = width - 2 * ThemeKit.SIDE;
-        boolean grid = n == 4;
-        float r = grid ? Math.min(58f, usable / 8f) : Math.min(n == 2 ? 104f : 76f, usable / (2f * n) - 12f);
+        float r = Math.min(n == 2 ? 104f : 76f, usable / (2f * n) - 12f);
         float stroke = Math.max(10f, r * 0.24f), outer = r + stroke / 2f;
-        float valueSize = Math.max(26f, r * (n == 2 ? 0.62f : grid ? 0.74f : 0.6f)), unitSize = Math.max(20f, valueSize * 0.42f);
+        float valueSize = Math.max(26f, r * (n == 2 ? 0.62f : 0.6f)), unitSize = Math.max(20f, valueSize * 0.42f);
         float caption = n == 2 ? 24f : 22f;
         float footer = data.footer.isEmpty() ? 0f : 28f;
         float blockTop = ThemeKit.TOP, blockBottom = ThemeKit.BOTTOM - footer;
-        float cellHeight = 2 * outer + caption + 10f + (grid ? 0f : 26f);
-        float slack = Math.max(0f, (blockBottom - blockTop) - (grid ? 2 * cellHeight : cellHeight));
+        float cellHeight = 2 * outer + caption + 10f + 26f;
+        float slack = Math.max(0f, (blockBottom - blockTop) - cellHeight);
         for (int i = 0; i < n; i++) {
             ThemeData.Cell cell = data.cell(i);
-            float cx, cy;
-            if (grid) {
-                cx = width / 2f + (i % 2 == 0 ? -1 : 1) * Math.min(usable / 4f, 140f);
-                cy = blockTop + slack / 2f + outer + (i / 2) * (cellHeight + slack / 2f);
-            } else {
-                cx = width / 2f + (i - (n - 1) / 2f) * (usable / n);
-                cy = blockTop + slack / 2f + outer;
-            }
+            float cx = width / 2f + (i - (n - 1) / 2f) * (usable / n);
+            float cy = blockTop + slack / 2f + outer;
             ThemeKit.ring(scene, cell, palette, cx, cy, r, stroke, false);
-            boolean has = cell.present();
             scene.numberUnit(cell.text, cell.unit, cx, cy + valueSize * 0.34f, ThemeKit.fitSize(cell.text, valueSize, 2 * (r - stroke / 2f) - 14f), unitSize, ThemeScene.CENTER,
                 ThemeKit.figureColor(cell), ThemePalette.CAPTION);
-            float cellWidth = grid ? Math.min(usable / 2f - 10f, 230f) : usable / n - 8f;
+            float cellWidth = usable / n - 8f;
             scene.text(cell.label, cx, cy + outer + caption + 4f, ThemeKit.fitSize(cell.label, caption, cellWidth), ThemeScene.CENTER, ThemePalette.CAPTION);
             String line = !cell.tag.isEmpty() ? cell.tag : cell.note;
-            if (!line.isEmpty() && !grid) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.CAPTION);
+            if (!line.isEmpty()) scene.text(line, cx, cy + outer + caption + 4f + 26f, ThemeKit.fitSize(line, 22f, cellWidth), ThemeScene.CENTER, cell.tagColor != 0 ? cell.tagColor : ThemePalette.CAPTION);
         }
         if (!data.footer.isEmpty()) scene.text(data.footer, width / 2f, ThemeKit.BOTTOM - 4f, 22f, ThemeScene.CENTER, data.footerColor != 0 ? data.footerColor : ThemePalette.CAPTION);
+    }
+
+    /**
+     * HMI monitor: four rings in a 2 x 2 grid, as large as the tile allows. The grid is narrow (the columns are 176 px apart)
+     * so the fit never has to shrink it, and the second row sits 20 px left of the first, which is how far the tile edges lean
+     * between the rows. The caption is 24 px and the figure fills the ring. The uptime is not drawn: it costs a line of height,
+     * which is what the rings and the captions are given instead (Bars and the Standard look still show it).
+     */
+    private static void monitor(ThemeScene scene, ThemeData data, ThemePalette palette, ThemeData.Words words, int width) {
+        final float outer = 70f, pitch = 176f, lean = 10f, caption = 24f, rowGap = 6f, captionGap = 4f;
+        float r = outer / 1.12f, stroke = Math.max(10f, r * 0.24f), inner = r - stroke / 2f;
+        float valueSize = r * 0.84f, unitSize = Math.max(20f, valueSize * 0.42f);
+        float cellHeight = 2 * outer + captionGap + caption * (1f + ThemeScene.DESCENT);
+        float slack = Math.max(0f, (ThemeKit.BOTTOM - ThemeKit.TOP) - (2 * cellHeight + rowGap));
+        for (int i = 0; i < data.cellCount; i++) {
+            ThemeData.Cell cell = data.cell(i);
+            float cx = width / 2f + (i % 2 == 0 ? -pitch : pitch) / 2f + (i < 2 ? lean : -lean);
+            float cy = ThemeKit.TOP + slack / 2f + outer + (i / 2) * (cellHeight + rowGap);
+            ThemeKit.ring(scene, cell, palette, cx, cy, r, stroke, false);
+            // The figure and its unit stay inside the ring: the line is as wide as the chord at the top of the digits.
+            float chord = 2f * (float) Math.sqrt(inner * inner - 0.16f * valueSize * valueSize) - 8f;
+            float unitWidth = cell.unit.isEmpty() ? 0f : ThemeScene.width(cell.unit, unitSize) + Math.max(4f, unitSize * 0.42f);
+            scene.numberUnit(cell.text, cell.unit, cx, cy + valueSize * 0.34f, ThemeKit.fitSize(cell.text, valueSize, chord - unitWidth), unitSize, ThemeScene.CENTER,
+                ThemeKit.figureColor(cell), ThemePalette.CAPTION);
+            scene.text(cell.label, cx, cy + outer + captionGap + caption, ThemeKit.fitSize(cell.label, caption, pitch - 10f), ThemeScene.CENTER, ThemePalette.CAPTION);
+        }
     }
 
     /**
