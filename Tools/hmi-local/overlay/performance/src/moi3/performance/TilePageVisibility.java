@@ -11,7 +11,7 @@ final class TilePageVisibility {
         "group.Performance", "page.batteryVoltage", "page.tyrePressures", "page.gearboxOil",
         "page.coolant", "page.oil", null, "page.boost", "page.gMeter", "page.power",
         "page.altitude", "page.steering", "page.compass", "page.hvBattery", "page.electricEnergy",
-        "page.yaw", null, null, null, "page.fuelLevel", "page.wheelAngle",
+        "page.yaw", null, null, "page.gear", "page.fuelLevel", "page.wheelAngle",
         "page.brakePressure", "page.accelerator", null, null,
         null, null, "page.relativeBoost", null, "page.enginePower",
         "page.absoluteBoost", null, null, "page.realSpeed", "page.torque",

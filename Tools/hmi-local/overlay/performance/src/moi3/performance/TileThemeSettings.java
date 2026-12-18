@@ -47,8 +47,8 @@ final class TileThemeSettings {
     static final int[] PICTURE_SECONDS={5,10,15,30,60};
     private static int pictureDuration=2;
     private static String pausedPicture="";
-    /** Pages added after the first release that start hidden: the extra launch timer segments. */
-    private static final long LATER_HIDDEN_PAGES=(1L<<LaunchTimer.PAGE_0_60)|(1L<<LaunchTimer.PAGE_80_120);
+    /** Pages added after the first release that start hidden: the extra launch timer segments and the Car gear page. */
+    private static final long LATER_HIDDEN_PAGES=(1L<<LaunchTimer.PAGE_0_60)|(1L<<LaunchTimer.PAGE_80_120)|(1L<<VehicleReadings.GEAR);
     private static final long DEFAULT_HIDDEN_PAGES=(1L<<9)|(1L<<VehicleReadings.RSI_REL_BOOST)
         |(1L<<VehicleReadings.RSI_ABS_BOOST)|(1L<<VehicleReadings.CAR_TORQUE)|LATER_HIDDEN_PAGES;
     private static long revision, hiddenPages, defaultedPages=LATER_HIDDEN_PAGES;
