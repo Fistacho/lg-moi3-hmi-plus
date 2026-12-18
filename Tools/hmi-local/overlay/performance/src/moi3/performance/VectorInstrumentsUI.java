@@ -52,6 +52,7 @@ public final class VectorInstrumentsUI extends AbstractInstrumentsUI {
     private Image artworkImage;
     private ScaleImageDrawable artworkDrawable;
     private DialFace builtFace;
+    private boolean builtFaceOnly;
     private boolean faceDirty=true;
     private boolean fillArc;
     private FillArcMesh fillMesh;
@@ -62,6 +63,19 @@ public final class VectorInstrumentsUI extends AbstractInstrumentsUI {
         if(Double.doubleToLongBits(low)==Double.doubleToLongBits(minimum)&&Double.doubleToLongBits(high)==Double.doubleToLongBits(maximum))return false;
         minimum=low;maximum=high;extrema=null;return true;
     }
+
+    /** Written by the page thread that applies the theme, read by the paint thread. */
+    private volatile boolean faceOnly;
+    /**
+     * Face-only mode (Ring theme on a dial face): only the face (art or vector fill) and its marks are drawn; no min/max marks,
+     * no needle, no fill arc, no cap. Returns whether the mode changed; the next paint rebuilds the geometry.
+     */
+    public boolean setFaceOnly(boolean on){
+        if(on==faceOnly)return false;
+        faceOnly=on;builtRevision=-1;faceDirty=true;return true;
+    }
+    /** Used by the tests. */
+    boolean isFaceOnly(){return faceOnly;}
 
     public VectorInstrumentsUI(String gauge){this.gauge=gauge;}
 
@@ -86,21 +100,25 @@ public final class VectorInstrumentsUI extends AbstractInstrumentsUI {
     protected void paintSpecialContent(Graphics3D g,AbstractInstrumentsModel model,float alpha){
         int width=origBounds.width,height=origBounds.height,size=Math.min(width,height);
         if(size<=0)return;
+        final boolean faceOnly=this.faceOnly;   // one read per paint: the geometry and the layers drawn agree on the mode
         long revision=DialStyles.revision();
         int indicatorColor=DialStyles.indicatorColor(TileThemeSettings.needle());
         DialFace selected=TileThemeSettings.dialFace();
         DialFace face=paintArtwork(g,model,size,alpha)?artworkFace:selected.vectorFill()?selected:DialFace.BLANK;
-        if(dial==null||size!=builtSize||revision!=builtRevision||indicatorColor!=builtIndicatorColor||face!=builtFace){
+        if(dial==null||size!=builtSize||revision!=builtRevision||indicatorColor!=builtIndicatorColor||face!=builtFace||faceOnly!=builtFaceOnly){
             dial=DialStyles.dial(gauge,size,face);builtSize=size;builtRevision=revision;faceDirty=true;extrema=null;
             builtIndicatorColor=indicatorColor;
             builtFace=face;
+            builtFaceOnly=faceOnly;
             if(dial==null)return;
-            fillArc=dial.supportsFillArc()&&TileThemeSettings.pointerType()==TileThemeSettings.FILL_ARC;
+            // Face only: the scale ticks stay in the face layer (the fill arc would draw them in a layer of their own above the fill).
+            fillArc=!faceOnly&&dial.supportsFillArc()&&TileThemeSettings.pointerType()==TileThemeSettings.FILL_ARC;
             if(fillMesh!=null)fillMesh.angle=Float.NaN;
         }
         float cx=width/2f,cy=height/2f;
         try{
             paintFace(g,width,height,cx,cy,alpha);
+            if(faceOnly)return;
             if(TileThemeSettings.showMinMax()&&model.get_pointerIdx()==0){
                 if(extrema==null)extrema=dial.extrema(minimum,maximum);
                 drawShapes(g,extrema,cx,cy,alpha);

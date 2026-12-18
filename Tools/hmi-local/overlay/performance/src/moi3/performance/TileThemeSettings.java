@@ -29,6 +29,16 @@ final class TileThemeSettings {
     private static boolean hideTitles;
     private static boolean customNeedle;
     private static int needle,pointerType,ticks;
+    /** Tile theme: the optional alternative tile look. Standard is the default and draws exactly the original pages. */
+    static final int THEME_STANDARD=0,THEME_RING=1,THEME_BARS=2;
+    static final String[] THEME_KEYS={"standard","ring","bars"};
+    static final String[] THEME_LABELS={"Standard","Ring","Bars"};
+    private static int tileTheme;
+    /** State colours of Ring and Bars: Traffic light is the default; Accent draws "in range" in the pointer colour. */
+    static final int STATES_TRAFFIC=0,STATES_ACCENT=1;
+    static final String[] STATES_KEYS={"traffic","accent"};
+    static final String[] STATES_LABELS={"Traffic light","Accent"};
+    private static int stateColors;
     static final int[] SCOPE_WINDOWS={10,30,60,120};
     private static String scopeFirst=SignalScopePage.DEFAULT_FIRST,scopeSecond=SignalScopePage.DEFAULT_SECOND;
     private static int scopeWindow=1;
@@ -65,6 +75,12 @@ final class TileThemeSettings {
     static synchronized int selectedNeedle(){load();return customNeedle?needle:0;}
     static synchronized int pointerType(){load();return pointerType;}
     static synchronized int ticks(){load();return ticks;}
+    /** The chosen tile theme (THEME_*); anything unknown reads as Standard. */
+    static synchronized int tileTheme(){load();return tileTheme;}
+    static synchronized void setTileTheme(int value){load();if(value>=0&&value<THEME_KEYS.length&&tileTheme!=value){tileTheme=value;save();}}
+    /** The chosen state colours (STATES_*); anything unknown reads as Traffic light. */
+    static synchronized int stateColors(){load();return stateColors;}
+    static synchronized void setStateColors(int value){load();if(value>=0&&value<STATES_KEYS.length&&stateColors!=value){stateColors=value;save();}}
     static synchronized String showValuesLabel(){return showValues()?"On":"Off";}
     static synchronized String needleLabel(){return NEEDLE_LABELS[needle()-1];}
     static synchronized String ticksLabel(){return TICK_LABELS[ticks()];}
@@ -147,7 +163,7 @@ final class TileThemeSettings {
         catch(IOException failure){System.err.println("[TILE THEME] Reset failed: "+failure);return false;}
         dialId=DEFAULT_THEME;dialFace=DialFace.BLANK;background=1;
         showValues=true;showMinMax=true;hideTitles=false;customNeedle=false;
-        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
+        needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;tileTheme=THEME_STANDARD;stateColors=STATES_TRAFFIC;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
         scopeFirst=SignalScopePage.DEFAULT_FIRST;scopeSecond=SignalScopePage.DEFAULT_SECOND;scopeWindow=1;
         pictureDuration=2;pausedPicture="";shiftUsesClusterSpeed=false;launchUsesClusterSpeed=false;loaded=true;revision++;
         powerInHorsepower=false;
@@ -190,6 +206,8 @@ final class TileThemeSettings {
         if(!TileBackgrounds.isAvailable(background)){background=1;migrate=true;}
         showValues=!"false".equals(p.getProperty("showDialValues"));showMinMax=!"false".equals(p.getProperty("showGaugeMinMax"));needle=parse(p.getProperty("needleColor"),NEEDLE_LABELS.length+1);ticks=parse(p.getProperty("tickMode"),TICK_LABELS.length);
         pointerType=parse(p.getProperty("pointerType"),POINTER_TYPE_LABELS.length);
+        tileTheme=themeFromKey(p.getProperty("tileTheme"));
+        stateColors=statesFromKey(p.getProperty("stateColors"));
         hideTitles=Boolean.parseBoolean(p.getProperty("hideTileTitles"));
         shiftUsesClusterSpeed="cluster".equals(p.getProperty("shift.speedSource"));
         launchUsesClusterSpeed="cluster".equals(p.getProperty("launch.speedSource"));
@@ -223,6 +241,16 @@ final class TileThemeSettings {
         return name.equals("hmi")||name.equals("oem")||ThemeRegistry.has(name)?name:null;
     }
     private static String[] labels(){List<String> ids=ThemeRegistry.ids();String[] result=new String[ids.size()];for(int i=0;i<result.length;i++)result[i]=ThemeRegistry.label(ids.get(i));return result;}
+    /** Stored key to theme; a missing, empty or unknown key is Standard. */
+    static int themeFromKey(String key){
+        if(key!=null)for(int i=1;i<THEME_KEYS.length;i++)if(THEME_KEYS[i].equals(key.trim().toLowerCase(java.util.Locale.ROOT)))return i;
+        return THEME_STANDARD;
+    }
+    /** Stored key to state colours; a missing, empty or unknown key is Traffic light. */
+    static int statesFromKey(String key){
+        if(key!=null)for(int i=1;i<STATES_KEYS.length;i++)if(STATES_KEYS[i].equals(key.trim().toLowerCase(java.util.Locale.ROOT)))return i;
+        return STATES_TRAFFIC;
+    }
     private static int parse(String value,int count){try{int result=Integer.parseInt(value);return result>=0&&result<count?result:0;}catch(RuntimeException invalid){return 0;}}
     private static void save(){revision++;write();}
     private static void write(){
@@ -230,6 +258,8 @@ final class TileThemeSettings {
         p.setProperty("showDialValues",String.valueOf(showValues));p.setProperty("tickMode",String.valueOf(ticks));
         if(customNeedle)p.setProperty("needleColor",String.valueOf(needle));
         p.setProperty("pointerType",String.valueOf(pointerType));
+        if(tileTheme!=THEME_STANDARD)p.setProperty("tileTheme",THEME_KEYS[tileTheme]);   // the default leaves the file as it was
+        if(stateColors!=STATES_TRAFFIC)p.setProperty("stateColors",STATES_KEYS[stateColors]);   // the default leaves the file as it was
         p.setProperty("dialFace",dialFace.id);
         p.setProperty("showGaugeMinMax",String.valueOf(showMinMax));
         p.setProperty("hideTileTitles",Boolean.toString(hideTitles));

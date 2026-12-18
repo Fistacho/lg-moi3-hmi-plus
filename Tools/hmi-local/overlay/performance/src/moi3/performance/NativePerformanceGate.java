@@ -144,6 +144,15 @@ public final class NativePerformanceGate implements AppUIGate {
                 for(PerformancePage.PerformanceItem item:handler.items)if(item.kind==handler.kindAt(index)&&(!photoTile||item.photoPosition==index)&&(painted==null||item.painted>painted.painted))painted=item;
                 if(painted!=null){
                     p.setProperty(prefix+"title.visible",Boolean.toString(painted.title.is_visible()));
+                    p.setProperty(prefix+"theme.active",Boolean.toString(painted.themeHidden));
+                    p.setProperty(prefix+"theme.failed",Boolean.toString(TileTheme.failed(painted.kind)));
+                    if(painted.themeHidden&&painted.theme!=null){
+                        ThemeData data=painted.theme.data;
+                        p.setProperty(prefix+"theme.value",data.cell(0).text);
+                        p.setProperty(prefix+"theme.unit",data.cell(0).unit);
+                        p.setProperty(prefix+"theme.speed",data.speedText);
+                        p.setProperty(prefix+"theme.footer",data.footer);
+                    }
                     p.setProperty(prefix+"startup",painted.startup.state().name());
                     p.setProperty(prefix+"loading.frame",Integer.toString(painted.loading.getActiveImageIndex()));
                     if(painted.dial!=null){p.setProperty(prefix+"sweep.seen",Boolean.toString(entrances.contains(painted.kind)));p.setProperty(prefix+"sweep.running",Boolean.toString(painted.dial.is_performEnterAnimation()));p.setProperty(prefix+"sweep.angle",Float.toString(painted.dial.getInternalAngle()));TextArea reading=painted.donorValue!=null?painted.donorValue:painted.voltage;p.setProperty(prefix+"sweep.dataVisible",Boolean.toString(reading!=null&&reading.is_visible()&&reading.get_alpha()>0));}
@@ -346,6 +355,7 @@ public final class NativePerformanceGate implements AppUIGate {
             PerformancePage.PerformanceItem item=PerformancePage.makeNative(kind,contentWidth,500,styles,surface,shift,displayPosition,p,
                 loadingParams,startup.computeIfAbsent(kind,key->new TileStartup()),
                 photoTile?common.getSkinImagePool().getImageArray(23):null);
+            item.pageDots=!photoTile&&visiblePages.length>1;
             item.entrances=entrances;
             item.title.set_visible(kind!=PerformancePage.PICTURE_FRAME&&titlesVisible);
             if(item.pictureFrame!=null){
@@ -404,6 +414,8 @@ public final class NativePerformanceGate implements AppUIGate {
                 dots.set_stepValues(count);
             }
         }
+        /** Tells every page whether this tile shows page dots (more than one visible page), so a themed page keeps the dot column clear only when needed. */
+        private void markPageDots(){boolean dots=!photoTile&&visiblePages.length>1;for(PerformancePage.PerformanceItem item:items)item.pageDots=dots;}
         private void updateProximityVisibility(){
             approximated=common.getGlobalAslDatapool().getBoolean(APPROXIMATED,false);
             if(dotsContainer!=null)dotsContainer.set_visible(visiblePages.length>1&&approximated);
@@ -425,6 +437,7 @@ public final class NativePerformanceGate implements AppUIGate {
             restoring=true;
             try{
                 visiblePages=pages;
+                markPageDots();
                 entrancePage=-1;
                 updateMasters();
                 flow.invalidateList();
