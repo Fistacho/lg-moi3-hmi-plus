@@ -32,8 +32,11 @@ final class TileThemeSettings {
     static final int[] SCOPE_WINDOWS={10,30,60,120};
     private static String scopeFirst=SignalScopePage.DEFAULT_FIRST,scopeSecond=SignalScopePage.DEFAULT_SECOND;
     private static int scopeWindow=1;
-    private static boolean fixedPhoto;
-    private static String photoId="";
+    private static boolean shiftUsesClusterSpeed,launchUsesClusterSpeed;
+    private static boolean powerInHorsepower;
+    static final int[] PICTURE_SECONDS={5,10,15,30,60};
+    private static int pictureDuration=2;
+    private static String pausedPicture="";
     /** Pages added after the first release that start hidden: the extra launch timer segments. */
     private static final long LATER_HIDDEN_PAGES=(1L<<LaunchTimer.PAGE_0_60)|(1L<<LaunchTimer.PAGE_80_120);
     private static final long DEFAULT_HIDDEN_PAGES=(1L<<9)|(1L<<VehicleReadings.RSI_REL_BOOST)
@@ -84,6 +87,34 @@ final class TileThemeSettings {
     static synchronized void setNeedle(int value){load();if(value>=1&&value<=NEEDLE_LABELS.length&&(needle!=value||!customNeedle)){needle=value;customNeedle=true;save();}}
     static synchronized void setPointerType(int value){load();if(value>=0&&value<POINTER_TYPE_LABELS.length&&pointerType!=value){pointerType=value;save();}}
     static synchronized void setTicks(int value){load();if(value>=0&&value<TICK_LABELS.length&&ticks!=value){ticks=value;save();}}
+    static synchronized int shiftSpeedKind(){
+        load();
+        return shiftUsesClusterSpeed?VehicleReadings.CLUSTER_SPEED:VehicleReadings.REAL_SPEED;
+    }
+    static synchronized void setShiftSpeedSource(int index){
+        load();
+        if(index<0||index>1||shiftUsesClusterSpeed==(index==1))return;
+        shiftUsesClusterSpeed=index==1;
+        save();
+    }
+    static synchronized int launchSpeedKind(){
+        load();
+        return launchUsesClusterSpeed?VehicleReadings.CLUSTER_SPEED:VehicleReadings.REAL_SPEED;
+    }
+    static synchronized void setLaunchSpeedSource(int index){
+        load();
+        if(index<0||index>1||launchUsesClusterSpeed==(index==1))return;
+        launchUsesClusterSpeed=index==1;
+        LaunchTimer.cancelInProgress();
+        save();
+    }
+    static synchronized boolean powerInHorsepower(){load();return powerInHorsepower;}
+    static synchronized void setPowerUnit(int index){
+        load();
+        if(index<0||index>1||powerInHorsepower==(index==1))return;
+        powerInHorsepower=index==1;
+        save();
+    }
     static synchronized String scopeSignal(boolean first){load();return first?scopeFirst:scopeSecond;}
     static synchronized int scopeWindow(){load();return scopeWindow;}
     static synchronized void setScopeSignal(boolean first,String id){
@@ -102,10 +133,15 @@ final class TileThemeSettings {
         load();
         if(index>=0&&index<SCOPE_WINDOWS.length&&index!=scopeWindow){scopeWindow=index;save();}
     }
-    static synchronized boolean fixedPhoto(){load();return fixedPhoto;}
-    static synchronized String photoId(){load();return photoId;}
-    static synchronized void setFixedPhoto(boolean fixed){load();if(fixedPhoto!=fixed){fixedPhoto=fixed;save();}}
-    static synchronized void setPhotoId(String id){load();if(!id.equals(photoId)){photoId=id;save();}}
+    static synchronized String pausedPicture(){load();return pausedPicture;}
+    static synchronized void setPausedPicture(String id){
+        load();if(!id.equals(pausedPicture)){pausedPicture=id;save();}
+    }
+    static synchronized int pictureDuration(){load();return pictureDuration;}
+    static synchronized int pictureSeconds(){return PICTURE_SECONDS[pictureDuration()];}
+    static synchronized void setPictureDuration(int index){
+        load();if(index>=0&&index<PICTURE_SECONDS.length&&index!=pictureDuration){pictureDuration=index;save();}
+    }
     static synchronized boolean reset(){
         try{Files.deleteIfExists(file());}
         catch(IOException failure){System.err.println("[TILE THEME] Reset failed: "+failure);return false;}
@@ -113,7 +149,9 @@ final class TileThemeSettings {
         showValues=true;showMinMax=true;hideTitles=false;customNeedle=false;
         needle=DEFAULT_NEEDLE;pointerType=0;ticks=0;hiddenPages=DEFAULT_HIDDEN_PAGES;defaultedPages=LATER_HIDDEN_PAGES;
         scopeFirst=SignalScopePage.DEFAULT_FIRST;scopeSecond=SignalScopePage.DEFAULT_SECOND;scopeWindow=1;
-        fixedPhoto=false;photoId="";loaded=true;revision++;
+        pictureDuration=2;pausedPicture="";shiftUsesClusterSpeed=false;launchUsesClusterSpeed=false;loaded=true;revision++;
+        powerInHorsepower=false;
+        LaunchTimer.cancelInProgress();
         return true;
     }
     /** The stored choice is always an explicit, available background. */
@@ -153,15 +191,27 @@ final class TileThemeSettings {
         showValues=!"false".equals(p.getProperty("showDialValues"));showMinMax=!"false".equals(p.getProperty("showGaugeMinMax"));needle=parse(p.getProperty("needleColor"),NEEDLE_LABELS.length+1);ticks=parse(p.getProperty("tickMode"),TICK_LABELS.length);
         pointerType=parse(p.getProperty("pointerType"),POINTER_TYPE_LABELS.length);
         hideTitles=Boolean.parseBoolean(p.getProperty("hideTileTitles"));
-        String first=p.getProperty("scope.first",SignalScopePage.DEFAULT_FIRST);
-        String second=p.getProperty("scope.second",SignalScopePage.DEFAULT_SECOND);
-        if(SignalScopePage.signalIndex(first)>=0&&SignalScopePage.signalIndex(second)>=0&&!first.equals(second)){
-            scopeFirst=first;scopeSecond=second;
+        shiftUsesClusterSpeed="cluster".equals(p.getProperty("shift.speedSource"));
+        launchUsesClusterSpeed="cluster".equals(p.getProperty("launch.speedSource"));
+        powerInHorsepower="hp".equals(p.getProperty("power.unit"));
+        String first = p.getProperty("scope.first", SignalScopePage.DEFAULT_FIRST);
+        String second = p.getProperty("scope.second", SignalScopePage.DEFAULT_SECOND);
+        if (SignalScopePage.signalIndex(first) < 0) {
+            first = second.equals(SignalScopePage.DEFAULT_FIRST)
+                ? SignalScopePage.DEFAULT_SECOND : SignalScopePage.DEFAULT_FIRST;
         }
+        if (SignalScopePage.signalIndex(second) < 0 || first.equals(second)) {
+            second = first.equals(SignalScopePage.DEFAULT_SECOND)
+                ? SignalScopePage.DEFAULT_FIRST : SignalScopePage.DEFAULT_SECOND;
+        }
+        scopeFirst = first;
+        scopeSecond = second;
         String seconds=p.getProperty("scope.seconds");
         for(int i=0;i<SCOPE_WINDOWS.length;i++)if(Integer.toString(SCOPE_WINDOWS[i]).equals(seconds))scopeWindow=i;
-        fixedPhoto=Boolean.parseBoolean(p.getProperty("picture.fixed"));
-        photoId=p.getProperty("picture.photo","");
+        for(int i=0;i<PICTURE_SECONDS.length;i++)
+            if(Integer.toString(PICTURE_SECONDS[i]).equals(p.getProperty("picture.seconds")))pictureDuration=i;
+        String oldFixed=Boolean.parseBoolean(p.getProperty("picture.fixed"))?p.getProperty("picture.photo",""):"";
+        pausedPicture=p.getProperty("picture.pausedPhoto",oldFixed);
         customNeedle=needle>0;
         if(needle==0){needle=DEFAULT_NEEDLE;if("0".equals(p.getProperty("needleColor")))migrate=true;}
         if(migrate||defaulted){write();System.err.println(migrate?"[TILE THEME] Migrated dial theme to "+dialId:"[TILE THEME] Added default page visibility");}
@@ -183,10 +233,15 @@ final class TileThemeSettings {
         p.setProperty("dialFace",dialFace.id);
         p.setProperty("showGaugeMinMax",String.valueOf(showMinMax));
         p.setProperty("hideTileTitles",Boolean.toString(hideTitles));
-        p.setProperty("hiddenPages",Long.toString(hiddenPages));p.setProperty("defaultedPages",Long.toString(defaultedPages));
+        p.setProperty("hiddenPages",Long.toString(hiddenPages));
+        p.setProperty("shift.speedSource",shiftUsesClusterSpeed?"cluster":"real");
+        p.setProperty("launch.speedSource",launchUsesClusterSpeed?"cluster":"real");
+        p.setProperty("power.unit",powerInHorsepower?"hp":"kW");
+        p.setProperty("defaultedPages",Long.toString(defaultedPages));
         p.setProperty("scope.first",scopeFirst);p.setProperty("scope.second",scopeSecond);
         p.setProperty("scope.seconds",Integer.toString(SCOPE_WINDOWS[scopeWindow]));
-        p.setProperty("picture.fixed",Boolean.toString(fixedPhoto));p.setProperty("picture.photo",photoId);
+        p.setProperty("picture.seconds",Integer.toString(PICTURE_SECONDS[pictureDuration]));
+        if(!pausedPicture.isEmpty())p.setProperty("picture.pausedPhoto",pausedPicture);
         try{
             if(parent!=null)Files.createDirectories(parent);Path temporary=path.resolveSibling(path.getFileName()+".new");
             try(OutputStream out=Files.newOutputStream(temporary)){p.store(out,"HMI+ custom tile presentation");}

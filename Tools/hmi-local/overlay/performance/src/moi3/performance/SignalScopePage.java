@@ -36,7 +36,6 @@ final class SignalScopePage {
     private volatile long frameTime;
     private volatile int seconds;
     private long languageRevision = -1;
-    private Map<?, ?> lastFeed;
     private boolean active;
 
     static int signalCount() { return SignalScopeReadings.size(); }
@@ -99,12 +98,8 @@ final class SignalScopePage {
     void tick(Map<?, ?> feed, String first, String second, int duration, long nowMillis) {
         long revision = HmiLanguage.revision();
         int window = Math.max(1, Math.min(SignalScopeHistory.MAX_SECONDS, duration));
-        // LiveTileSource publishes a fresh map on every successful snapshot.
-        // A failed refresh can leave the preceding map marked VALID.
-        boolean refreshed = feed != lastFeed;
-        lastFeed = feed;
-        updateChannel(0, first, refreshed ? feed : null, nowMillis, revision);
-        updateChannel(1, second, refreshed ? feed : null, nowMillis, revision);
+        updateChannel(0, first, feed, nowMillis, revision);
+        updateChannel(1, second, feed, nowMillis, revision);
         if (window != seconds) {
             time[0].set_text(elapsed(window * 2));
             time[1].set_text(elapsed(window));
@@ -136,7 +131,6 @@ final class SignalScopePage {
     void pause() {
         if (!active) return;
         active = false;
-        lastFeed = null;
         for (int channel = 0; channel < history.length; channel++) {
             history[channel].pause();
             values[channel].set_text(UNAVAILABLE);
